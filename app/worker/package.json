@@ -1,0 +1,13 @@
+{
+  "name": "@eportfolio/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b --pretty false",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "pg-boss": "latest"
+  }
+}

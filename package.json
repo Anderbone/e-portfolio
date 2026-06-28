@@ -1,0 +1,25 @@
+{
+  "name": "e-portfolio",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "build": "tsc -b --pretty false",
+    "depcruise": "depcruise app package --config .dependency-cruiser.cjs --output-type err",
+    "dev:api": "pnpm --filter @eportfolio/api dev",
+    "dev:web": "pnpm --filter @eportfolio/web dev",
+    "dev:worker": "pnpm --filter @eportfolio/worker dev",
+    "format": "prettier --check .",
+    "test": "vitest run",
+    "typecheck": "tsc -b --pretty false",
+    "validate": "pnpm typecheck && pnpm test && pnpm build && pnpm depcruise"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "dependency-cruiser": "latest",
+    "prettier": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "package/db" },
+    { "path": "package/ui" },
+    { "path": "package/feature" },
+    { "path": "app/api" },
+    { "path": "app/worker" },
+    { "path": "app/web" }
+  ]
+}

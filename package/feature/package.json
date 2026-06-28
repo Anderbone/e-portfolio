@@ -1,0 +1,22 @@
+{
+  "name": "@eportfolio/feature",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/package/feature/src/index.js",
+    "./*/repo": "./dist/package/feature/src/*/repo/index.js",
+    "./*/service": "./dist/package/feature/src/*/service/index.js",
+    "./*/types": "./dist/package/feature/src/*/types/index.js",
+    "./*/ui": "./dist/package/feature/src/*/ui/index.js",
+    "./shared/*": "./dist/package/feature/src/shared/*/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b --pretty false",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@eportfolio/db": "workspace:*",
+    "ai": "latest",
+    "better-auth": "latest"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@eportfolio/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b --pretty false",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "@eportfolio/feature": "workspace:*",
+    "@hono/zod-openapi": "latest",
+    "hono": "latest",
+    "zod": "latest"
+  }
+}

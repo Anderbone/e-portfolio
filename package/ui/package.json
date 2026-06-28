@@ -1,0 +1,22 @@
+{
+  "name": "@eportfolio/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/package/ui/src/index.js",
+    "./primitives/*": "./dist/package/ui/src/primitives/*.js"
+  },
+  "scripts": {
+    "build": "tsc -b --pretty false",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "react": "latest"
+  },
+  "devDependencies": {
+    "@types/react": "latest"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  }
+}

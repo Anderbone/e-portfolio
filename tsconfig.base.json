@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmitOnError": true,
+    "outDir": "dist",
+    "paths": {
+      "@eportfolio/db": ["./package/db/src/index.ts"],
+      "@eportfolio/feature": ["./package/feature/src/index.ts"],
+      "@eportfolio/feature/*": ["./package/feature/src/*"],
+      "@eportfolio/ui": ["./package/ui/src/index.ts"],
+      "@eportfolio/ui/*": ["./package/ui/src/*"]
+    },
+    "rootDir": ".",
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024",
+    "types": ["node"]
+  }
+}
