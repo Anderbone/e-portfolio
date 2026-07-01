@@ -2,6 +2,9 @@
   "name": "@eportfolio/db",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./dist/package/db/src/index.js"
+  },
   "scripts": {
     "build": "tsc -b --pretty false",
     "db:generate": "drizzle-kit generate",

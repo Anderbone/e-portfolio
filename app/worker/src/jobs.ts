@@ -1,8 +1,12 @@
-import type { PgBoss } from "pg-boss";
+import { createArchiveJob } from "./archive-jobs.js";
+import { createDashboardSnapshotJob } from "./dashboard-snapshots.js";
+import { createNotificationDeliveryJob } from "./notification-delivery.js";
+import { createScheduledReminderJob } from "./reminders.js";
+import type { JobRegistration } from "./types.js";
 
-export type JobRegistration = {
-  name: string;
-  register: (boss: PgBoss) => Promise<void> | void;
-};
-
-export const workerJobs: JobRegistration[] = [];
+export const workerJobs: JobRegistration[] = [
+  createScheduledReminderJob(),
+  createNotificationDeliveryJob(),
+  createDashboardSnapshotJob(),
+  createArchiveJob(),
+];

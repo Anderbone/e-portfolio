@@ -12,6 +12,7 @@
 - Put database schema, client, migrations, seed, and DB test helpers in `package/db`.
 - Put reusable UI primitives only in `package/ui`.
 - Run `pnpm validate` before handing work back.
+- Before adding more feature slices, check active cleanup plans in `doc/think/`.
 
 ## Architecture Rules
 
@@ -21,6 +22,11 @@
 - Feature `repo` modules may import `package/db`.
 - UI primitives must not import feature modules.
 - Do not add new frameworks or services unless the active slice proves the gap.
+- Do not expose every route in the main sidebar. Prefer role/workflow hubs, short primary navigation, and drilldown links inside pages.
+- Do not add a database table when an existing table, event stream, metadata JSON, or consolidated child table fits the real query and retention boundary.
+- Keep `index.ts` files as thin exports only. Put behavior in feature-named files such as `service.assessment-request.ts`, `repo.assessment-request.ts`, and `type.assessment.ts`.
+- Split files before they become catch-all modules; large feature files should be separated by workflow or aggregate responsibility.
+- New or changed features must update knowledge pages and seed data when they affect user-facing concepts, workflows, or demo review state.
 
 ## Knowledge
 

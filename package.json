@@ -10,9 +10,12 @@
     "dev:web": "pnpm --filter @eportfolio/web dev",
     "dev:worker": "pnpm --filter @eportfolio/worker dev",
     "format": "prettier --check .",
+    "plan:resume": "node scripts/plan-resume.mjs",
+    "plan:status": "node scripts/plan-status.mjs",
+    "smoke": "node scripts/db-smoke.mjs && node scripts/plan-status-smoke.mjs && pnpm exec tsx scripts/api-smoke.ts && node scripts/web-smoke.mjs && node scripts/worker-smoke.mjs && node scripts/dev-proxy-smoke.mjs",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty false",
-    "validate": "pnpm typecheck && pnpm test && pnpm build && pnpm depcruise"
+    "validate": "pnpm typecheck && pnpm test && pnpm build && pnpm depcruise && pnpm smoke"
   },
   "devDependencies": {
     "@types/node": "latest",

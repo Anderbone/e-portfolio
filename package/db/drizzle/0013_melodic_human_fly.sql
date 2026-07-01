@@ -1,0 +1,3 @@
+ALTER TABLE "audit_events" ADD COLUMN "organisation_id" uuid;--> statement-breakpoint
+ALTER TABLE "audit_events" ADD CONSTRAINT "audit_events_organisation_id_organisations_id_fk" FOREIGN KEY ("organisation_id") REFERENCES "public"."organisations"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "audit_events_organisation_idx" ON "audit_events" USING btree ("organisation_id");

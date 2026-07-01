@@ -21,6 +21,7 @@ rag_namespace: e_portfolio
 3. Inspect the files touched by that slice.
 4. Implement only that slice.
 5. Run `pnpm validate`.
-6. Update `doc/plan/STATE.md`.
+6. Do a product pass and record feedback in `doc/plan/STATE.md`.
+7. Update `doc/plan/STATE.md` with the next resume command.
 
 Do not re-plan the whole MVP unless the state file says blocked.

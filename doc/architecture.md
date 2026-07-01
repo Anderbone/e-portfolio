@@ -45,3 +45,13 @@ pnpm validate
 ```
 
 It runs TypeScript, Vitest, build, and dependency-cruiser boundary checks.
+
+## Object Storage
+
+Attachment metadata lives in `files` and `activity_attachments`. Runtime validation can keep bytes in memory, but DB-backed deployments can configure provider-native object clients through `package/feature/src/shared/storage`:
+
+- `EPORTFOLIO_OBJECT_STORAGE_PROVIDER=s3` with `EPORTFOLIO_S3_ENDPOINT`, `EPORTFOLIO_S3_REGION`, `EPORTFOLIO_S3_ACCESS_KEY_ID`, `EPORTFOLIO_S3_SECRET_ACCESS_KEY`, and optional `EPORTFOLIO_OBJECT_STORAGE_BUCKET`.
+- `EPORTFOLIO_OBJECT_STORAGE_PROVIDER=gcs` with `EPORTFOLIO_GCS_ACCESS_TOKEN`, optional `EPORTFOLIO_GCS_ENDPOINT`, and optional `EPORTFOLIO_OBJECT_STORAGE_BUCKET`.
+- `EPORTFOLIO_OBJECT_STORAGE_PROVIDER=azure_blob` with `EPORTFOLIO_AZURE_BLOB_ENDPOINT`, `EPORTFOLIO_AZURE_BLOB_SAS_TOKEN`, and optional `EPORTFOLIO_OBJECT_STORAGE_BUCKET`.
+
+Evidence repository content reads/writes use the configured object client for non-`runtime` providers and preserve the in-memory fallback for local no-DB validation.

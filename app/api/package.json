@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc -b --pretty false",
-    "dev": "tsx watch src/index.ts",
+    "dev": "API_LISTEN=1 tsx watch src/index.ts",
     "typecheck": "tsc -b --pretty false"
   },
   "dependencies": {

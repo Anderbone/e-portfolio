@@ -9,4 +9,4 @@ pnpm validate
 
 `pnpm validate` runs TypeScript, Vitest, build, and dependency-cruiser boundary checks.
 
-you should install playwright soon and do e2e test and give feedbacks from a real user perspective. not only code can run. 
+Once the web app has a real user flow, add Playwright e2e coverage and include a short product feedback pass after validation. Validation is not complete if the feature runs but the workflow is confusing or incomplete for the target user.

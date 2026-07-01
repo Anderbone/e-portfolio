@@ -1,0 +1,2 @@
+ALTER TABLE "notification_preferences" ADD COLUMN "sms_enabled" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "notification_preferences" ADD COLUMN "digest_frequency" text DEFAULT 'instant' NOT NULL;
