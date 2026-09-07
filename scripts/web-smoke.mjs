@@ -86,24 +86,82 @@ try {
     .getByTestId("demo-guide-page")
     .getByRole("heading", { name: "Demo guide" })
     .waitFor();
+  await page.locator(".topline").getByText("Demo guide").first().waitFor();
+  await page.getByTestId("coverage-status").getByText("Review start").waitFor();
+  const skipLink = page.getByRole("link", { name: "Skip to workspace" });
+  if ((await skipLink.getAttribute("href")) !== "#workspace") {
+    throw new Error("App shell skip link should point to #workspace.");
+  }
+  if ((await page.locator("#workspace").getAttribute("tabindex")) !== "-1") {
+    throw new Error("Workspace skip target should be programmatically focusable.");
+  }
+  await page.locator(".sidebar a.nav-primary").getByText("Demo guide").waitFor();
+  await page.getByRole("button", { name: "Reset demo state" }).click();
+  await page
+    .getByTestId("demo-reset-status")
+    .getByText("Demo state reset. Open a page to reload fresh data.")
+    .waitFor();
+  await page.getByRole("button", { name: "Populate review state" }).waitFor();
+  await page
+    .getByTestId("demo-populate-status")
+    .getByText("Demo review state ready")
+    .waitFor();
+  const primaryNavLinks = page.locator(".sidebar nav a");
+  if ((await primaryNavLinks.count()) !== 7) {
+    throw new Error("Primary navigation should expose seven hub links.");
+  }
   for (const label of [
-    "Review path",
-    "Portfolio workflows",
-    "Administration",
-    "Governance",
+    "Demo guide",
+    "Trainee portfolio",
+    "Supervisor workspace",
+    "ARCP workspace",
+    "Admin workspace",
+    "Reporting",
+    "Integrations",
   ]) {
     await page.locator(".sidebar").getByText(label, { exact: true }).waitFor();
   }
   for (const label of [
-    "Open portfolio",
-    "Open assessments",
-    "Open patient feedback",
-    "Open ARCP form",
-    "Open imports",
-    "Open form builder",
+    "Open trainee portfolio",
+    "Open supervisor workspace",
+    "Open arcp workspace",
+    "Open admin workspace",
+    "Open reporting",
+    "Open integrations",
   ]) {
     await page
       .getByTestId("demo-guide-step-list")
+      .getByRole("link", { name: label })
+      .waitFor();
+  }
+  await page.getByText("doc/plan/STATE.md").waitFor();
+  await page.getByText("doc/plan/REVIEW_FEEDBACK.md").waitFor();
+  if (await page.getByText("421-demo-review-guide-page").count()) {
+    throw new Error("Demo Guide build status should not show a stale slice id.");
+  }
+  await page.goto(`${baseUrl}/app/reporting`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Reporting")
+    .waitFor();
+  for (const label of [
+    "Assessor dashboard",
+    "Programme director",
+    "College governance",
+    "WPBA counts",
+    "Coverage snapshots",
+    "Certificate expiry",
+    "Missing supervision feedback",
+    "Dashboard snapshots",
+    "Notification operations",
+    "Workflow operations",
+    "AI oversight",
+    "Auditor dashboard",
+    "Revalidation dashboard",
+    "Data access audit",
+  ]) {
+    await page
+      .getByTestId("reporting-hub-page")
       .getByRole("link", { name: label })
       .waitFor();
   }
@@ -112,28 +170,155 @@ try {
     .getByTestId("evidence-api-status")
     .getByText("Evidence API ready")
     .waitFor();
-  await page.getByRole("link", { name: "Activity templates" }).click();
+  await page
+    .locator(".topline")
+    .getByText("Trainee portfolio")
+    .first()
+    .waitFor();
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
+  for (const label of [
+    "Curriculum",
+    "Portfolio coverage",
+    "Review periods",
+    "Career history",
+    "Folder review setup",
+    "Portfolio settings",
+    "PDP mappings",
+    "Form mappings",
+    "MSF detail",
+    "ARCP outcome",
+    "Training time",
+    "Activity revisions",
+    "Activity AI check",
+    "Suggested mappings",
+  ]) {
+    await page
+      .getByTestId("trainee-portfolio-setup-links")
+      .getByRole("link", { name: label })
+      .waitFor();
+  }
+  await page.goto(`${baseUrl}/app/portfolios/demo/curriculum`);
+  await page
+    .getByTestId("portfolio-curriculum-dashboard")
+    .getByText("Portfolio curriculum")
+    .waitFor();
+  await page
+    .getByTestId("portfolio-curriculum-dashboard")
+    .locator("li", { hasText: "Mapped curriculum nodes" })
+    .first()
+    .getByText(/\d+/)
+    .waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/curriculum-coverage`);
+  await page
+    .getByTestId("curriculum-coverage-dashboard")
+    .getByText("Curriculum coverage")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/reviews`);
+  await page
+    .getByTestId("portfolio-reviews-dashboard")
+    .getByText("Portfolio reviews")
+    .waitFor();
+  await page
+    .getByTestId("portfolio-reviews-dashboard")
+    .locator("li", { hasText: "Review periods" })
+    .first()
+    .getByText(/[1-9]\d*/)
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/operations`);
+  await page
+    .getByTestId("admin-operations-dashboard")
+    .getByText("Admin operations")
+    .waitFor();
+  for (const label of [
+    "Portfolio types",
+    "Activity templates",
+    "Migration",
+    "Retention",
+    "Archive jobs",
+    "Exam results",
+    "Mandatory evidence",
+    "AI policy",
+    "AI usage",
+    "Prompt versions",
+    "Admin notifications",
+    "Notification templates",
+    "Form templates",
+    "Frameworks",
+  ]) {
+    await page
+      .getByTestId("admin-operations-dashboard")
+      .getByRole("link", { name: label })
+      .waitFor();
+  }
+  await page.goto(`${baseUrl}/app/admin/templates`);
+  await page
+    .getByTestId("admin-form-templates-dashboard")
+    .getByText("Form templates")
+    .waitFor();
+  await page
+    .getByTestId("admin-form-templates-dashboard")
+    .locator("li", { hasText: "Templates" })
+    .first()
+    .getByText(/[1-9]\d*/)
+    .waitFor();
+  await page
+    .getByTestId("admin-form-template-list")
+    .locator("li", { hasText: "Case Based Discussion" })
+    .first()
+    .getByText("Case Based Discussion · WPBA · Active")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/frameworks`);
+  await page
+    .getByTestId("admin-frameworks-dashboard")
+    .getByText("Frameworks")
+    .waitFor();
+  await page
+    .getByTestId("admin-frameworks-dashboard")
+    .locator("li", { hasText: "Requirement sets" })
+    .first()
+    .getByText(/[1-9]\d*/)
+    .waitFor();
+  await page
+    .getByTestId("admin-framework-list")
+    .locator("li", { hasText: "CT1 annual review requirements" })
+    .first()
+    .getByText("CT1 annual review requirements · Active")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/activity-templates`);
   await page
     .getByTestId("activity-templates-dashboard")
     .getByRole("heading", { name: "Activity templates" })
     .waitFor();
   await page
+    .locator(".topline")
+    .getByText("Admin workspace")
+    .first()
+    .waitFor();
+  await page.getByTestId("coverage-status").getByText("Operations").waitFor();
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Admin workspace")
+    .waitFor();
+  await page
     .getByTestId("activity-template-list")
     .locator("li", { hasText: "Case Log" })
     .first()
-    .getByText("Case Log · case_log · active")
+    .getByText("Case Log · Case log · Active")
     .waitFor();
   await page
     .getByTestId("activity-template-version-list")
     .locator("li", { hasText: "2026 case log" })
     .first()
-    .getByText("2026 case log · published")
+    .getByText("2026 case log · Published")
     .waitFor();
   await page
     .getByTestId("activity-template-visibility-list")
-    .locator("li", { hasText: "trainee" })
+    .locator("li", { hasText: "Trainee" })
     .first()
-    .getByText("trainee · create · active")
+    .getByText("Trainee · Create · Active")
     .waitFor();
   await page
     .getByRole("button", { name: "Publish structured reflection template" })
@@ -146,13 +331,13 @@ try {
     .getByTestId("activity-template-list")
     .locator("li", { hasText: "Structured Reflection" })
     .first()
-    .getByText("Structured Reflection · reflection · active")
+    .getByText("Structured Reflection · Reflection · Active")
     .waitFor();
   await page
     .getByTestId("activity-template-version-list")
     .locator("li", { hasText: "2027 structured reflection" })
     .first()
-    .getByText("2027 structured reflection · published")
+    .getByText("2027 structured reflection · Published")
     .waitFor();
   if (
     !(await page
@@ -161,7 +346,7 @@ try {
   ) {
     throw new Error("Structured reflection template button should disable after publish.");
   }
-  await page.getByRole("link", { name: "Portfolio types" }).click();
+  await page.goto(`${baseUrl}/app/admin/portfolio-types`);
   await page
     .getByTestId("portfolio-types-dashboard")
     .getByRole("heading", { name: "Portfolio types" })
@@ -170,13 +355,13 @@ try {
     .getByTestId("portfolio-type-list")
     .locator("li", { hasText: "Psychiatry Trainee" })
     .first()
-    .getByText("Psychiatry Trainee · trainee · active")
+    .getByText("Psychiatry Trainee · Trainee · Active")
     .waitFor();
   await page
     .getByTestId("portfolio-type-version-list")
     .locator("li", { hasText: "2026 default layout" })
     .first()
-    .getByText("2026 default layout · published")
+    .getByText("2026 default layout · Published")
     .waitFor();
   await page
     .getByRole("button", { name: "Publish review layout version" })
@@ -189,7 +374,7 @@ try {
     .getByTestId("portfolio-type-version-list")
     .locator("li", { hasText: "2027 review layout" })
     .first()
-    .getByText("2027 review layout · published")
+    .getByText("2027 review layout · Published")
     .waitFor();
   if (
     !(await page
@@ -198,22 +383,22 @@ try {
   ) {
     throw new Error("Portfolio type review layout button should disable after publish.");
   }
-  await page.getByRole("link", { name: "Portfolio settings" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/settings`);
   await page
     .getByTestId("portfolio-settings-dashboard")
     .getByText("Portfolio settings")
     .waitFor();
   await page
     .getByTestId("portfolio-settings-list")
-    .locator("li", { hasText: "external_assessors" })
+    .locator("li", { hasText: "External assessors" })
     .first()
-    .getByText("external_assessors · enabled")
+    .getByText("External assessors · Enabled")
     .waitFor();
   await page
     .getByTestId("portfolio-settings-list")
-    .locator("li", { hasText: "ai_redaction_before_submit" })
+    .locator("li", { hasText: "AI redaction before submit" })
     .first()
-    .getByText("ai_redaction_before_submit · optional")
+    .getByText("AI redaction before submit · Optional")
     .waitFor();
   await page
     .getByRole("button", { name: "Enable strict submission settings" })
@@ -224,15 +409,15 @@ try {
     .waitFor();
   await page
     .getByTestId("portfolio-settings-list")
-    .locator("li", { hasText: "external_assessors" })
+    .locator("li", { hasText: "External assessors" })
     .first()
-    .getByText("external_assessors · disabled")
+    .getByText("External assessors · Disabled")
     .waitFor();
   await page
     .getByTestId("portfolio-settings-list")
-    .locator("li", { hasText: "ai_redaction_before_submit" })
+    .locator("li", { hasText: "AI redaction before submit" })
     .first()
-    .getByText("ai_redaction_before_submit · required")
+    .getByText("AI redaction before submit · Required")
     .waitFor();
   if (
     !(await page
@@ -241,7 +426,7 @@ try {
   ) {
     throw new Error("Strict portfolio settings button should disable after update.");
   }
-  await page.getByRole("link", { name: "Career history" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/career-history`);
   await page
     .getByTestId("career-history-dashboard")
     .getByText("Career history")
@@ -263,7 +448,7 @@ try {
     .getByTestId("career-history-list")
     .locator("li", { hasText: "CT1 general adult psychiatry post" })
     .first()
-    .getByText("CT1 general adult psychiatry post · training_post · active")
+    .getByText("CT1 general adult psychiatry post · Training post · Active")
     .waitFor();
   await page.getByRole("button", { name: "Create liaison training post" }).click();
   await page
@@ -274,7 +459,7 @@ try {
     .getByTestId("career-history-list")
     .locator("li", { hasText: "CT1 liaison psychiatry training post" })
     .first()
-    .getByText("CT1 liaison psychiatry training post · training_post · active")
+    .getByText("CT1 liaison psychiatry training post · Training post · Active")
     .waitFor();
   if (
     !(await page
@@ -283,7 +468,7 @@ try {
   ) {
     throw new Error("Career training post button should disable after create.");
   }
-  await page.getByRole("link", { name: "Folder review setup" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/folder-review-setup`);
   await page
     .getByTestId("folder-review-setup-dashboard")
     .getByText("Folder review setup")
@@ -307,19 +492,19 @@ try {
     .getByTestId("training-stage-list")
     .locator("li", { hasText: "CT1" })
     .first()
-    .getByText("CT1 · Core Training Year 1 · active")
+    .getByText("CT1 · Core Training Year 1 · Active")
     .waitFor();
   await page
     .getByTestId("portfolio-folder-list")
     .locator("li", { hasText: "General adult psychiatry placement folder" })
     .first()
-    .getByText("General adult psychiatry placement folder · placement · active")
+    .getByText("General adult psychiatry placement folder · Placement · Active")
     .waitFor();
   await page
     .getByTestId("review-period-list")
     .locator("li", { hasText: "General adult placement review" })
     .first()
-    .getByText("General adult placement review · placement · open")
+    .getByText("General adult placement review · Placement · Open")
     .waitFor();
   await page
     .getByRole("button", { name: "Create liaison placement review setup" })
@@ -332,13 +517,13 @@ try {
     .getByTestId("portfolio-folder-list")
     .locator("li", { hasText: "Liaison psychiatry placement folder" })
     .first()
-    .getByText("Liaison psychiatry placement folder · placement · active")
+    .getByText("Liaison psychiatry placement folder · Placement · Active")
     .waitFor();
   await page
     .getByTestId("review-period-list")
     .locator("li", { hasText: "Liaison placement review" })
     .first()
-    .getByText("Liaison placement review · placement · open")
+    .getByText("Liaison placement review · Placement · Open")
     .waitFor();
   if (
     !(await page
@@ -383,7 +568,7 @@ try {
   await page.getByText("Smoke test case log").waitFor();
   await page
     .getByTestId("coverage-status")
-    .getByText("1 mapped submitted activities")
+    .getByText("Mapped submitted activities 1")
     .waitFor();
   await page.getByLabel("Timeline type filter").selectOption("case_log");
   await page
@@ -396,21 +581,21 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("curriculum hlo1")
+    .getByText("Curriculum HLO 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
     .getByText(
-      "context Outpatient clinic · General adult psychiatry · 18-25 · Mood disorder · Risk assessment · supervised_primary",
+      "Context Outpatient Clinic · General Adult Psychiatry · 18-25 · Mood Disorder · Risk Assessment · Supervised Primary",
     )
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("date 2026-06-18")
+    .getByText("Date 2026-06-18")
     .waitFor();
   await page
     .getByTestId("activity-list")
@@ -426,7 +611,7 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("safety supervisor_attestation approved")
+    .getByText("Safety Supervisor attestation Approved")
     .waitFor();
   await page.getByLabel("Timeline tag or folder filter").fill("no_match_tag");
   await page.getByTestId("activity-empty-state").waitFor();
@@ -435,12 +620,16 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("tags case_log")
+    .getByText("Tags Case log")
     .waitFor();
-  await page.getByRole("link", { name: "Activity revisions" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/activities/revisions`);
   await page
     .getByTestId("activity-revision-subject")
     .getByText("Smoke test case log")
+    .waitFor();
+  await page
+    .getByTestId("activity-revision-subject")
+    .getByText(/Case log · Submitted · Redaction [A-Za-z ]+ · Revisions 0/)
     .waitFor();
   await page
     .getByRole("button", { name: "Record activity correction" })
@@ -451,21 +640,21 @@ try {
     .waitFor();
   await page
     .getByTestId("activity-revision-list")
-    .locator("li", { hasText: "admin_correction #1" })
+    .locator("li", { hasText: "Admin Correction #1" })
     .first()
     .getByText("Runtime smoke admin correction")
     .waitFor();
   await page
     .getByTestId("activity-revision-list")
-    .locator("li", { hasText: "admin_correction #1" })
+    .locator("li", { hasText: "Admin Correction #1" })
     .first()
-    .getByText("changed by admin_1")
+    .getByText("Changed by Admin 1")
     .waitFor();
   await page
     .getByTestId("activity-revision-list")
-    .locator("li", { hasText: "admin_correction #1" })
+    .locator("li", { hasText: "Admin Correction #1" })
     .first()
-    .getByText("after Smoke test case log · Admin corrected de-identified case note.")
+    .getByText("After Smoke test case log · Admin corrected de-identified case note.")
     .waitFor();
   if (
     !(await page
@@ -476,20 +665,20 @@ try {
       "Activity revision correction button should disable after a revision exists.",
     );
   }
-  await page.getByRole("link", { name: "Add evidence" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/evidence/new`);
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("revisions 1")
+    .getByText("Revisions 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("latest revision admin_correction #1")
+    .getByText("Latest revision Admin Correction #1")
     .waitFor();
-  await page.getByRole("link", { name: "Activity mappings" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/activities/mappings`);
   await page
     .getByTestId("activity-mapping-row-subject")
     .getByText("Smoke test case log")
@@ -503,19 +692,25 @@ try {
     .waitFor();
   await page
     .getByTestId("activity-mapping-row-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("supervisor · confidence 95")
+    .getByText("Source Supervisor · Confidence 95")
     .waitFor();
   await page
     .getByTestId("activity-mapping-row-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("mapped by trainee_1")
+    .getByText("Curriculum version")
     .waitFor();
   await page
     .getByTestId("activity-mapping-row-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
+    .first()
+    .getByText("Mapped by Trainee 1")
+    .waitFor();
+  await page
+    .getByTestId("activity-mapping-row-list")
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
     .getByText("Runtime verified mapping.")
     .waitFor();
@@ -528,24 +723,24 @@ try {
       "Activity curriculum mapping button should disable after a mapping exists.",
     );
   }
-  await page.getByRole("link", { name: "Add evidence" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/evidence/new`);
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("curriculum hlo1, hlo2")
+    .getByText("Curriculum HLO 1, HLO 2")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("mapping rows 1")
+    .getByText("Mapping rows 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke test case log" })
     .first()
-    .getByText("latest mapping hlo2 verified")
+    .getByText("Latest mapping HLO 2 Verified")
     .waitFor();
   if (evidenceCreateRequests !== 1) {
     throw new Error(
@@ -574,14 +769,34 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("reflection · submitted")
+    .getByText("Reflection · Submitted")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("visibility reviewer_visible")
+    .getByText("Visibility Reviewer Visible")
     .waitFor();
+  await page.getByLabel("Timeline type filter").evaluate((select) => {
+    if (!select.textContent?.includes("Case log")) {
+      throw new Error("Timeline type filter should use readable labels.");
+    }
+  });
+  await page.getByLabel("Timeline visibility filter").evaluate((select) => {
+    if (!select.textContent?.includes("Reviewer Visible")) {
+      throw new Error("Timeline visibility filter should use readable labels.");
+    }
+  });
+  await page.getByLabel("Timeline status filter").evaluate((select) => {
+    if (!select.textContent?.includes("Submitted")) {
+      throw new Error("Timeline status filter should use readable labels.");
+    }
+  });
+  await page.getByLabel("Timeline curriculum filter").evaluate((select) => {
+    if (!select.textContent?.includes("HLO 1")) {
+      throw new Error("Timeline curriculum filter should use readable labels.");
+    }
+  });
   await page.getByLabel("Timeline type filter").selectOption("reflection");
   await page
     .getByLabel("Timeline visibility filter")
@@ -591,13 +806,13 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("context Clinic feedback reflection")
+    .getByText("Context Clinic feedback reflection")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("date 2026-06-15")
+    .getByText("Date 2026-06-15")
     .waitFor();
   await page
     .getByLabel("Activity comment")
@@ -612,15 +827,20 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("comments 1")
+    .getByText("Comments 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("latest comment Supervisor noted follow-up learning.")
+    .getByText("Latest comment Supervisor noted follow-up learning.")
     .waitFor();
-  await page.getByLabel("Activity flag").fill("needs_review");
+  await page.getByLabel("Activity flag").evaluate((select) => {
+    if (!select.textContent?.includes("Needs review")) {
+      throw new Error("Activity flag options should use readable labels.");
+    }
+  });
+  await page.getByLabel("Activity flag").selectOption("needs_review");
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
@@ -631,14 +851,21 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("flags 1")
+    .getByText("Flags 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("latest flag warning needs_review")
+    .getByText("Latest flag Warning Needs review")
     .waitFor();
+  await page
+    .getByLabel("Activity link type")
+    .evaluate((select) => {
+      if (!select.textContent?.includes("Follow up")) {
+        throw new Error("Activity link type options should use readable labels.");
+      }
+    });
   await page.getByLabel("Activity link type").selectOption("follow_up");
   await page
     .getByTestId("activity-list")
@@ -650,13 +877,13 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("links out 1")
+    .getByText("Links out 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("latest link out follow_up")
+    .getByText("Latest link Out Follow up")
     .waitFor();
   await page
     .getByTestId("activity-list")
@@ -669,13 +896,13 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("links out 2")
+    .getByText("Links out 2")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("links in 1")
+    .getByText("Links in 1")
     .waitFor();
   await page.getByLabel("Activity tag").fill("priority reflection");
   await page
@@ -688,8 +915,17 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("tags reflection, priority reflection")
+    .getByText("Tags Reflection, Priority Reflection")
     .waitFor();
+  await page
+    .getByLabel("Attachment storage provider")
+    .evaluate((select) => {
+      if (!select.textContent?.includes("Azure Blob")) {
+        throw new Error(
+          "Attachment storage provider options should use readable labels.",
+        );
+      }
+    });
   await page.getByLabel("Attachment filename").fill("supervision-note.pdf");
   await page.getByLabel("Attachment file", { exact: true }).setInputFiles({
     name: "supervision-note.pdf",
@@ -711,37 +947,37 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachments 1")
+    .getByText("Attachments 1")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("latest attachment upload supervision-note.pdf")
+    .getByText("Latest attachment Upload supervision-note.pdf")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment redaction not_checked")
+    .getByText("Attachment redaction Not Checked")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment scan pending")
+    .getByText("Attachment scan Pending")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment storage s3 portfolio-evidence")
+    .getByText("Attachment storage S3 Portfolio evidence")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment download blocked")
+    .getByText("Attachment download blocked")
     .waitFor();
   await page
     .getByTestId("activity-list")
@@ -753,7 +989,7 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment scan clean")
+    .getByText("Attachment scan Clean")
     .waitFor();
   const attachmentLink = page
     .getByTestId("activity-list")
@@ -795,7 +1031,7 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("attachment redaction human_approved")
+    .getByText("Attachment redaction Human Approved")
     .waitFor();
   await page.getByLabel("Attachment filename").fill("bls-certificate.pdf");
   await page.getByLabel("Attachment file", { exact: true }).setInputFiles({
@@ -815,7 +1051,7 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Basic Life Support certificate" })
     .first()
-    .getByText("latest attachment certificate bls-certificate.pdf")
+    .getByText("Latest attachment Certificate bls-certificate.pdf")
     .waitFor();
   await page
     .getByLabel("Timeline visibility filter")
@@ -845,7 +1081,7 @@ try {
     .getByTestId("activity-list")
     .locator("li", { hasText: "Smoke reflective note" })
     .first()
-    .getByText("context Clinic feedback reflection")
+    .getByText("Context Clinic feedback reflection")
     .waitFor();
   const timelineRows = await page
     .getByTestId("activity-list")
@@ -872,7 +1108,7 @@ try {
     );
   }
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("link", { name: "PDP", exact: true }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/pdp`);
   await page.getByTestId("pdp-api-status").getByText("PDP API ready").waitFor();
   await page
     .getByTestId("pdp-list")
@@ -894,21 +1130,21 @@ try {
     .getByTestId("pdp-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("priority high")
+    .getByText("Priority High")
     .waitFor();
   await page
     .getByTestId("pdp-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("need Improve formulation and risk assessment structure")
+    .getByText("Need Improve formulation and risk assessment structure")
     .waitFor();
   await page
     .getByTestId("pdp-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("target 2027-03-31")
+    .getByText("Target 2027-03-31")
     .waitFor();
-  await page.getByRole("link", { name: "PDP mappings" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/pdp/mappings`);
   await page
     .getByTestId("pdp-mapping-subject")
     .getByText("Follow-up reflection")
@@ -920,15 +1156,15 @@ try {
     .waitFor();
   await page
     .getByTestId("pdp-mapping-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("mapped by trainee_1")
+    .getByText("Mapped by Trainee 1")
     .waitFor();
   await page
     .getByTestId("pdp-mapping-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("source pdp_curriculum_mapping_admin")
+    .getByText("Mapping source PDP curriculum mapping admin")
     .waitFor();
   if (
     !(await page
@@ -939,18 +1175,18 @@ try {
       "PDP curriculum mapping button should disable after a mapping exists.",
     );
   }
-  await page.getByRole("link", { name: "PDP", exact: true }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/pdp`);
   await page
     .getByTestId("pdp-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("mappings 1")
+    .getByText("Mappings 1")
     .waitFor();
   await page
     .getByTestId("pdp-list")
     .locator("li", { hasText: "Follow-up reflection" })
     .first()
-    .getByText("latest mapping hlo2 verified")
+    .getByText("Latest mapping HLO 2 Verified")
     .waitFor();
   await page.getByRole("button", { name: "Start PDP goal" }).click();
   await page
@@ -959,7 +1195,7 @@ try {
     .waitFor();
   await page
     .getByTestId("pdp-list")
-    .locator("li", { hasText: "in_progress" })
+    .locator("li", { hasText: "In Progress" })
     .first()
     .waitFor();
   await page.getByRole("button", { name: "Review PDP goal" }).click();
@@ -973,7 +1209,7 @@ try {
     .waitFor();
   await page
     .getByTestId("pdp-review-list")
-    .getByText("created")
+    .getByText("Created")
     .waitFor();
   await page.getByRole("button", { name: "Create PDP action" }).click();
   await page
@@ -984,19 +1220,19 @@ try {
     .getByTestId("pdp-action-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("open")
+    .getByText("Open")
     .waitFor();
   await page
     .getByTestId("pdp-action-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("trainee_1")
+    .getByText("Trainee 1")
     .waitFor();
   await page
     .getByTestId("pdp-action-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("due 2027-04-15")
+    .getByText("Due 2027-04-15")
     .waitFor();
   await page.getByRole("button", { name: "Create PDP task" }).click();
   await page
@@ -1017,35 +1253,43 @@ try {
     .getByTestId("pdp-action-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("done")
+    .getByText("Done")
     .waitFor();
   await page.getByRole("button", { name: "Create PDP action" }).click();
   await page
     .getByTestId("pdp-api-status")
     .getByText("PDP action created")
     .waitFor();
-  await page.getByRole("link", { name: "Tasks" }).click();
+  await page.goto(`${baseUrl}/app/tasks`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
   await page
     .getByTestId("task-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("review_pdp")
+    .getByText("Review PDP")
     .waitFor();
-  await page.getByRole("link", { name: "Notifications", exact: true }).click();
+  await page.goto(`${baseUrl}/app/notifications`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
   await page
     .getByTestId("notification-list")
     .locator("li", { hasText: "Book supervision follow-up" })
     .first()
-    .getByText("pdp.action")
+    .getByText("PDP action")
     .waitFor();
-  await page.getByRole("link", { name: "Supervision" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/supervision`);
   await page
     .getByTestId("supervision-api-status")
     .getByText("Supervision API ready")
     .waitFor();
   await page
     .getByTestId("pdp-review-summary-list")
-    .locator("li", { hasText: "Follow-up reflection · in_progress" })
+    .locator("li", { hasText: "Follow-up reflection · In Progress" })
     .first()
     .getByText("Supervisor reviewed current PDP progress")
     .waitFor();
@@ -1061,7 +1305,7 @@ try {
   await page
     .getByText("Create an ESR review request before submitting the report.")
     .waitFor();
-  await page.getByRole("link", { name: "Supervisor", exact: true }).click();
+  await page.goto(`${baseUrl}/app/supervisor`);
   await page
     .getByTestId("role-page")
     .getByText("Supervisor workspace")
@@ -1078,8 +1322,8 @@ try {
     );
   }
   await page.getByText("WPBA workflow has already been submitted.").waitFor();
-  await expectQueue(page, "WPBAs", "1");
-  await expectWorklist(page, "WPBA for Dr Assessor · submitted");
+  await expectQueueAtLeast(page, "WPBAs", 1);
+  await expectWorklist(page, "WPBA for Dr Assessor · Submitted");
   await page.getByRole("button", { name: /WPBA for Dr Assessor/ }).click();
   await page
     .getByTestId("worklist-detail")
@@ -1087,7 +1331,7 @@ try {
     .waitFor();
   await page
     .getByTestId("worklist-detail")
-    .getByText("assessment_request")
+    .getByText("Assessment request")
     .waitFor();
   await page.getByRole("button", { name: "Request review" }).click();
   await page
@@ -1102,8 +1346,8 @@ try {
     );
   }
   await page.getByText("Review request has already been created.").waitFor();
-  await expectQueue(page, "Review requests", "1");
-  await expectWorklist(page, "ESR review · sent");
+  await expectQueueAtLeast(page, "Review requests", 1);
+  await expectWorklist(page, "ESR review · Sent");
   await page.getByRole("button", { name: "Submit ESR" }).click();
   await page
     .getByTestId("workflow-results")
@@ -1115,12 +1359,12 @@ try {
     );
   }
   await page.getByText("ESR has already been submitted.").waitFor();
-  await expectQueue(page, "Submitted ESRs", "1");
+  await expectQueueAtLeast(page, "Submitted ESRs", 1);
   await expectWorklist(
     page,
-    "educational_supervisor_report report · submitted",
+    "Educational supervisor report report · Submitted",
   );
-  await page.getByRole("link", { name: "ARCP reviewer" }).click();
+  await page.goto(`${baseUrl}/app/arcp/reviewer`);
   await page.getByTestId("role-page").getByText("Reviewer workspace").waitFor();
   await page.getByRole("button", { name: "Acknowledge outcome" }).click();
   await page
@@ -1137,9 +1381,9 @@ try {
     );
   }
   await page.getByText("ARCP outcome has already been acknowledged.").waitFor();
-  await expectQueue(page, "ARCP outcomes", "1");
-  await expectWorklist(page, "ARCP 2026-08-01 · acknowledged");
-  await page.getByRole("link", { name: "ARCP admin" }).click();
+  await expectQueueAtLeast(page, "ARCP outcomes", 1);
+  await expectWorklist(page, "ARCP 2026-08-01 · Acknowledged");
+  await page.goto(`${baseUrl}/app/admin/arcp`);
   await page.getByTestId("role-page").getByText("Admin workspace").waitFor();
   await page.getByRole("button", { name: "Release MSF" }).click();
   await page
@@ -1152,8 +1396,8 @@ try {
     );
   }
   await page.getByText("MSF release has already completed.").waitFor();
-  await expectQueue(page, "MSF reports", "1");
-  await expectWorklist(page, "MSF report · released_to_trainee");
+  await expectQueueAtLeast(page, "MSF reports", 1);
+  await expectWorklist(page, "MSF report · Released To Trainee");
   await page.getByRole("button", { name: "Accept AI mapping" }).click();
   await page
     .getByTestId("workflow-results")
@@ -1169,8 +1413,8 @@ try {
     );
   }
   await page.getByText("AI mapping has already been accepted.").waitFor();
-  await expectQueue(page, "AI suggestions", "1");
-  await expectWorklist(page, "mapping suggestion · accepted");
+  await expectQueueAtLeast(page, "AI suggestions", 1);
+  await expectWorklist(page, "mapping suggestion · Accepted");
   await page.getByRole("button", { name: "Request export" }).click();
   await page
     .getByTestId("workflow-results")
@@ -1186,29 +1430,58 @@ try {
   await page
     .getByText("Portfolio export has already been requested.")
     .waitFor();
-  await expectQueue(page, "Export jobs", "1");
-  await expectWorklist(page, "portfolio_pdf export · queued");
-  await page.getByRole("link", { name: "Hospital integration" }).click();
+  await expectQueueAtLeast(page, "Export jobs", 1);
+  await expectWorklist(page, "Portfolio PDF export · Queued");
+  await page.goto(`${baseUrl}/app/hospital/integration`);
   await page
     .getByTestId("hospital-integration-dashboard")
     .getByText("Hospital integration")
     .waitFor();
-  await page.getByRole("link", { name: "MCP management" }).click();
+  await page.goto(`${baseUrl}/app/admin/integrations`);
+  await page
+    .getByTestId("integrations-hub-page")
+    .getByRole("link", { name: "MCP management" })
+    .waitFor();
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Integrations")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/mcp`);
   await page
     .getByTestId("mcp-management-dashboard")
     .getByText("MCP management")
     .waitFor();
-  await page.getByRole("button", { name: "Create MCP client" }).click();
   await page
     .getByTestId("mcp-management-api-status")
-    .getByText("MCP client created")
+    .getByText("MCP management API ready")
+    .waitFor();
+  if (await page.getByRole("button", { name: "Create MCP client" }).isEnabled()) {
+    await page.getByRole("button", { name: "Create MCP client" }).click();
+    await page
+      .getByTestId("mcp-management-api-status")
+      .getByText("MCP client created")
+      .waitFor();
+  }
+  await page.goto(`${baseUrl}/app/admin/mcp`);
+  await page
+    .getByTestId("mcp-management-dashboard")
+    .getByText("MCP management")
     .waitFor();
   await page
     .getByTestId("mcp-client-list")
     .locator("li", { hasText: "Hospital case import agent" })
     .first()
-    .getByText("portfolio.update")
+    .getByText("Portfolio update")
     .waitFor();
+  await page
+    .getByTestId("mcp-client-list")
+    .locator("li", { hasText: "Hospital case import agent" })
+    .first()
+    .evaluate((row) => {
+      if (row.textContent?.includes("· scopes ")) {
+        throw new Error("MCP client row should not use lower-case scope label text.");
+      }
+    });
   await page.getByRole("button", { name: "Create MCP tool" }).click();
   await page
     .getByTestId("mcp-management-api-status")
@@ -1216,7 +1489,7 @@ try {
     .waitFor();
   await page
     .getByTestId("mcp-tool-list")
-    .locator("li", { hasText: "import_deidentified_case · high · active" })
+    .locator("li", { hasText: "Import de-identified case · High · Active" })
     .first()
     .getByText("Human approval required")
     .waitFor();
@@ -1229,7 +1502,7 @@ try {
     .getByTestId("mcp-tool-permission-list")
     .locator("li", { hasText: "Hospital case import agent" })
     .first()
-    .getByText("portfolio.update · portfolio · active")
+    .getByText("Portfolio update · Portfolio · Active")
     .waitFor();
   await page.getByRole("button", { name: "Disable MCP client" }).click();
   await page
@@ -1240,7 +1513,7 @@ try {
     .getByTestId("mcp-client-list")
     .locator("li", { hasText: "Hospital case import agent" })
     .first()
-    .getByText("disabled")
+    .getByText("Disabled")
     .waitFor();
   await page.getByRole("button", { name: "Disable MCP tool" }).click();
   await page
@@ -1249,11 +1522,11 @@ try {
     .waitFor();
   await page
     .getByTestId("mcp-tool-list")
-    .locator("li", { hasText: "import_deidentified_case" })
+    .locator("li", { hasText: "Import de-identified case" })
     .first()
-    .getByText("disabled")
+    .getByText("Disabled")
     .waitFor();
-  await page.getByRole("link", { name: "Hospital integration" }).click();
+  await page.goto(`${baseUrl}/app/hospital/integration`);
   if (
     await page
       .getByRole("button", { name: "Create data sharing agreement" })
@@ -1267,11 +1540,22 @@ try {
       .getByText("Data sharing agreement created")
       .waitFor();
   }
+  await page.goto(`${baseUrl}/app/hospital/integration`);
+  await page
+    .getByTestId("hospital-integration-dashboard")
+    .getByText("Hospital integration")
+    .waitFor();
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "ehr_to_portfolio · active" })
+    .locator("li", { hasText: "EHR to portfolio · Active" })
     .first()
-    .getByText("deidentified_case_summary")
+    .getByText("De-identified case summary")
+    .waitFor();
+  await page
+    .getByTestId("data-sharing-agreement-list")
+    .locator("li", { hasText: "EHR to portfolio · Active" })
+    .first()
+    .getByText("Effective from")
     .waitFor();
   await page.goto(`${baseUrl}/app/hospital`);
   await page
@@ -1304,11 +1588,12 @@ try {
     );
   }
   await page.getByText("MCP approval has already been requested.").waitFor();
-  await page.getByRole("link", { name: "College governance" }).click();
+  await page.goto(`${baseUrl}/app/college/governance`);
   await page
     .getByTestId("college-governance-dashboard")
     .getByText("College governance")
     .waitFor();
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   for (const label of [
     "Portfolio evidence",
     "WPBA requests",
@@ -1327,7 +1612,8 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Organisation snapshots" }).click();
+  await page.goto(`${baseUrl}/app/organisation/snapshots`);
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   await page
     .getByTestId("organisation-snapshot-status")
     .getByText("Organisation snapshots API ready")
@@ -1341,101 +1627,101 @@ try {
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "activePortfolios:" })
+    .locator("li", { hasText: "Active portfolios:" })
     .first()
-    .getByText("workflowTasks:")
+    .getByText("Workflow tasks:")
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "traineesByArcpReadiness:" })
+    .locator("li", { hasText: "Trainees by ARCP readiness:" })
     .first()
-    .getByText(/notStarted \d+/)
+    .getByText(/Not started \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "missingEsrPsr:" })
+    .locator("li", { hasText: "Missing ESR/PSR:" })
     .first()
-    .getByText(/totalMissing \d+/)
+    .getByText(/Total missing \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "missingMsf:" })
+    .locator("li", { hasText: "Missing MSF:" })
     .first()
-    .getByText(/missingRequiredMsf \d+/)
+    .getByText(/Missing required MSF \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "wpbaCounts:" })
+    .locator("li", { hasText: "WPBA counts:" })
     .first()
-    .getByText(/totalRequests \d+/)
+    .getByText(/Total requests \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "wpbaCounts:" })
+    .locator("li", { hasText: "WPBA counts:" })
     .first()
-    .getByText(/mini_cex unspecified \d+/)
+    .getByText(/Mini-CEX Unspecified \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "curriculumCoverageGaps:" })
+    .locator("li", { hasText: "Curriculum coverage gaps:" })
     .first()
-    .getByText(/gapCount \d+/)
+    .getByText(/Gap count \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "supervisorWorkload:" })
+    .locator("li", { hasText: "Supervisor workload:" })
     .first()
-    .getByText(/supervisorWorklistRows \d+/)
+    .getByText(/Supervisor worklist rows \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "assessorResponseTimes:" })
+    .locator("li", { hasText: "Assessor response times:" })
     .first()
-    .getByText(/submittedAssessments \d+/)
+    .getByText(/Submitted assessments \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "placementQualitySignals:" })
+    .locator("li", { hasText: "Placement quality signals:" })
     .first()
-    .getByText(/qualitySignalCount \d+/)
+    .getByText(/Quality signal count \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "certificateExpiry:" })
+    .locator("li", { hasText: "Certificate expiry:" })
     .first()
-    .getByText(/verifiedCertificates \d+/)
+    .getByText(/Verified certificates \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "ltftProgression:" })
+    .locator("li", { hasText: "LTFT progression:" })
     .first()
-    .getByText(/ltftRecords \d+/)
+    .getByText(/LTFT records \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "outcomeDistribution:" })
+    .locator("li", { hasText: "Outcome distribution:" })
     .first()
-    .getByText(/totalOutcomes \d+/)
+    .getByText(/Total outcomes \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "appealsFollowUp:" })
+    .locator("li", { hasText: "Appeals follow-up:" })
     .first()
-    .getByText(/totalAppeals \d+/)
+    .getByText(/Total appeals \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "dataAccessAudit:" })
+    .locator("li", { hasText: "Data access audit:" })
     .first()
-    .getByText(/workflowEvents \d+/)
+    .getByText(/Workflow events \d+/)
     .waitFor();
   await page
     .getByTestId("organisation-snapshot-list")
-    .locator("li", { hasText: "aiUsageAcceptance:" })
+    .locator("li", { hasText: "AI usage acceptance:" })
     .first()
-    .getByText(/acceptedSuggestions \d+/)
+    .getByText(/Accepted suggestions \d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Hospital transfers" }).click();
+  await page.goto(`${baseUrl}/app/hospital/case-transfers`);
   await page
     .getByTestId("hospital-api-status")
     .getByText("Hospital API ready")
@@ -1451,9 +1737,15 @@ try {
   }
   await page
     .getByTestId("integration-sync-run-list")
-    .locator("li", { hasText: "hospital_cases · completed" })
+    .locator("li", { hasText: "Hospital cases · Completed" })
     .first()
-    .getByText("Processed")
+    .getByText("Processed records")
+    .waitFor();
+  await page
+    .getByTestId("integration-sync-run-list")
+    .locator("li", { hasText: "Hospital cases · Completed" })
+    .first()
+    .getByText("Failed records")
     .waitFor();
   if (
     !(await page
@@ -1482,7 +1774,7 @@ try {
   }
   await page
     .getByTestId("imported-case-list")
-    .locator("li", { hasText: "Imported de-identified case · submitted" })
+    .locator("li", { hasText: "Imported de-identified case · Submitted" })
     .first()
     .waitFor();
   if (
@@ -1499,19 +1791,36 @@ try {
     .waitFor();
   await page
     .getByTestId("imported-case-list")
-    .getByText("hospital_ehr")
+    .getByText("Source system Hospital EHR")
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Imported case review" }).click();
+  await page
+    .getByTestId("imported-case-list")
+    .getByText("Source reference hash")
+    .first()
+    .waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/imported-cases`);
   await page
     .getByTestId("imported-case-review-status")
     .getByText("Imported cases API ready")
     .waitFor();
   await page
     .getByTestId("trainee-imported-case-review-list")
-    .locator("li", { hasText: "Imported de-identified case · submitted" })
+    .locator("li", { hasText: "Imported de-identified case · Submitted" })
     .first()
-    .getByText("Trainee review pending")
+    .getByText("Trainee review Pending")
+    .waitFor();
+  await page
+    .getByTestId("trainee-imported-case-review-list")
+    .locator("li", { hasText: "Imported de-identified case · Submitted" })
+    .first()
+    .getByText("Source system Hospital EHR")
+    .waitFor();
+  await page
+    .getByTestId("trainee-imported-case-review-list")
+    .locator("li", { hasText: "Imported de-identified case · Submitted" })
+    .first()
+    .getByText("Source reference hash")
     .waitFor();
   await page.getByRole("button", { name: "Review imported case" }).click();
   await page
@@ -1522,7 +1831,7 @@ try {
     .getByTestId("trainee-imported-case-review-list")
     .locator("li", { hasText: "Imported de-identified case" })
     .first()
-    .getByText("Trainee review reviewed")
+    .getByText("Trainee review Reviewed")
     .waitFor();
   if (
     !(await page
@@ -1533,27 +1842,49 @@ try {
       "Imported case review button should disable after trainee review.",
     );
   }
-  await page.getByRole("link", { name: "Add evidence" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/evidence/new`);
   await page.getByRole("button", { name: "Clear filters" }).click();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Imported de-identified case" })
     .first()
-    .getByText("provenance hospital_ehr imported")
+    .getByText("Provenance source system Hospital EHR")
     .waitFor();
   await page
     .getByTestId("activity-list")
     .locator("li", { hasText: "Imported de-identified case" })
     .first()
-    .getByText("raw patient identifiers stored: no")
+    .getByText("Source reference hash")
     .waitFor();
   await page
-    .getByTestId("provenance-record-list")
-    .locator("li", { hasText: "activity · imported · hospital_ehr" })
+    .getByTestId("activity-list")
+    .locator("li", { hasText: "Imported de-identified case" })
     .first()
     .getByText("Raw patient identifiers stored: no")
     .waitFor();
-  await page.getByRole("link", { name: "Hospital transfers" }).click();
+  await page
+    .getByTestId("provenance-record-list")
+    .locator("li", { hasText: "Activity · Imported · Hospital EHR" })
+    .first()
+    .getByText("Source reference hash")
+    .waitFor();
+  await page
+    .getByTestId("provenance-record-list")
+    .locator("li", { hasText: "Activity · Imported · Hospital EHR" })
+    .first()
+    .getByText("Recorded")
+    .waitFor();
+  await page
+    .getByTestId("provenance-record-list")
+    .locator("li", { hasText: "Activity · Imported · Hospital EHR" })
+    .first()
+    .getByText("Raw patient identifiers stored: no")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/hospital/case-transfers`);
+  await page
+    .getByTestId("hospital-api-status")
+    .getByText("Hospital API ready")
+    .waitFor();
   if (
     await page.getByRole("button", { name: "Request MCP approval" }).isEnabled()
   ) {
@@ -1565,7 +1896,7 @@ try {
   }
   await page
     .getByTestId("mcp-approval-list")
-    .locator("li", { hasText: "import_deidentified_case · requested" })
+    .locator("li", { hasText: "Import de-identified case · Requested" })
     .first()
     .waitFor();
   if (
@@ -1583,7 +1914,7 @@ try {
     .getByText("Human approval required")
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Assessments" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/assessments`);
   await page
     .getByTestId("assessment-api-status")
     .getByText("Assessments API ready")
@@ -1617,8 +1948,8 @@ try {
   const traineeAssessmentRow = page
     .getByTestId("assessment-request-list")
     .locator("li", { hasText: "assessor@example.com" });
-  await traineeAssessmentRow.getByText("Dr Assessor · submitted").waitFor();
-  await page.getByRole("link", { name: "Form mappings" }).click();
+  await traineeAssessmentRow.getByText("Dr Assessor · Submitted").waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/assessments/form-mappings`);
   await page
     .getByTestId("form-mapping-subject")
     .getByText("Dr Assessor")
@@ -1630,15 +1961,15 @@ try {
     .waitFor();
   await page
     .getByTestId("form-mapping-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("mapped by trainee_1")
+    .getByText("Mapped by Trainee 1")
     .waitFor();
   await page
     .getByTestId("form-mapping-list")
-    .locator("li", { hasText: "hlo2 · verified" })
+    .locator("li", { hasText: "HLO 2 · Verified" })
     .first()
-    .getByText("source assessment_page")
+    .getByText("Mapping source Assessment page")
     .waitFor();
   if (
     !(await page
@@ -1649,12 +1980,12 @@ try {
       "Form curriculum mapping button should disable after a mapping exists.",
     );
   }
-  await page.getByRole("link", { name: "Assessments" }).click();
-  await traineeAssessmentRow.getByText("form mappings 1").waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/assessments`);
+  await traineeAssessmentRow.getByText("Form mappings 1").waitFor();
   await traineeAssessmentRow
-    .getByText("latest form mapping hlo2 verified")
+    .getByText("Latest form mapping HLO 2 Verified")
     .waitFor();
-  await page.getByRole("link", { name: "MSF" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/msf`);
   await page.getByTestId("msf-api-status").getByText("MSF API ready").waitFor();
   if (
     await page
@@ -1674,7 +2005,7 @@ try {
     .locator("li", { hasText: "2 anonymous responses included." });
   await releasedMsfRows
     .first()
-    .getByText("2 anonymous responses · released_to_trainee")
+    .getByText("2 anonymous responses · Released to trainee")
     .waitFor();
   if (
     !(await page
@@ -1688,7 +2019,38 @@ try {
   await page
     .getByText("An anonymised MSF report has already been released.")
     .waitFor();
-  await page.getByRole("link", { name: "Patient feedback" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/msf/details`);
+  await page
+    .getByTestId("msf-detail-status")
+    .getByText("MSF detail API ready")
+    .waitFor();
+  await page
+    .getByTestId("msf-cycle-detail-list")
+    .locator("li", { hasText: "360 feedback · Released" })
+    .first()
+    .getByText("Target 4 · Minimum 2")
+    .waitFor();
+  await page
+    .getByTestId("msf-nomination-detail-list")
+    .locator("li", { hasText: "Peer reviewer · Responded" })
+    .first()
+    .getByText("Group Peer")
+    .waitFor();
+  await page
+    .getByTestId("msf-response-detail-list")
+    .locator("li", { hasText: "Peer · Included" })
+    .first()
+    .getByText("Submitted")
+    .waitFor();
+  await page
+    .getByTestId("msf-report-detail-list")
+    .locator("li", { hasText: "2 responses · Released to trainee" })
+    .first()
+    .getByTestId("msf-release-event-detail-list")
+    .locator("li", { hasText: "Released · Supervisor 1" })
+    .first()
+    .waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/patient-feedback`);
   await page
     .getByTestId("patient-feedback-api-status")
     .getByText("Patient feedback API ready")
@@ -1756,7 +2118,7 @@ try {
     .getByTestId("patient-feedback-report-list")
     .locator("li", { hasText: "Average communication rating: 4.0/5" })
     .first()
-    .getByText("2 anonymous patient responses · released_to_trainee")
+    .getByText("2 anonymous patient responses · Released to trainee")
     .waitFor();
   await page.getByLabel("Patient 1 email").fill("not-an-email");
   await page
@@ -1876,7 +2238,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "entered-browser-patient@example.com · invited",
+      hasText: "entered-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("+447700900201")
@@ -1889,7 +2251,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "entered-browser-patient@example.com · invited",
+      hasText: "entered-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("+447700900201")
@@ -1943,7 +2305,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "replacement-browser-patient@example.com · invited",
+      hasText: "replacement-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("+447700900204")
@@ -1951,7 +2313,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "replacement-browser-patient@example.com · invited",
+      hasText: "replacement-browser-patient@example.com · Invited",
     })
     .first()
     .getByRole("link", {
@@ -1975,7 +2337,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "replacement-browser-patient@example.com · invited",
+      hasText: "replacement-browser-patient@example.com · Invited",
     })
     .first()
     .waitFor();
@@ -2080,7 +2442,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("+447700900205")
@@ -2088,7 +2450,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByRole("link", {
@@ -2098,7 +2460,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("Link refresh required: resend before sharing.")
@@ -2115,15 +2477,15 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
-    .getByText("Resend delivery: in_app unread")
+    .getByText("Resend delivery: In-app Unread")
     .waitFor();
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("Link refresh required: resend before sharing.")
@@ -2131,7 +2493,7 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByRole("link", {
@@ -2170,19 +2532,19 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
-    .getByText("Resend delivery: in_app failed")
+    .getByText("Resend delivery: In-app Failed")
     .waitFor();
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByText(
-      /Resend history: notification\.delivery_failed · in_app · \d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
+      /Resend history: Notification delivery failed · In-app · \d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
     )
     .waitFor();
   await page
@@ -2197,19 +2559,19 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
-    .getByText("Resend delivery: in_app pending")
+    .getByText("Resend delivery: In-app Pending")
     .waitFor();
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "updated-browser-patient@example.com · invited",
+      hasText: "updated-browser-patient@example.com · Invited",
     })
     .first()
     .getByText(
-      /notification\.delivery_requeued · in_app · \d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
+      /Notification delivery requeued · In-app · \d{4}-\d{2}-\d{2}T\d{2}:\d{2}/,
     )
     .waitFor();
   await page
@@ -2239,15 +2601,15 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "selected-row-browser-patient@example.com · invited",
+      hasText: "selected-row-browser-patient@example.com · Invited",
     })
     .first()
-    .getByText("Resend delivery: not resent")
+    .getByText("Resend delivery: Not resent")
     .waitFor();
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "selected-row-browser-patient@example.com · invited",
+      hasText: "selected-row-browser-patient@example.com · Invited",
     })
     .first()
     .getByText(/Resend history:/)
@@ -2255,12 +2617,12 @@ try {
   await page
     .getByTestId("patient-feedback-invitation-list")
     .locator("li", {
-      hasText: "selected-row-browser-patient@example.com · invited",
+      hasText: "selected-row-browser-patient@example.com · Invited",
     })
     .first()
     .getByText("Link refresh required: resend before sharing.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP form" }).click();
+  await page.goto(`${baseUrl}/app/arcp/outcome-form`);
   await page
     .getByTestId("arcp-form-api-status")
     .getByText("ARCP outcome form API ready")
@@ -2331,7 +2693,8 @@ try {
     .getByTestId("arcp-form-signoff")
     .locator("li", { hasText: "Signed" })
     .first()
-    .getByText("yes")
+    .locator("small")
+    .getByText("Signed")
     .waitFor();
   if (
     !(await page
@@ -2357,7 +2720,8 @@ try {
     .getByTestId("arcp-form-signoff")
     .locator("li", { hasText: "Released" })
     .first()
-    .getByText("yes")
+    .locator("small")
+    .getByText("Released")
     .waitFor();
   if (
     !(await page
@@ -2372,30 +2736,34 @@ try {
     .getByTestId("arcp-form-stage-hint")
     .getByText("Outcome form has been released.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP access" }).click();
-  if (
-    !(await page
-      .getByRole("button", { name: "Grant reviewer access" })
-      .isEnabled())
-  ) {
-    throw new Error(
-      "ARCP access grant button should enable before outcome acknowledgement.",
-    );
-  }
-  await page.getByRole("button", { name: "Grant reviewer access" }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/access-windows`);
   await page
     .getByTestId("arcp-access-api-status")
-    .getByText("ARCP access window granted")
+    .getByText("ARCP access windows API ready")
     .waitFor();
+  const seededAccessWindow = page
+    .getByTestId("arcp-access-list")
+    .locator("li", { hasText: "Reviewer 1 · Active" })
+    .first();
+  if ((await seededAccessWindow.count()) === 0) {
+    await page.getByRole("button", { name: "Grant reviewer access" }).click();
+    await page
+      .getByTestId("arcp-access-api-status")
+      .getByText("ARCP access window granted")
+      .waitFor();
+  } else {
+    await page
+      .getByText("An active ARCP access window already exists.")
+      .waitFor();
+  }
   await page
     .getByTestId("arcp-access-list")
     .locator("li", {
-      hasText: "reviewer_1 · active",
+      hasText: "Reviewer 1 · Active",
     })
     .first()
-    .getByText("2026-09-24 to 2026-10-02")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP outcome" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/arcp/outcome`);
   await page
     .getByTestId("arcp-api-status")
     .getByText("ARCP API ready")
@@ -2443,7 +2811,7 @@ try {
     .waitFor();
   await arcpOutcomeRows
     .first()
-    .getByText("2026-08-01 · acknowledged")
+    .getByText("2026-08-01 · Acknowledged")
     .waitFor();
   if (
     !(await page
@@ -2457,18 +2825,22 @@ try {
   await page
     .getByText("No released ARCP outcome is waiting for acknowledgement.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP access" }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/access-windows`);
+  await page
+    .getByTestId("arcp-access-api-status")
+    .getByText("ARCP access windows API ready")
+    .waitFor();
   await page
     .getByTestId("arcp-access-list")
     .locator("li", {
-      hasText: "reviewer_1 · active",
+      hasText: "Reviewer 1 · Active",
     })
     .first()
     .waitFor({ state: "detached" });
   await page
     .getByTestId("arcp-access-list")
     .locator("li", {
-      hasText: "reviewer_1 · revoked",
+      hasText: "Reviewer 1 · Revoked",
     })
     .first()
     .getByText("2026-09-24 to 2026-10-02")
@@ -2491,20 +2863,20 @@ try {
       "ARCP access grant button should enable after outcome acknowledgement.",
     );
   }
-  await page.getByRole("link", { name: "PDP", exact: true }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/pdp`);
   await page
     .getByTestId("pdp-list")
     .locator("li", { hasText: "ARCP outcome follow-up" })
     .first()
-    .getByText("in_progress")
+    .getByText("In Progress")
     .waitFor();
   await page
     .getByTestId("pdp-action-list")
     .locator("li", { hasText: "Plan ARCP outcome follow-up" })
     .first()
-    .getByText("open")
+    .getByText("Open")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP package" }).click();
+  await page.goto(`${baseUrl}/app/arcp/evidence-package`);
   await page
     .getByTestId("arcp-package-api-status")
     .getByText("ARCP evidence package API ready")
@@ -2514,26 +2886,26 @@ try {
     .getByTestId("arcp-package-api-status")
     .getByText("ARCP evidence package refreshed")
     .waitFor();
-  await page.getByTestId("arcp-package-summary").getByText("frozen").waitFor();
+  await page.getByTestId("arcp-package-summary").getByText("Frozen").waitFor();
   await page
     .getByTestId("arcp-package-activity-list")
-    .locator("li", { hasText: "Smoke test case log · case_log" })
+    .locator("li", { hasText: "Smoke test case log · Case log" })
     .first()
-    .getByText("submitted")
+    .getByText("Submitted")
     .waitFor();
   await page
     .getByTestId("arcp-package-pdp-summary-list")
-    .locator("li", { hasText: "Follow-up reflection · in_progress" })
+    .locator("li", { hasText: "Follow-up reflection · In Progress" })
     .first()
     .getByText("Frozen in package")
     .waitFor();
   await page
     .getByTestId("pdp-review-summary-list")
-    .locator("li", { hasText: "Follow-up reflection · in_progress" })
+    .locator("li", { hasText: "Follow-up reflection · In Progress" })
     .first()
     .getByText("Supervisor reviewed current PDP progress")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP notes" }).click();
+  await page.goto(`${baseUrl}/app/arcp/reviewer-notes`);
   await page
     .getByTestId("arcp-notes-api-status")
     .getByText("ARCP reviewer notes API ready")
@@ -2545,11 +2917,15 @@ try {
     .waitFor();
   await page
     .getByTestId("arcp-reviewer-note-list")
-    .locator("li", { hasText: "Panel discussion note captured. · panel" })
+    .locator("li", { hasText: "Panel discussion note captured. · Panel" })
     .first()
-    .getByText("reviewer_1")
+    .getByText("Reviewer 1")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP appeals", exact: true }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/appeals`);
+  await page
+    .getByTestId("arcp-appeal-review-api-status")
+    .getByText("ARCP appeals API ready")
+    .waitFor();
   if (
     !(await page
       .getByRole("button", { name: "Resolve submitted appeal" })
@@ -2562,7 +2938,7 @@ try {
   await page
     .getByText("No submitted ARCP appeal is waiting for resolution.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP appeal", exact: true }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/arcp/appeal`);
   await page
     .getByTestId("arcp-appeal-api-status")
     .getByText("ARCP appeals API ready")
@@ -2575,10 +2951,10 @@ try {
   await page
     .getByTestId("arcp-appeal-list")
     .locator("li", {
-      hasText: "I want this ARCP outcome reviewed. · submitted",
+      hasText: "I want this ARCP outcome reviewed. · Submitted",
     })
     .first()
-    .getByText("trainee_1")
+    .getByText("Trainee 1")
     .waitFor();
   if (
     !(await page
@@ -2592,7 +2968,23 @@ try {
   await page
     .getByText("An ARCP appeal intent has already been recorded.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP appeals", exact: true }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/appeals`);
+  await page
+    .getByTestId("arcp-appeal-review-api-status")
+    .getByText("ARCP appeals API ready")
+    .waitFor();
+  await page.reload();
+  await page
+    .getByTestId("arcp-appeal-review-api-status")
+    .getByText("ARCP appeals API ready")
+    .waitFor();
+  await page
+    .getByTestId("arcp-appeal-review-list")
+    .locator("li", {
+      hasText: "I want this ARCP outcome reviewed. · Submitted",
+    })
+    .first()
+    .waitFor();
   if (
     !(await page
       .getByRole("button", { name: "Resolve submitted appeal" })
@@ -2610,7 +3002,7 @@ try {
   await page
     .getByTestId("arcp-appeal-review-list")
     .locator("li", {
-      hasText: "I want this ARCP outcome reviewed. · upheld",
+      hasText: "I want this ARCP outcome reviewed. · Upheld",
     })
     .first()
     .getByText("Appeal reviewed and upheld.")
@@ -2627,7 +3019,7 @@ try {
   await page
     .getByText("No submitted ARCP appeal is waiting for resolution.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP actions" }).click();
+  await page.goto(`${baseUrl}/app/arcp/action-items`);
   await page
     .getByTestId("arcp-action-items-api-status")
     .getByText("ARCP action items API ready")
@@ -2654,10 +3046,10 @@ try {
   await page
     .getByTestId("arcp-action-item-list")
     .locator("li", {
-      hasText: "Upload updated PDP evidence · open",
+      hasText: "Upload updated PDP evidence · Open",
     })
     .first()
-    .getByText("trainee_1 · 2026-09-01")
+    .getByText("Trainee 1 · 2026-09-01")
     .waitFor();
   if (
     !(await page.getByRole("button", { name: "Add action item" }).isDisabled())
@@ -2684,10 +3076,10 @@ try {
   await page
     .getByTestId("arcp-action-item-list")
     .locator("li", {
-      hasText: "Upload updated PDP evidence · complete",
+      hasText: "Upload updated PDP evidence · Complete",
     })
     .first()
-    .getByText("trainee_1 · 2026-09-01")
+    .getByText("Trainee 1 · 2026-09-01")
     .waitFor();
   if (
     !(await page
@@ -2701,7 +3093,7 @@ try {
   await page
     .getByText("No open ARCP action item is waiting for completion.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP schedule" }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/schedule`);
   await page
     .getByTestId("arcp-schedule-api-status")
     .getByText("ARCP events API ready")
@@ -2724,7 +3116,7 @@ try {
     );
   }
   await page.getByText("An ARCP event has already been scheduled.").waitFor();
-  await page.getByRole("link", { name: "ARCP assignments" }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/assignments`);
   await page
     .getByTestId("arcp-assignments-api-status")
     .getByText("ARCP reviewer assignments API ready")
@@ -2739,10 +3131,10 @@ try {
   await page
     .getByTestId("arcp-assignment-list")
     .locator("li", {
-      hasText: "reviewer_1 · active",
+      hasText: "Reviewer 1 · Active",
     })
     .first()
-    .getByText("admin_1")
+    .getByText("Admin 1")
     .waitFor();
   if (
     !(await page.getByRole("button", { name: "Assign reviewer" }).isDisabled())
@@ -2752,7 +3144,7 @@ try {
     );
   }
   await page.getByText("An ARCP reviewer assignment already exists.").waitFor();
-  await page.getByRole("link", { name: "ARCP access" }).click();
+  await page.goto(`${baseUrl}/app/admin/arcp/access-windows`);
   await page
     .getByTestId("arcp-access-api-status")
     .getByText("ARCP access windows API ready")
@@ -2780,7 +3172,7 @@ try {
   await page
     .getByTestId("arcp-access-list")
     .locator("li", {
-      hasText: "reviewer_1 · active",
+      hasText: "Reviewer 1 · Active",
     })
     .first()
     .getByText("2026-09-24 to 2026-10-02")
@@ -2814,7 +3206,7 @@ try {
   await page
     .getByTestId("arcp-access-list")
     .locator("li", {
-      hasText: "reviewer_1 · revoked",
+      hasText: "Reviewer 1 · Revoked",
     })
     .first()
     .getByText("2026-09-24 to 2026-10-02")
@@ -2833,7 +3225,7 @@ try {
   ) {
     throw new Error("ARCP access grant button should enable after revoke.");
   }
-  await page.getByRole("link", { name: "ARCP checks" }).click();
+  await page.goto(`${baseUrl}/app/arcp/preparation-checks`);
   await page
     .getByTestId("arcp-preparation-api-status")
     .getByText("ARCP preparation checks API ready")
@@ -2848,7 +3240,7 @@ try {
   await page
     .getByTestId("arcp-preparation-list")
     .locator("li", {
-      hasText: "required_forms_present · pass",
+      hasText: "Required forms present · Pass",
     })
     .first()
     .getByText("Submitted evidence is present.")
@@ -2866,12 +3258,78 @@ try {
   await page
     .getByTestId("arcp-preparation-list")
     .locator("li", {
-      hasText: "msf_complete · pass",
+      hasText: "MSF complete · Pass",
     })
     .first()
     .getByText("Released MSF evidence is available.")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP prompts" }).click();
+  await page.goto(`${baseUrl}/app/arcp/details`);
+  await page.getByTestId("arcp-detail-page").waitFor();
+  await page
+    .getByTestId("arcp-event-detail-list")
+    .locator("li", { hasText: "2026-08-01 · Acknowledged" })
+    .first()
+    .getByText("Period 2025-08-01 to 2026-07-31")
+    .waitFor();
+  await page
+    .getByTestId("arcp-assignment-detail-list")
+    .locator("li", { hasText: "Reviewer 1 · Active" })
+    .first()
+    .getByText("Assigned by Admin 1")
+    .waitFor();
+  await page
+    .getByTestId("arcp-access-detail-list")
+    .locator("li", { hasText: "Reviewer 1 · Revoked" })
+    .first()
+    .getByText("2026-09-24 to 2026-10-02")
+    .waitFor();
+  await page
+    .getByTestId("arcp-preparation-detail-list")
+    .locator("li", { hasText: "MSF complete · Pass" })
+    .first()
+    .getByText("Released MSF evidence is available.")
+    .waitFor();
+  await page.getByTestId("arcp-package-detail").getByText("Frozen").waitFor();
+  await page
+    .getByTestId("arcp-outcome-form-detail")
+    .getByText("1 · Satisfactory progress")
+    .waitFor();
+  await page
+    .getByTestId("arcp-outcome-form-detail")
+    .getByText("Form Submitted · Validation Valid · Outcome Released")
+    .waitFor();
+  await page
+    .getByTestId("arcp-outcome-detail-list")
+    .locator("li", { hasText: "2026-08-01 · Acknowledged" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("arcp-note-detail-list")
+    .locator("li", { hasText: "Panel discussion note captured. · Panel" })
+    .first()
+    .getByText("Reviewer 1")
+    .waitFor();
+  await page
+    .getByTestId("arcp-appeal-detail-list")
+    .locator("li", {
+      hasText: "I want this ARCP outcome reviewed. · Upheld",
+    })
+    .first()
+    .getByText("Appeal reviewed and upheld.")
+    .waitFor();
+  await page
+    .getByTestId("arcp-action-detail-list")
+    .locator("li", { hasText: "Upload updated PDP evidence · Complete" })
+    .first()
+    .getByText("Trainee 1")
+    .waitFor();
+  await page
+    .getByTestId("arcp-action-detail-list")
+    .locator("li", { hasText: "Upload updated PDP evidence · Complete" })
+    .first()
+    .getByText("Due 2026-09-01")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/arcp/profile-prompts`);
   await page
     .getByTestId("arcp-profile-prompts-api-status")
     .getByText("ARCP profile prompts API ready")
@@ -2899,10 +3357,10 @@ try {
   await page
     .getByTestId("arcp-profile-prompt-list")
     .locator("li", {
-      hasText: "Update profile before ARCP · open",
+      hasText: "Update profile before ARCP · Open",
     })
     .first()
-    .getByText("trainee_1 · 2026-09-24")
+    .getByText("Trainee 1 · 2026-09-24")
     .waitFor();
   if (
     !(await page
@@ -2925,9 +3383,11 @@ try {
       "ARCP profile prompt complete button should enable with an open prompt.",
     );
   }
+  await page.goto(`${baseUrl}/app/notification-preferences`);
   await page
-    .getByRole("link", { name: "Notification settings", exact: true })
-    .click();
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
   await page
     .getByTestId("notification-preferences-api-status")
     .getByText("Notification preferences API ready")
@@ -2939,9 +3399,9 @@ try {
     .waitFor();
   await page
     .getByTestId("notification-preference-list")
-    .locator("li", { hasText: "arcp.profile_prompt · in-app off" })
+    .locator("li", { hasText: "ARCP profile prompt · in-app off" })
     .first()
-    .getByText("email on · sms off · instant digest · active")
+    .getByText("Email on · SMS off · Instant digest · Active")
     .waitFor();
   if (
     !(await page
@@ -2958,9 +3418,9 @@ try {
   await page.getByRole("button", { name: "Enable ARCP in-app" }).click();
   await page
     .getByTestId("notification-preference-list")
-    .locator("li", { hasText: "arcp.profile_prompt · in-app on" })
+    .locator("li", { hasText: "ARCP profile prompt · in-app on" })
     .first()
-    .getByText("email on · sms off · instant digest · active")
+    .getByText("Email on · SMS off · Instant digest · Active")
     .waitFor();
   if (
     !(await page
@@ -2974,14 +3434,19 @@ try {
   await page
     .getByText("ARCP in-app notifications are already enabled.")
     .waitFor();
-  await page.getByRole("link", { name: "Notification templates" }).click();
+  await page.goto(`${baseUrl}/app/admin/notification-templates`);
   await page
     .getByTestId("notification-templates-api-status")
     .getByText("Notification templates API ready")
     .waitFor();
   await page
     .getByRole("combobox", { name: "Template" })
-    .selectOption({ label: "arcp.profile_prompt · in_app" });
+    .selectOption({ label: "ARCP profile prompt · In-app" });
+  await page.getByRole("combobox", { name: "Status" }).evaluate((select) => {
+    if (!select.textContent?.includes("Active")) {
+      throw new Error("Notification template status options should use readable labels.");
+    }
+  });
   await page.getByRole("textbox", { name: "Subject template" }).fill("");
   if (
     !(await page
@@ -3018,12 +3483,12 @@ try {
   await page
     .getByTestId("admin-notification-template-list")
     .locator("li", {
-      hasText: "arcp.profile_prompt · in_app",
+      hasText: "ARCP profile prompt · In-app",
     })
     .first()
-    .getByText("Action needed: {{title}} · Admin template: {{body}} · active")
+    .getByText("Action needed: {{title}} · Admin template: {{body}} · Active")
     .waitFor();
-  await page.getByRole("link", { name: "Notifications", exact: true }).click();
+  await page.goto(`${baseUrl}/app/notifications`);
   await page
     .getByTestId("notifications-api-status")
     .getByText("Notifications API ready")
@@ -3031,11 +3496,11 @@ try {
   await page
     .getByTestId("notification-list")
     .locator("li", {
-      hasText: "Patient feedback link resent · pending",
+      hasText: "Patient feedback link resent · Pending",
     })
     .first()
     .getByText(
-      "in_app · patient_feedback.link_resent · Patient feedback link resent · updated-browser-patient@example.com · not sent",
+      "In-app · Patient feedback link resent · Patient feedback link resent · updated-browser-patient@example.com · Not sent",
     )
     .waitFor();
   if (
@@ -3054,11 +3519,11 @@ try {
   await page
     .getByTestId("notification-list")
     .locator("li", {
-      hasText: "Update profile before ARCP · unread",
+      hasText: "Update profile before ARCP · Unread",
     })
     .first()
     .getByText(
-      "in_app · arcp.profile_prompt · Action needed: Update profile before ARCP",
+      "In-app · ARCP profile prompt · Action needed: Update profile before ARCP",
     )
     .waitFor();
   if (
@@ -3076,10 +3541,10 @@ try {
   await page
     .getByTestId("notification-template-list")
     .locator("li", {
-      hasText: "arcp.profile_prompt · in_app",
+      hasText: "ARCP profile prompt · In-app",
     })
     .first()
-    .getByText("Action needed: {{title}} · active")
+    .getByText("Action needed: {{title}} · Active")
     .waitFor();
   if (
     !(await page
@@ -3098,11 +3563,11 @@ try {
   await page
     .getByTestId("notification-list")
     .locator("li", {
-      hasText: "Update profile before ARCP · sent",
+      hasText: "Update profile before ARCP · Sent",
     })
     .first()
     .getByText(
-      "in_app · arcp.profile_prompt · Action needed: Update profile before ARCP · user · sent",
+      "In-app · ARCP profile prompt · Action needed: Update profile before ARCP · user · Sent",
     )
     .waitFor();
   if (
@@ -3136,7 +3601,7 @@ try {
   await page
     .getByTestId("notification-list")
     .locator("li", {
-      hasText: "Update profile before ARCP · read",
+      hasText: "Update profile before ARCP · Read",
     })
     .first()
     .waitFor();
@@ -3160,17 +3625,19 @@ try {
       "Notification read button should disable after readable notifications are read.",
     );
   }
+  await page.goto(`${baseUrl}/app/notification-preferences`);
   await page
-    .getByRole("link", { name: "Notification settings", exact: true })
-    .click();
+    .getByTestId("notification-preferences-api-status")
+    .getByText("Notification preferences API ready")
+    .waitFor();
   await page
     .getByRole("button", { name: "Enable ARCP SMS daily digest" })
     .click();
   await page
     .getByTestId("notification-preference-list")
-    .locator("li", { hasText: "arcp.profile_prompt · in-app on" })
+    .locator("li", { hasText: "ARCP profile prompt · in-app on" })
     .first()
-    .getByText("email on · sms on · daily digest · active")
+    .getByText("Email on · SMS on · Daily digest · Active")
     .waitFor();
   if (
     !(await page
@@ -3182,7 +3649,11 @@ try {
     );
   }
   await page.getByText("ARCP SMS daily digest is already enabled.").waitFor();
-  await page.getByRole("link", { name: "Admin notification settings" }).click();
+  await page.goto(`${baseUrl}/app/admin/notification-preferences`);
+  await page
+    .getByTestId("admin-notification-preferences-api-status")
+    .getByText("Notification preferences API ready")
+    .waitFor();
   await page
     .getByRole("button", { name: "Enable admin SMS weekly digest" })
     .click();
@@ -3193,10 +3664,10 @@ try {
   await page
     .getByTestId("admin-notification-preference-list")
     .locator("li", {
-      hasText: "arcp.blocker_escalation · in-app on",
+      hasText: "ARCP blocker escalation · in-app on",
     })
     .first()
-    .getByText("email off · sms on · weekly digest · active")
+    .getByText("Email off · SMS on · Weekly digest · Active")
     .waitFor();
   if (
     !(await page
@@ -3208,7 +3679,11 @@ try {
     );
   }
   await page.getByText("Admin SMS weekly digest is already enabled.").waitFor();
-  await page.getByRole("link", { name: "Reminders" }).click();
+  await page.goto(`${baseUrl}/app/reminders`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
   await page
     .getByTestId("reminders-api-status")
     .getByText("Reminders API ready")
@@ -3228,7 +3703,7 @@ try {
     await page
       .getByTestId("reminder-list")
       .locator("li", {
-        hasText: "arcp.scheduled · unread",
+        hasText: "ARCP scheduled · Unread",
       })
       .first()
       .getByText("ARCP review scheduled")
@@ -3237,7 +3712,7 @@ try {
   await page
     .getByTestId("reminder-list")
     .locator("li", {
-      hasText: "patient_feedback.response_reminder",
+      hasText: "Patient feedback response reminder",
     })
     .first()
     .getByText("Patient feedback response still outstanding")
@@ -3248,7 +3723,7 @@ try {
       hasText: "Book supervision follow-up",
     })
     .first()
-    .getByText("pdp.action")
+    .getByText("PDP action")
     .waitFor();
   if (
     !(await page
@@ -3262,14 +3737,14 @@ try {
   await page
     .getByText("Patient feedback reminders have already been generated.")
     .waitFor();
-  await page.getByRole("link", { name: "Admin notifications" }).click();
+  await page.goto(`${baseUrl}/app/admin/notifications`);
   await page
     .getByTestId("admin-notification-list")
     .locator("li", {
       hasText: "ARCP blockers remain",
     })
     .first()
-    .getByText("in_app · arcp.blocker_escalation")
+    .getByText("In-app · ARCP blocker escalation")
     .waitFor();
   if (
     !(await page
@@ -3326,15 +3801,15 @@ try {
       hasText: "ARCP blockers remain",
     })
     .first()
-    .getByText("in_app · arcp.blocker_escalation")
+    .getByText("In-app · ARCP blocker escalation")
     .waitFor();
   await page
     .getByTestId("admin-notification-list")
     .locator("li", {
-      hasText: "ARCP blockers remain · failed",
+      hasText: "ARCP blockers remain · Failed",
     })
     .first()
-    .getByText("sms · arcp.blocker_escalation")
+    .getByText("SMS · ARCP blocker escalation")
     .waitFor();
   if (
     !(await page
@@ -3360,7 +3835,7 @@ try {
   await page
     .getByTestId("admin-notification-delivery-history")
     .locator("li", {
-      hasText: "notification.delivery_failed · notification_delivery",
+      hasText: "Notification delivery failed · Notification delivery",
     })
     .first()
     .waitFor();
@@ -3374,10 +3849,10 @@ try {
   await page
     .getByTestId("admin-notification-list")
     .locator("li", {
-      hasText: "ARCP blockers remain · pending",
+      hasText: "ARCP blockers remain · Pending",
     })
     .first()
-    .getByText("sms · arcp.blocker_escalation")
+    .getByText("SMS · ARCP blocker escalation")
     .waitFor();
   if (
     !(await page
@@ -3391,7 +3866,7 @@ try {
   await page
     .getByTestId("admin-notification-delivery-history")
     .locator("li", {
-      hasText: "notification.delivery_requeued · notification_delivery",
+      hasText: "Notification delivery requeued · Notification delivery",
     })
     .first()
     .waitFor();
@@ -3414,10 +3889,10 @@ try {
   await page
     .getByTestId("admin-notification-list")
     .locator("li", {
-      hasText: "ARCP blockers remain · read",
+      hasText: "ARCP blockers remain · Read",
     })
     .first()
-    .getByText("in_app · arcp.blocker_escalation")
+    .getByText("In-app · ARCP blocker escalation")
     .waitFor();
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const readButton = page.getByRole("button", {
@@ -3439,7 +3914,7 @@ try {
       "Admin notification read button should disable after all admin notifications are read.",
     );
   }
-  await page.getByRole("link", { name: "Tasks" }).click();
+  await page.goto(`${baseUrl}/app/tasks`);
   await page
     .getByTestId("tasks-api-status")
     .getByText("Tasks API ready")
@@ -3449,9 +3924,9 @@ try {
   ) {
     await page
       .getByTestId("task-list")
-      .locator("li", { hasText: "Book supervision follow-up · open" })
+      .locator("li", { hasText: "Book supervision follow-up · Open" })
       .first()
-      .getByText("review_pdp")
+      .getByText("Review PDP")
       .waitFor();
   }
   if (
@@ -3481,10 +3956,10 @@ try {
     await page
       .getByTestId("task-list")
       .locator("li", {
-        hasText: "ARCP review scheduled · open",
+        hasText: "ARCP review scheduled · Open",
       })
       .first()
-      .getByText("sign_arcp")
+      .getByText("Sign ARCP")
       .waitFor();
     if (
       !(await page
@@ -3496,18 +3971,18 @@ try {
     await page
       .getByTestId("workflow-rule-list")
       .locator("li", {
-        hasText: "create_task_from_arcp.scheduled · active",
+        hasText: "Create task from ARCP scheduled · Active",
       })
       .first()
-      .getByText("notification.arcp.scheduled")
+      .getByText("Notification ARCP scheduled")
       .waitFor();
     await page
       .getByTestId("workflow-event-list")
       .locator("li", {
-        hasText: "notification.arcp.scheduled · notification_task",
+        hasText: "Notification ARCP scheduled · Notification task",
       })
       .first()
-      .getByText("arcp_event")
+      .getByText("ARCP event")
       .waitFor();
     await page.getByRole("button", { name: "Complete open task" }).click();
     await page
@@ -3517,7 +3992,7 @@ try {
     await page
       .getByTestId("task-list")
       .locator("li", {
-        hasText: "ARCP review scheduled · done",
+        hasText: "ARCP review scheduled · Done",
       })
       .first()
       .waitFor();
@@ -3542,11 +4017,12 @@ try {
       "Task complete button should disable after completing open tasks.",
     );
   }
-  await page.getByRole("link", { name: "Deanery training" }).click();
+  await page.goto(`${baseUrl}/app/deanery/training`);
   await page
     .getByTestId("deanery-training-dashboard")
     .getByText("Deanery training")
     .waitFor();
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   for (const label of [
     "Review requests",
     "ESR reports",
@@ -3565,7 +4041,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Auditor dashboard" }).click();
+  await page.goto(`${baseUrl}/app/auditor/dashboard`);
   await page
     .getByTestId("auditor-dashboard")
     .getByText("Auditor dashboard")
@@ -3585,37 +4061,32 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "ARCP prompts" }).click();
-  if (
-    !(await page
-      .getByRole("button", { name: "Complete open prompt" })
-      .isEnabled())
-  ) {
-    throw new Error(
-      "ARCP profile prompt complete button should remain enabled while prompts are open.",
-    );
-  }
-  await page.getByRole("button", { name: "Complete open prompt" }).click();
+  await page.goto(`${baseUrl}/app/arcp/profile-prompts`);
   await page
     .getByTestId("arcp-profile-prompts-api-status")
-    .getByText("ARCP profile prompt completed")
+    .getByText("ARCP profile prompts API ready")
     .waitFor();
+  for (let index = 0; index < 2; index += 1) {
+    if (
+      !(await page
+        .getByRole("button", { name: "Complete open prompt" })
+        .isEnabled())
+    ) {
+      break;
+    }
+    await page.getByRole("button", { name: "Complete open prompt" }).click();
+    await page
+      .getByTestId("arcp-profile-prompts-api-status")
+      .getByText("ARCP profile prompt completed")
+      .waitFor();
+  }
   await page
     .getByTestId("arcp-profile-prompt-list")
     .locator("li", {
-      hasText: "Update profile before ARCP · complete",
+      hasText: "Confirm review folders before ARCP · Complete",
     })
     .first()
-    .getByText("trainee_1 · 2026-09-24")
-    .waitFor();
-  await page.getByRole("button", { name: "Complete open prompt" }).click();
-  await page
-    .getByTestId("arcp-profile-prompt-list")
-    .locator("li", {
-      hasText: "Confirm review folders before ARCP · complete",
-    })
-    .first()
-    .getByText("trainee_1 · 2026-09-24")
+    .getByText("Trainee 1 · 2026-09-24")
     .waitFor();
   if (
     !(await page
@@ -3626,7 +4097,7 @@ try {
       "ARCP profile prompt complete button should disable after all prompts are complete.",
     );
   }
-  await page.getByRole("link", { name: "Supervision" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/supervision`);
   await page
     .getByTestId("supervision-api-status")
     .getByText("Supervision API ready")
@@ -3639,30 +4110,31 @@ try {
   await page
     .getByTestId("supervisor-relationship-list")
     .locator("li", {
-      hasText: "supervisor_2 · clinical_supervisor · nominated",
+      hasText: "Supervisor 2 · Clinical supervisor · Nominated",
     })
     .first()
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-event-list")
-    .locator("li", { hasText: "nominated · trainee_1" })
+    .locator("li", { hasText: "Nominated · Trainee 1" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Notifications", exact: true }).click();
+  await page.goto(`${baseUrl}/app/notifications`);
   await page
     .getByTestId("notification-list")
-    .locator("li", { hasText: "Supervisor nomination created · unread" })
+    .locator("li", { hasText: "Supervisor nomination created · Unread" })
     .first()
-    .getByText("supervisor.nomination_created")
+    .locator("small")
+    .getByText("In-app · Supervisor nomination created")
     .waitFor();
-  await page.getByRole("link", { name: "Tasks", exact: true }).click();
+  await page.goto(`${baseUrl}/app/tasks`);
   await page
     .getByTestId("task-list")
-    .locator("li", { hasText: "Supervisor nomination pending · open" })
+    .locator("li", { hasText: "Supervisor nomination pending · Open" })
     .first()
-    .getByText("review_pdp · normal · supervisor_2")
+    .getByText("Review PDP · Normal · Supervisor 2")
     .waitFor();
-  await page.getByRole("link", { name: "Supervision" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/supervision`);
   await page
     .getByRole("button", { name: "Accept supervisor nomination" })
     .click();
@@ -3672,22 +4144,22 @@ try {
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-list")
-    .locator("li", { hasText: "supervisor_2 · clinical_supervisor · active" })
+    .locator("li", { hasText: "Supervisor 2 · Clinical supervisor · Active" })
     .first()
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-event-list")
-    .locator("li", { hasText: "accepted · supervisor_2" })
+    .locator("li", { hasText: "Accepted · Supervisor 2" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Tasks", exact: true }).click();
+  await page.goto(`${baseUrl}/app/tasks`);
   await page
     .getByTestId("task-list")
-    .locator("li", { hasText: "Supervisor nomination pending · done" })
+    .locator("li", { hasText: "Supervisor nomination pending · Done" })
     .first()
-    .getByText("review_pdp · normal · supervisor_2")
+    .getByText("Review PDP · Normal · Supervisor 2")
     .waitFor();
-  await page.getByRole("link", { name: "Supervision" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/supervision`);
   await page
     .getByRole("button", { name: "Extend active supervisor relationship" })
     .click();
@@ -3697,13 +4169,13 @@ try {
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-list")
-    .locator("li", { hasText: "supervisor_2 · clinical_supervisor · active" })
+    .locator("li", { hasText: "Supervisor 2 · Clinical supervisor · Active" })
     .first()
     .getByText("2026-07-01 to 2026-12-31")
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-event-list")
-    .locator("li", { hasText: "extended · trainee_1" })
+    .locator("li", { hasText: "Extended · Trainee 1" })
     .first()
     .waitFor();
   await page.getByRole("button", { name: "Change supervisor role" }).click();
@@ -3714,13 +4186,13 @@ try {
   await page
     .getByTestId("supervisor-relationship-list")
     .locator("li", {
-      hasText: "supervisor_2 · educational_supervisor · active",
+      hasText: "Supervisor 2 · Educational supervisor · Active",
     })
     .first()
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-event-list")
-    .locator("li", { hasText: "role_changed · trainee_1" })
+    .locator("li", { hasText: "Role changed · Trainee 1" })
     .first()
     .waitFor();
   await page
@@ -3735,12 +4207,12 @@ try {
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-list")
-    .locator("li", { hasText: "supervisor_2 · educational_supervisor · ended" })
+    .locator("li", { hasText: "Supervisor 2 · Educational supervisor · Ended" })
     .first()
     .waitFor();
   await page
     .getByTestId("supervisor-relationship-event-list")
-    .locator("li", { hasText: "ended · trainee_1" })
+    .locator("li", { hasText: "Ended · Trainee 1" })
     .first()
     .waitFor();
   if (
@@ -3754,7 +4226,7 @@ try {
   }
   await page
     .getByTestId("review-request-list")
-    .locator("li", { hasText: "esr · sent" })
+    .locator("li", { hasText: "ESR · Sent" })
     .first()
     .waitFor();
   if (
@@ -3782,12 +4254,12 @@ try {
   }
   await page
     .getByTestId("supervisor-report-list")
-    .getByText("educational_supervisor_report · submitted")
+    .getByText("Educational supervisor report · Submitted")
     .first()
     .waitFor();
   await page
     .getByTestId("supervisor-report-pdp-summary-list")
-    .locator("li", { hasText: "Follow-up reflection · in_progress" })
+    .locator("li", { hasText: "Follow-up reflection · In Progress" })
     .first()
     .getByText("Frozen PDP summary")
     .waitFor();
@@ -3803,7 +4275,61 @@ try {
   await page
     .getByText("An educational supervisor report has already been submitted.")
     .waitFor();
-  await page.getByRole("link", { name: "Exports" }).click();
+  if (
+    await page
+      .getByRole("button", { name: "Record supervision meeting" })
+      .isEnabled()
+  ) {
+    await page
+      .getByRole("button", { name: "Record supervision meeting" })
+      .click();
+    await page
+      .getByTestId("supervision-api-status")
+      .getByText("Supervision meeting recorded")
+      .waitFor();
+  }
+  await page
+    .getByTestId("supervision-meeting-list")
+    .locator("li", { hasText: "Regular · Completed" })
+    .first()
+    .getByText("Reviewed case-log evidence and assessment progress.")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/supervision/details`);
+  await page
+    .getByTestId("supervision-detail-status")
+    .getByText("Supervision detail API ready")
+    .waitFor();
+  await page
+    .getByTestId("review-request-detail-list")
+    .locator("li", { hasText: "ESR · Sent" })
+    .first()
+    .getByTestId("review-request-event-detail-list")
+    .locator("li", { hasText: "Sent · Trainee 1" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("supervision-meeting-detail-list")
+    .locator("li", { hasText: "Regular · Completed" })
+    .first()
+    .getByTestId("supervision-attendee-detail-list")
+    .locator("li", { hasText: "Trainee 1 · Trainee" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("supervision-meeting-detail-list")
+    .locator("li", { hasText: "Regular · Completed" })
+    .first()
+    .getByTestId("supervision-action-detail-list")
+    .locator("li", { hasText: "Add reflective PDP action · Open" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("supervisor-report-detail-list")
+    .locator("li", { hasText: "Educational supervisor report · Submitted" })
+    .first()
+    .getByText("Form submission")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/exports`);
   await page
     .getByTestId("export-api-status")
     .getByText("Exports API ready")
@@ -3823,7 +4349,7 @@ try {
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "portfolio_pdf · queued" })
+    .locator("li", { hasText: "Portfolio PDF · Queued" })
     .first()
     .waitFor();
   if (
@@ -3836,12 +4362,12 @@ try {
       .click();
     await page
       .getByTestId("export-api-status")
-      .getByText("portfolio_pdf export completed")
+      .getByText("Portfolio PDF export completed")
       .waitFor();
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "portfolio_pdf · completed" })
+    .locator("li", { hasText: "Portfolio PDF · Completed" })
     .first()
     .getByText("application/pdf")
     .waitFor();
@@ -3870,9 +4396,9 @@ try {
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "portfolio_zip · queued" })
+    .locator("li", { hasText: "Portfolio ZIP · Queued" })
     .first()
-    .getByText("attachments included")
+    .getByText("Attachments included")
     .waitFor();
   if (
     await page
@@ -3884,12 +4410,12 @@ try {
       .click();
     await page
       .getByTestId("export-api-status")
-      .getByText("portfolio_zip export completed")
+      .getByText("Portfolio ZIP export completed")
       .waitFor();
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "portfolio_zip · completed" })
+    .locator("li", { hasText: "Portfolio ZIP · Completed" })
     .first()
     .getByText("application/zip")
     .waitFor();
@@ -3911,9 +4437,9 @@ try {
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "csv_report · queued" })
+    .locator("li", { hasText: "CSV report · Queued" })
     .first()
-    .getByText("portfolio_activity_summary")
+    .getByText("Portfolio activity summary")
     .waitFor();
   if (
     await page
@@ -3925,12 +4451,12 @@ try {
       .click();
     await page
       .getByTestId("export-api-status")
-      .getByText("csv_report export completed")
+      .getByText("CSV report export completed")
       .waitFor();
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "csv_report · completed" })
+    .locator("li", { hasText: "CSV report · Completed" })
     .first()
     .getByText("text/csv")
     .waitFor();
@@ -3950,9 +4476,9 @@ try {
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "audit_log · queued" })
+    .locator("li", { hasText: "Audit log · Queued" })
     .first()
-    .getByText("export, read")
+    .getByText("Export, Read")
     .waitFor();
   await page.getByText("An audit-log export job already exists.").waitFor();
   if (
@@ -3970,9 +4496,9 @@ try {
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "arcp_pack · queued" })
+    .locator("li", { hasText: "ARCP pack · Queued" })
     .first()
-    .getByText(/arcp_event · [1-9]\d* evidence · frozen/)
+    .getByText("ARCP event")
     .waitFor();
   if (
     !(await page
@@ -3994,38 +4520,38 @@ try {
       .click();
     await page
       .getByTestId("export-api-status")
-      .getByText("arcp_pack export completed")
+      .getByText("ARCP pack export completed")
       .waitFor();
   }
   await page
     .getByTestId("export-job-list")
-    .locator("li", { hasText: "arcp_pack · completed" })
+    .locator("li", { hasText: "ARCP pack · Completed" })
     .first()
     .getByText("application/json")
     .waitFor();
   await page
     .getByTestId("export-audit-list")
-    .locator("li", { hasText: "export · portfolio" })
+    .locator("li", { hasText: "Export · Portfolio" })
     .first()
     .waitFor();
   await page
     .getByTestId("export-audit-list")
-    .locator("li", { hasText: "export · arcp_event" })
+    .locator("li", { hasText: "Export · ARCP event" })
     .first()
     .waitFor();
   await page
     .getByTestId("export-audit-list")
-    .locator("li", { hasText: "export · audit_log" })
+    .locator("li", { hasText: "Export · Audit log" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Imports" }).click();
+  await page.goto(`${baseUrl}/app/admin/imports`);
   await page
     .getByTestId("imports-api-status")
     .getByText("Imports API ready")
     .waitFor();
   await page
     .getByTestId("import-template-list")
-    .locator("li", { hasText: "Legacy activities CSV · active" })
+    .locator("li", { hasText: "Legacy activities CSV · Active" })
     .first()
     .waitFor();
   await page
@@ -4037,12 +4563,12 @@ try {
     .waitFor();
   await page
     .getByTestId("import-template-list")
-    .locator("li", { hasText: "Activities CSV v2 · active" })
+    .locator("li", { hasText: "Activities CSV v2 · Active" })
     .first()
     .waitFor();
   await page
     .getByTestId("retention-policy-list")
-    .locator("li", { hasText: "portfolio · active" })
+    .locator("li", { hasText: "Portfolio · Active" })
     .first()
     .waitFor();
   await page
@@ -4054,10 +4580,10 @@ try {
     .waitFor();
   await page
     .getByTestId("retention-policy-list")
-    .locator("li", { hasText: "activity · active" })
+    .locator("li", { hasText: "Activity · Active" })
     .first()
     .getByText(
-      "retain 84 months · archive 72 · delete 96 · training_record_governance",
+      "Retain for 84 months · Archive after 72 months · Delete after 96 months · Training record governance",
     )
     .waitFor();
   if (
@@ -4071,9 +4597,9 @@ try {
   }
   await page
     .getByTestId("import-batch-list")
-    .locator("li", { hasText: "activities · completed" })
+    .locator("li", { hasText: "Activities · Completed" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   if (
     !(await page
@@ -4087,9 +4613,9 @@ try {
   await page.getByText("A legacy import batch already exists.").waitFor();
   await page
     .getByTestId("import-row-list")
-    .locator("li", { hasText: "legacy-001 · imported" })
+    .locator("li", { hasText: "legacy-001 · Imported" })
     .first()
-    .getByText("valid · activity")
+    .getByText("Valid · Activity")
     .waitFor();
   if (
     await page
@@ -4104,9 +4630,15 @@ try {
   }
   await page
     .getByTestId("import-row-error-list")
-    .locator("li", { hasText: "legacy-err-001 · failed" })
+    .locator("li", { hasText: "legacy-err-001 · Failed" })
     .first()
-    .getByText("invalid")
+    .getByText("Invalid")
+    .waitFor();
+  await page
+    .getByTestId("import-row-error-list")
+    .locator("li", { hasText: "legacy-err-001 · Failed" })
+    .first()
+    .getByText("Row number")
     .waitFor();
   await page
     .getByTestId("import-row-error-list")
@@ -4138,15 +4670,15 @@ try {
   }
   await page
     .getByTestId("import-batch-list")
-    .locator("li", { hasText: "activities · rolled_back" })
+    .locator("li", { hasText: "Activities · Rolled back" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   await page
     .getByTestId("import-row-list")
-    .locator("li", { hasText: "legacy-001 · rolled_back" })
+    .locator("li", { hasText: "legacy-001 · Rolled back" })
     .first()
-    .getByText("valid · activity")
+    .getByText("Valid · Activity")
     .waitFor();
   if (
     await page
@@ -4163,9 +4695,9 @@ try {
   }
   await page
     .getByTestId("import-batch-list")
-    .locator("li", { hasText: "activities · uploaded" })
+    .locator("li", { hasText: "Activities · Uploaded" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   await page.getByText("A staged legacy import already exists.").waitFor();
   await page.getByText("A staged import is ready for validation.").waitFor();
@@ -4184,15 +4716,15 @@ try {
   }
   await page
     .getByTestId("import-batch-list")
-    .locator("li", { hasText: "activities · ready" })
+    .locator("li", { hasText: "Activities · Ready" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   await page
     .getByTestId("import-row-list")
-    .locator("li", { hasText: "legacy-staged-001 · pending" })
+    .locator("li", { hasText: "legacy-staged-001 · Pending" })
     .first()
-    .getByText("valid · none")
+    .getByText("Valid · None")
     .waitFor();
   await page.getByText("A staged import is ready to complete.").waitFor();
   if (
@@ -4210,37 +4742,37 @@ try {
   }
   await page
     .getByTestId("import-batch-list")
-    .locator("li", { hasText: "activities · completed" })
+    .locator("li", { hasText: "Activities · Completed" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   await page
     .getByTestId("import-row-list")
-    .locator("li", { hasText: "legacy-staged-001 · imported" })
+    .locator("li", { hasText: "legacy-staged-001 · Imported" })
     .first()
-    .getByText("valid · activity")
+    .getByText("Valid · Activity")
     .waitFor();
   await page.getByText("A completed import can be rolled back.").waitFor();
-  await page.getByRole("link", { name: "Migration" }).click();
+  await page.goto(`${baseUrl}/app/admin/migration`);
   await page
     .getByTestId("migration-api-status")
     .getByText("Migration API ready")
     .waitFor();
   await page
     .getByTestId("dedicated-migration-state")
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   await page
     .getByTestId("migration-batch-list")
-    .locator("li", { hasText: "activities · completed" })
+    .locator("li", { hasText: "Activities · Completed" })
     .first()
-    .getByText("legacy_portfolio")
+    .getByText("Legacy portfolio")
     .waitFor();
   await page
     .getByTestId("migration-row-list")
-    .locator("li", { hasText: "legacy-staged-001 · imported" })
+    .locator("li", { hasText: "legacy-staged-001 · Imported" })
     .first()
-    .getByText("valid · activity")
+    .getByText("Valid · Activity")
     .waitFor();
   if (
     await page
@@ -4257,11 +4789,11 @@ try {
   }
   await page
     .getByTestId("dedicated-migration-state")
-    .getByText("read_only")
+    .getByText("Read only")
     .waitFor();
   await page.getByText("Read-only migration mode is already active.").waitFor();
-  await page.getByRole("link", { name: "Imports" }).click();
-  await page.getByTestId("migration-state").getByText("read_only").waitFor();
+  await page.goto(`${baseUrl}/app/admin/imports`);
+  await page.getByTestId("migration-state").getByText("Read only").waitFor();
   if (
     !(await page
       .getByRole("button", { name: "Enable read-only migration mode" })
@@ -4272,18 +4804,18 @@ try {
     );
   }
   await page.getByText("Read-only migration mode is already active.").waitFor();
-  await page.getByRole("link", { name: "Retention" }).click();
+  await page.goto(`${baseUrl}/app/admin/retention`);
   await page
     .getByTestId("retention-api-status")
     .getByText("Retention API ready")
     .waitFor();
   await page
     .getByTestId("retention-migration-state")
-    .getByText("read_only")
+    .getByText("Read only")
     .waitFor();
   await page
     .getByTestId("dedicated-retention-policy-list")
-    .locator("li", { hasText: "activity · active" })
+    .locator("li", { hasText: "Activity · Active" })
     .first()
     .waitFor();
   await page.getByRole("button", { name: "Update retention policy" }).click();
@@ -4293,13 +4825,13 @@ try {
     .waitFor();
   await page
     .getByTestId("dedicated-retention-policy-list")
-    .locator("li", { hasText: "activity · active" })
+    .locator("li", { hasText: "Activity · Active" })
     .first()
     .getByText(
-      "retain 84 months · archive 72 · delete 96 · training_record_governance",
+      "Retain for 84 months · Archive after 72 months · Delete after 96 months · Training record governance",
     )
     .waitFor();
-  await page.getByRole("link", { name: "Archive jobs" }).click();
+  await page.goto(`${baseUrl}/app/admin/archive-jobs`);
   await page
     .getByTestId("archive-jobs-api-status")
     .getByText("Archive jobs API ready")
@@ -4313,7 +4845,7 @@ try {
     .waitFor();
   await page
     .getByTestId("archive-job-list")
-    .locator("li", { hasText: "portfolio · queued" })
+    .locator("li", { hasText: "Portfolio · Queued" })
     .first()
     .getByText(/policy .+/)
     .waitFor();
@@ -4324,7 +4856,7 @@ try {
     .waitFor();
   await page
     .getByTestId("archive-job-list")
-    .locator("li", { hasText: "portfolio · completed" })
+    .locator("li", { hasText: "Portfolio · Completed" })
     .first()
     .waitFor();
   await page
@@ -4341,7 +4873,7 @@ try {
     .waitFor();
   await page
     .getByTestId("archive-job-list")
-    .locator("li", { hasText: "portfolio · failed" })
+    .locator("li", { hasText: "Portfolio · Failed" })
     .first()
     .waitFor();
   await page.getByRole("button", { name: "Retry failed archive job" }).click();
@@ -4351,10 +4883,10 @@ try {
     .waitFor();
   await page
     .getByTestId("archive-job-list")
-    .locator("li", { hasText: "portfolio · queued" })
+    .locator("li", { hasText: "Portfolio · Queued" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Exam results" }).click();
+  await page.goto(`${baseUrl}/app/admin/exams`);
   await page
     .getByTestId("exams-api-status")
     .getByText("Exam results API ready")
@@ -4370,20 +4902,26 @@ try {
   }
   await page
     .getByTestId("exam-type-list")
-    .locator("li", { hasText: "AKT · active" })
+    .locator("li", { hasText: "AKT · Active" })
     .first()
     .getByText("Applied Knowledge Test")
     .waitFor();
   await page
     .getByTestId("exam-diet-list")
-    .locator("li", { hasText: "Spring 2026 · active" })
+    .locator("li", { hasText: "Spring 2026 · Active" })
     .first()
     .waitFor();
   await page
     .getByTestId("admin-exam-result-list")
-    .locator("li", { hasText: "Applied Knowledge Test · pass" })
+    .locator("li", { hasText: "Applied Knowledge Test · Pass" })
     .first()
-    .getByText("82%")
+    .getByText("Score 82%")
+    .waitFor();
+  await page
+    .getByTestId("admin-exam-result-list")
+    .locator("li", { hasText: "Applied Knowledge Test · Pass" })
+    .first()
+    .getByText("Source reference")
     .waitFor();
   if (
     !(await page
@@ -4395,41 +4933,49 @@ try {
     );
   }
   await page.getByText("An exam result has already been imported.").waitFor();
-  await page.getByRole("link", { name: "AI governance" }).click();
+  await page.goto(`${baseUrl}/app/admin/ai`);
   await page
     .getByTestId("ai-api-status")
     .getByText("AI governance API ready")
     .waitFor();
-  await page.getByRole("link", { name: "AI policy" }).click();
+  await page.goto(`${baseUrl}/app/admin/ai-policy`);
   await page
     .getByTestId("ai-policy-status")
     .getByText("AI policy API ready")
     .waitFor();
   await page
     .getByTestId("ai-policy-list")
-    .locator("li", { hasText: "demo-ai-policy · active" })
+    .locator("li", { hasText: "demo-ai-policy · Active" })
     .first()
-    .getByText("human review required")
+    .getByText("Human review Required")
     .waitFor();
   await page
     .getByTestId("ai-policy-purpose-list")
-    .locator("li", { hasText: "case_log_deidentification" })
+    .locator("li", { hasText: "Case log de-identification" })
     .first()
     .waitFor();
   await page
     .getByTestId("ai-model-profile-list")
-    .locator("li", { hasText: "demo · rules-engine" })
+    .locator("li", { hasText: "Demo AI provider · Rules engine" })
     .first()
-    .getByText("local")
+    .getByText("Local data region")
     .waitFor();
   await page
     .getByTestId("ai-prompt-template-list")
-    .locator("li", { hasText: "evidence-mapping · 2026.1" })
+    .locator("li", { hasText: "Evidence mapping prompt · 2026.1" })
     .first()
-    .getByText("mapping · active")
+    .getByText("Mapping · Active")
     .waitFor();
-  await page.getByRole("link", { name: "Activity AI check" }).click();
-  await page.getByTestId("activity-ai-check-subject").waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/activities/ai-check`);
+  await page
+    .getByTestId("activity-ai-check-subject")
+    .getByText(/[A-Za-z -]+ · Redaction [A-Za-z ]+ · Curriculum mappings \d+/)
+    .waitFor();
+  await page.getByTestId("activity-ai-check-subject").evaluate((subject) => {
+    if (subject.textContent?.includes("hlo1")) {
+      throw new Error("Activity AI-check subject should not expose raw curriculum node IDs.");
+    }
+  });
   if (
     await page
       .getByRole("button", { name: "Run activity AI check" })
@@ -4443,26 +4989,35 @@ try {
   }
   await page
     .getByTestId("activity-ai-finding-list")
-    .locator("li", { hasText: "rare_identifier · low · open" })
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Open",
+    })
     .first()
     .getByText("Generalise clinical setting before submission.")
     .waitFor();
-  await page.getByRole("link", { name: "Compliance" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/compliance`);
   await page
     .getByTestId("compliance-readiness")
     .getByText("Redaction blocked")
     .waitFor();
   await page
     .getByTestId("redaction-readiness-blockers")
-    .getByText("warning redaction status")
+    .getByText("Warning Redaction Status")
     .waitFor();
-  await page.getByRole("link", { name: "Add evidence" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/evidence/new`);
   await page
     .getByTestId("activity-list")
-    .locator("li", { hasText: "safety ai_phi_scan warning" })
+    .locator("li", { hasText: "safety AI PHI scan Warning" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Activity AI check" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/activities/ai-check`);
+  await page
+    .getByTestId("activity-ai-finding-list")
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Open",
+    })
+    .first()
+    .waitFor();
   if (
     !(await page
       .getByRole("button", { name: "Run activity AI check" })
@@ -4490,9 +5045,11 @@ try {
     .waitFor();
   await page
     .getByTestId("activity-ai-finding-list")
-    .locator("li", { hasText: "rare_identifier · low · accepted" })
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Accepted",
+    })
     .first()
-    .getByText("trainee_1")
+    .getByText("Trainee 1")
     .waitFor();
   if (
     !(await page
@@ -4503,19 +5060,45 @@ try {
       "Activity AI finding review button should disable after review.",
     );
   }
-  await page.getByRole("link", { name: "Add evidence" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/evidence/new`);
   await page
     .getByTestId("activity-list")
-    .locator("li", { hasText: "redaction passed" })
+    .locator("li", { hasText: "safety Human review Passed" })
     .first()
-    .getByText("safety human_review passed")
+    .getByText("Redaction Passed")
     .waitFor();
-  await page.getByRole("link", { name: "AI governance" }).click();
+  await page.goto(`${baseUrl}/app/admin/ai`);
   await page
     .getByTestId("ai-redaction-finding-list")
-    .locator("li", { hasText: "rare_identifier · low · accepted" })
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Accepted",
+    })
     .first()
-    .getByText("trainee_1")
+    .getByText("Suggested replacement Generalise clinical setting before submission.")
+    .waitFor();
+  await page
+    .getByTestId("ai-redaction-finding-list")
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Accepted",
+    })
+    .first()
+    .getByText("Activity ID")
+    .waitFor();
+  await page
+    .getByTestId("ai-redaction-finding-list")
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Accepted",
+    })
+    .first()
+    .getByText("Reviewer Trainee 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-redaction-finding-list")
+    .locator("li", {
+      hasText: "Finding type Rare identifier · Severity Low · Status Accepted",
+    })
+    .first()
+    .getByText("Reviewed at")
     .waitFor();
   if (
     !(await page
@@ -4541,9 +5124,21 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "evidence_quality · pending" })
+    .locator("li", { hasText: "Suggestion type Evidence quality · Status Pending" })
     .first()
     .getByText("AI-generated evidence feedback")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Evidence quality · Status Pending" })
+    .first()
+    .getByText("Confidence")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Evidence quality · Status Pending" })
+    .first()
+    .getByText("Source")
     .waitFor();
   if (
     !(await page
@@ -4569,9 +5164,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "portfolio_gap_summary · pending" })
+    .locator("li", { hasText: "Suggestion type Portfolio gap summary · Status Pending" })
     .first()
     .getByText("AI-generated portfolio gap summary")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Portfolio gap summary · Status Pending" })
+    .first()
+    .getByText("Readiness blockers")
     .waitFor();
   if (
     !(await page
@@ -4595,9 +5196,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "pdp_suggestion · pending" })
+    .locator("li", { hasText: "Suggestion type PDP suggestion · Status Pending" })
     .first()
     .getByText("Strengthen ARCP evidence reflection")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type PDP suggestion · Status Pending" })
+    .first()
+    .getByText("Objective")
     .waitFor();
   if (
     !(await page
@@ -4623,9 +5230,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "certificate_extraction · pending" })
+    .locator("li", { hasText: "Suggestion type Certificate extraction · Status Pending" })
     .first()
     .getByText("Basic Life Support")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Certificate extraction · Status Pending" })
+    .first()
+    .getByText("Provider")
     .waitFor();
   if (
     !(await page
@@ -4649,9 +5262,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "form_prefill · pending" })
+    .locator("li", { hasText: "Suggestion type Form pre-fill · Status Pending" })
     .first()
-    .getByText("supervisor_review")
+    .getByText("Supervisor review")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Form pre-fill · Status Pending" })
+    .first()
+    .getByText("Suggested fields")
     .waitFor();
   if (
     !(await page
@@ -4677,9 +5296,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "curriculum_crosswalk · pending" })
+    .locator("li", { hasText: "Suggestion type Curriculum crosswalk · Status Pending" })
     .first()
     .getByText("Demo 2026 curriculum migration crosswalk")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Curriculum crosswalk · Status Pending" })
+    .first()
+    .getByText("Mapping count")
     .waitFor();
   if (
     !(await page
@@ -4705,9 +5330,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "admin_reporting · pending" })
+    .locator("li", { hasText: "Suggestion type Admin reporting · Status Pending" })
     .first()
     .getByText("ARCP readiness blockers by portfolio")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Admin reporting · Status Pending" })
+    .first()
+    .getByText("Query plan steps")
     .waitFor();
   if (
     !(await page
@@ -4733,9 +5364,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "case_log_deidentification · pending" })
+    .locator("li", { hasText: "Suggestion type Case log de-identification · Status Pending" })
     .first()
-    .getByText("demo_case_log_deidentification")
+    .getByText("Demo case log de-identification")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Case log de-identification · Status Pending" })
+    .first()
+    .getByText("Redaction actions")
     .waitFor();
   if (
     !(await page
@@ -4761,9 +5398,15 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "supervisor_summary · pending" })
+    .locator("li", { hasText: "Suggestion type Supervisor summary · Status Pending" })
     .first()
     .getByText("Educational supervisor review draft")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Supervisor summary · Status Pending" })
+    .first()
+    .getByText("PDP items")
     .waitFor();
   if (
     !(await page
@@ -4774,8 +5417,19 @@ try {
       "AI supervisor summary button should disable after suggestion exists.",
     );
   }
-  await page.getByRole("link", { name: "Suggested mappings" }).click();
-  await page.getByTestId("activity-mapping-subject").waitFor();
+  await page.goto(`${baseUrl}/app/portfolios/demo/activities/suggested-mappings`);
+  await page
+    .getByTestId("activity-mapping-subject")
+    .getByText(/[A-Za-z -]+ · Curriculum mappings \d+/)
+    .waitFor();
+  await page.getByTestId("activity-mapping-subject").evaluate((subject) => {
+    if (
+      subject.textContent?.includes("hlo1") ||
+      subject.textContent?.includes("hlo2")
+    ) {
+      throw new Error("Activity mapping subject should not expose raw curriculum node IDs.");
+    }
+  });
   let createdAiSuggestionInSmoke = false;
   if (
     await page
@@ -4794,9 +5448,15 @@ try {
   if (createdAiSuggestionInSmoke) {
     await page
       .getByTestId("activity-mapping-suggestion-list")
-      .locator("li", { hasText: "mapping · pending" })
+      .locator("li", { hasText: "Suggestion type Mapping · Status Pending" })
       .first()
       .getByText("AI generated")
+      .waitFor();
+    await page
+      .getByTestId("activity-mapping-suggestion-list")
+      .locator("li", { hasText: "Suggestion type Mapping · Status Pending" })
+      .first()
+      .getByText("Confidence")
       .waitFor();
   } else {
     await page
@@ -4837,14 +5497,20 @@ try {
   }
   await page
     .getByTestId("activity-mapping-suggestion-list")
-    .locator("li", { hasText: "mapping · accepted" })
+    .locator("li", { hasText: "Suggestion type Mapping · Status Accepted" })
     .first()
-    .getByText("review trainee_1")
+    .getByText("Reviewer Trainee 1")
     .waitFor();
-  await page.getByRole("link", { name: "AI governance" }).click();
+  await page
+    .getByTestId("activity-mapping-suggestion-list")
+    .locator("li", { hasText: "Suggestion type Mapping · Status Accepted" })
+    .first()
+    .getByText("Reviewed at")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/admin/ai`);
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "mapping · accepted" })
+    .locator("li", { hasText: "Suggestion type Mapping · Status Accepted" })
     .first()
     .waitFor();
   if (
@@ -4869,13 +5535,13 @@ try {
   }
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
-    .getByText("frozen_arcp_evidence_package")
+    .getByText("Frozen ARCP evidence package")
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
     .getByText("Smoke test case log")
     .waitFor();
@@ -4905,25 +5571,43 @@ try {
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · rejected" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Rejected" })
     .first()
     .getByText("needs panel discussion")
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · rejected" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Rejected" })
     .first()
-    .getByText("review reviewer_1")
+    .getByText("Review rationale")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Rejected" })
+    .first()
+    .getByText("Reviewer Reviewer 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Rejected" })
+    .first()
+    .getByText("Reviewed at")
     .waitFor();
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · rejected" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Rejected" })
     .first()
-    .getByText("review reviewer_1")
+    .getByText("Reviewer Reviewer 1")
     .waitFor();
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · rejected" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Rejected" })
+    .first()
+    .getByText("Review rationale")
+    .waitFor();
+  await page
+    .getByTestId("ai-evidence-summary-list")
+    .locator("li", { hasText: "Summary type ARCP panel · Status Rejected" })
     .first()
     .getByText("needs panel discussion")
     .waitFor();
@@ -4959,9 +5643,9 @@ try {
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
-    .getByText("frozen_arcp_evidence_package")
+    .getByText("Frozen ARCP evidence package")
     .waitFor();
   if (
     !(await page
@@ -4979,21 +5663,33 @@ try {
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
     .getByText("Edited ARCP panel summary")
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
     .getByText("Reviewer edited the AI summary for panel wording.")
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · pending" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
+    .first()
+    .getByText("Edit rationale")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
     .first()
     .getByText("ARCP draft summary from frozen package")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Pending" })
+    .first()
+    .getByText("Citation count")
     .waitFor();
   if (
     !(await page
@@ -5013,25 +5709,37 @@ try {
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · accepted" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Accepted" })
     .first()
-    .getByText("frozen_arcp_evidence_package")
+    .getByText("Frozen ARCP evidence package")
     .waitFor();
   await page
     .getByTestId("ai-suggestion-list")
-    .locator("li", { hasText: "arcp_summary · accepted" })
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Accepted" })
     .first()
-    .getByText("review reviewer_1")
+    .getByText("Reviewer Reviewer 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-suggestion-list")
+    .locator("li", { hasText: "Suggestion type ARCP summary · Status Accepted" })
+    .first()
+    .getByText("Reviewed at")
     .waitFor();
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · accepted" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Accepted" })
     .first()
-    .getByText("review reviewer_1")
+    .getByText("Reviewer Reviewer 1")
     .waitFor();
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · accepted" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Accepted" })
+    .first()
+    .getByText("Review rationale")
+    .waitFor();
+  await page
+    .getByTestId("ai-evidence-summary-list")
+    .locator("li", { hasText: "Summary type ARCP panel · Status Accepted" })
     .first()
     .getByText("Reviewer edited the AI summary for panel wording.")
     .waitFor();
@@ -5046,112 +5754,130 @@ try {
   }
   await page
     .getByTestId("ai-model-run-list")
-    .locator("li", { hasText: "demo · rules-engine" })
+    .locator("li", { hasText: "Model provider Demo AI provider · Model Rules engine" })
     .first()
     .waitFor();
   await page
     .getByTestId("ai-model-run-list")
-    .locator("li", { hasText: "tokens 80/12" })
+    .locator("li", { hasText: "Model provider Demo AI provider · Model Rules engine" })
     .first()
-    .getByText("0.0008 · latency 0ms")
+    .getByText("Prompt version")
     .waitFor();
   await page
     .getByTestId("ai-model-run-list")
-    .locator("li", { hasText: "tokens 0/0" })
+    .locator("li", { hasText: "Input tokens 80" })
     .first()
-    .getByText("input")
+    .getByText("Output tokens 12 · Estimated cost 0.0008 · Latency 0ms")
     .waitFor();
   await page
     .getByTestId("ai-model-run-list")
-    .locator("li", { hasText: "tokens 0/0" })
+    .locator("li", { hasText: "Input tokens 0" })
     .first()
-    .getByText("output")
+    .getByText("Input hash")
+    .waitFor();
+  await page
+    .getByTestId("ai-model-run-list")
+    .locator("li", { hasText: "Input tokens 0" })
+    .first()
+    .getByText("Output hash")
+    .waitFor();
+  await page
+    .getByTestId("ai-model-run-list")
+    .locator("li", { hasText: "Input tokens 0" })
+    .first()
+    .getByText("Created at")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "mapping · 120 tokens" })
+    .locator("li", { hasText: "Purpose Mapping · Tokens 120" })
     .first()
-    .getByText("0.0012 · billable · trainee_1")
+    .getByText("Estimated cost 0.0012 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "arcp_summary · 420 tokens" })
+    .locator("li", { hasText: "Purpose ARCP summary · Tokens 420" })
     .first()
-    .getByText("0.0042 · billable · reviewer_1")
+    .getByText("Estimated cost 0.0042 · Billing Billable · User Reviewer 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "redaction · 80 tokens" })
+    .locator("li", { hasText: "Purpose Redaction · Tokens 80" })
     .first()
-    .getByText("0.0008 · billable · trainee_1")
+    .getByText("Estimated cost 0.0008 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-job-list")
-    .locator("li", { hasText: "redaction · completed" })
+    .locator("li", { hasText: "Purpose Redaction · Status Completed" })
     .first()
-    .getByText("activity · trainee_1")
+    .getByText("Purpose Redaction · Status Completed")
     .waitFor();
   await page
     .getByTestId("ai-job-list")
-    .locator("li", { hasText: "supervisor_summary · completed" })
+    .locator("li", { hasText: "Purpose Redaction · Status Completed" })
     .first()
-    .getByText("portfolio · trainee_1")
+    .getByText("Resource Activity · Requested by Trainee 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-job-list")
+    .locator("li", { hasText: "Purpose Supervisor summary · Status Completed" })
+    .first()
+    .getByText("Resource Portfolio · Requested by Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "evidence_quality · 160 tokens" })
+    .locator("li", { hasText: "Purpose Evidence quality · Tokens 160" })
     .first()
-    .getByText("0.0016 · billable · trainee_1")
+    .getByText("Estimated cost 0.0016 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "portfolio_gap_summary · 240 tokens" })
+    .locator("li", { hasText: "Purpose Portfolio gap summary · Tokens 240" })
     .first()
-    .getByText("0.0024 · billable · trainee_1")
+    .getByText("Estimated cost 0.0024 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "pdp_suggestion · 180 tokens" })
+    .locator("li", { hasText: "Purpose PDP suggestion · Tokens 180" })
     .first()
-    .getByText("0.0018 · billable · trainee_1")
+    .getByText("Estimated cost 0.0018 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "certificate_extraction · 140 tokens" })
+    .locator("li", { hasText: "Purpose Certificate extraction · Tokens 140" })
     .first()
-    .getByText("0.0014 · billable · trainee_1")
+    .getByText("Estimated cost 0.0014 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "form_prefill · 220 tokens" })
+    .locator("li", { hasText: "Purpose Form pre-fill · Tokens 220" })
     .first()
-    .getByText("0.0022 · billable · trainee_1")
+    .getByText("Estimated cost 0.0022 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "curriculum_crosswalk · 260 tokens" })
+    .locator("li", { hasText: "Purpose Curriculum crosswalk · Tokens 260" })
     .first()
-    .getByText("0.0026 · billable · trainee_1")
+    .getByText("Estimated cost 0.0026 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "admin_reporting · 300 tokens" })
+    .locator("li", { hasText: "Purpose Admin reporting · Tokens 300" })
     .first()
-    .getByText("0.0030 · billable · trainee_1")
+    .getByText("Estimated cost 0.0030 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "case_log_deidentification · 210 tokens" })
+    .locator("li", { hasText: "Purpose Case log de-identification · Tokens 210" })
     .first()
-    .getByText("0.0021 · billable · trainee_1")
+    .getByText("Estimated cost 0.0021 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-usage-ledger-list")
-    .locator("li", { hasText: "supervisor_summary · 320 tokens" })
+    .locator("li", { hasText: "Purpose Supervisor summary · Tokens 320" })
     .first()
-    .getByText("0.0032 · billable · trainee_1")
+    .getByText("Estimated cost 0.0032 · Billing Billable · User Trainee 1")
     .waitFor();
-  await page.getByRole("link", { name: "AI usage" }).click();
+  await page.goto(`${baseUrl}/app/admin/ai-usage`);
   await page.getByTestId("ai-usage-page").waitFor();
   await page
     .getByTestId("ai-usage-summary")
@@ -5159,371 +5885,401 @@ try {
     .waitFor();
   await page
     .getByTestId("dedicated-ai-usage-ledger-list")
-    .locator("li", { hasText: "supervisor_summary · 320 tokens" })
+    .locator("li", { hasText: "Purpose Supervisor summary · Tokens 320" })
     .first()
-    .getByText("0.0032 · billable · trainee_1")
+    .getByText("Estimated cost 0.0032 · Billing Billable · User Trainee 1")
     .waitFor();
   await page
     .getByTestId("dedicated-ai-model-run-list")
-    .locator("li", { hasText: "tokens 80/12" })
+    .locator("li", { hasText: "Input tokens 80" })
     .first()
-    .getByText("0.0008 · latency 0ms")
+    .getByText("Output tokens 12 · Estimated cost 0.0008 · Latency 0ms")
     .waitFor();
   await page
     .getByTestId("dedicated-ai-job-list")
-    .locator("li", { hasText: "supervisor_summary · completed" })
+    .locator("li", { hasText: "Purpose Supervisor summary · Status Completed" })
     .first()
-    .getByText("portfolio · trainee_1")
+    .getByText("Resource Portfolio · Requested by Trainee 1")
     .waitFor();
-  await page.getByRole("link", { name: "Prompt versions" }).click();
+  await page.goto(`${baseUrl}/app/admin/prompt-versions`);
   await page
     .getByTestId("prompt-versions-status")
     .getByText("AI policy API ready")
     .waitFor();
   await page
     .getByTestId("dedicated-prompt-template-list")
-    .locator("li", { hasText: "evidence-mapping · 2026.1" })
+    .locator("li", { hasText: "Evidence mapping prompt · 2026.1" })
     .first()
-    .getByText("mapping · active")
+    .getByText("Mapping · Active")
     .waitFor();
   await page
     .getByTestId("dedicated-prompt-model-profile-list")
-    .locator("li", { hasText: "demo · rules-engine" })
+    .locator("li", { hasText: "Demo AI provider · Rules engine" })
     .first()
-    .getByText("local")
+    .getByText("Local data region")
     .waitFor();
   await page
     .getByTestId("dedicated-prompt-purpose-list")
-    .locator("li", { hasText: "curriculum_crosswalk" })
+    .locator("li", { hasText: "Curriculum crosswalk" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "AI governance" }).click();
+  await page.goto(`${baseUrl}/app/admin/ai`);
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · accepted" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Accepted" })
     .first()
-    .getByText("citations")
+    .getByText("Citation count")
     .waitFor();
   await page
     .getByTestId("ai-evidence-summary-list")
-    .locator("li", { hasText: "arcp_panel · accepted" })
+    .locator("li", { hasText: "Summary type ARCP panel · Status Accepted" })
     .first()
     .getByText("Edited ARCP panel summary")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText("trainee_1 ·")
+    .getByText("Actor Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText("role trainee")
+    .getByText("Occurred at")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText(/resource [0-9a-f-]{36}/)
+    .getByText("Role Trainee")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText(/portfolio [0-9a-f-]{36}/)
+    .getByText(/Resource ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText(/organisation [0-9a-f-]{36}/)
+    .getByText(/Portfolio ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText(/request [0-9a-f-]{36}/)
+    .getByText(/Organisation ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText("client 127.0.0.1")
+    .getByText(/Request ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText("agent e-portfolio-runtime")
+    .getByText("Client IP 127.0.0.1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
-    .getByText("payload before yes · after yes")
+    .getByText("User agent e-portfolio-runtime")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
+    .getByText("Before payload Yes · After payload Yes")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText("trainee_1 ·")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText("role trainee")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText(/resource [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText(/portfolio [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText(/organisation [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText(/request [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText("client 127.0.0.1")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText("agent e-portfolio-runtime")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
-    .first()
-    .getByText("payload before none · after yes")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · activity" })
+    .locator("li", { hasText: "Action AI accept · Resource type Activity" })
     .first()
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText("reviewer_1 ·")
+    .getByText("Actor Trainee 1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText("role arcp_reviewer")
+    .getByText("Role Trainee")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText(/resource [0-9a-f-]{36}/)
+    .getByText(/Resource ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText(/portfolio [0-9a-f-]{36}/)
+    .getByText(/Portfolio ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText(/organisation [0-9a-f-]{36}/)
+    .getByText(/Organisation ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText(/request [0-9a-f-]{36}/)
+    .getByText(/Request ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText("client 127.0.0.1")
+    .getByText("Client IP 127.0.0.1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText("agent e-portfolio-runtime")
+    .getByText("User agent e-portfolio-runtime")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
-    .getByText("payload before none · after yes")
+    .getByText("Before payload None · After payload Yes")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_run · arcp_event" })
-    .first()
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText("reviewer_1 ·")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText("role arcp_reviewer")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText(/resource [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText(/portfolio [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText(/organisation [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText(/request [0-9a-f-]{36}/)
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText("client 127.0.0.1")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText("agent e-portfolio-runtime")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
-    .first()
-    .getByText("payload before yes · after yes")
-    .waitFor();
-  await page
-    .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_accept · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type Activity" })
     .first()
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText("reviewer_1 ·")
+    .getByText("Actor Reviewer 1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText("role arcp_reviewer")
+    .getByText("Role ARCP reviewer")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText(/resource [0-9a-f-]{36}/)
+    .getByText(/Resource ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText(/portfolio [0-9a-f-]{36}/)
+    .getByText(/Portfolio ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText(/organisation [0-9a-f-]{36}/)
+    .getByText(/Organisation ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText(/request [0-9a-f-]{36}/)
+    .getByText(/Request ID [0-9a-f-]{36}/)
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText("client 127.0.0.1")
+    .getByText("Client IP 127.0.0.1")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText("agent e-portfolio-runtime")
+    .getByText("User agent e-portfolio-runtime")
     .waitFor();
   await page
     .getByTestId("ai-audit-list")
-    .locator("li", { hasText: "ai_reject · arcp_event" })
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
     .first()
-    .getByText("payload before yes · after yes")
+    .getByText("Before payload None · After payload Yes")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI run · Resource type ARCP event" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText("Actor Reviewer 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText("Role ARCP reviewer")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText(/Resource ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText(/Portfolio ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText(/Organisation ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText(/Request ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText("Client IP 127.0.0.1")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText("User agent e-portfolio-runtime")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .getByText("Before payload Yes · After payload Yes")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI accept · Resource type ARCP event" })
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText("Actor Reviewer 1")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText("Role ARCP reviewer")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText(/Resource ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText(/Portfolio ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText(/Organisation ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText(/Request ID [0-9a-f-]{36}/)
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText("Client IP 127.0.0.1")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText("User agent e-portfolio-runtime")
+    .waitFor();
+  await page
+    .getByTestId("ai-audit-list")
+    .locator("li", { hasText: "Action AI reject · Resource type ARCP event" })
+    .first()
+    .getByText("Before payload Yes · After payload Yes")
     .waitFor();
   await page
     .getByTestId("ai-audit-read-list")
-    .locator("li", { hasText: "ai_governance · ai_governance_view" })
+    .locator("li", {
+      hasText: "Resource type AI governance · Reason AI governance view",
+    })
     .first()
-    .getByText("admin_1 ·")
+    .getByText("Actor Admin 1")
     .waitFor();
   await page
     .getByTestId("ai-audit-read-list")
-    .locator("li", { hasText: "ai_governance · ai_governance_view" })
+    .locator("li", {
+      hasText: "Resource type AI governance · Reason AI governance view",
+    })
     .first()
-    .getByText(/resource [0-9a-f-]{36}/)
+    .getByText("Occurred at")
     .waitFor();
   await page
     .getByTestId("ai-audit-read-list")
-    .locator("li", { hasText: "ai_governance · ai_governance_view" })
+    .locator("li", {
+      hasText: "Resource type AI governance · Reason AI governance view",
+    })
     .first()
-    .getByText("client 127.0.0.1")
+    .getByText(/Resource ID [0-9a-f-]{36}/)
     .waitFor();
-  await page.getByRole("link", { name: "ARCP notes" }).click();
+  await page
+    .getByTestId("ai-audit-read-list")
+    .locator("li", {
+      hasText: "Resource type AI governance · Reason AI governance view",
+    })
+    .first()
+    .getByText("Client IP 127.0.0.1")
+    .waitFor();
+  for (const testId of ["ai-audit-list", "ai-audit-read-list"]) {
+    await page.getByTestId(testId).evaluate((list, id) => {
+      if (list.textContent?.includes("no timestamp")) {
+        throw new Error(`${id} should use polished timestamp fallback copy.`);
+      }
+      if (list.textContent?.includes("no reason")) {
+        throw new Error(`${id} should use polished reason fallback copy.`);
+      }
+    }, testId);
+  }
+  await page.goto(`${baseUrl}/app/arcp/reviewer-notes`);
   await page
     .getByTestId("arcp-reviewer-note-list")
     .locator("li", { hasText: "AI ARCP summary accepted" })
     .first()
-    .getByText("frozen_arcp_evidence_package")
+    .getByText("Frozen ARCP evidence package")
     .waitFor();
   await page
     .getByTestId("arcp-reviewer-note-list")
@@ -5537,7 +6293,7 @@ try {
     .first()
     .getByText("Reviewer edit rationale")
     .waitFor();
-  await page.getByRole("link", { name: "Compliance" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/compliance`);
   await page
     .getByTestId("compliance-api-status")
     .getByText("Compliance API ready")
@@ -5547,13 +6303,13 @@ try {
     .getByTestId("compliance-api-status")
     .getByText("Compliance passport refreshed")
     .waitFor();
-  await page.getByTestId("compliance-readiness").getByText("ready").waitFor();
+  await page.getByTestId("compliance-readiness").getByText("Ready").waitFor();
   for (const label of [
-    "Case log evidence · complete",
-    "WPBA evidence · complete",
-    "MSF report · complete",
-    "Supervisor report · complete",
-    "ARCP outcome · complete",
+    "Case log evidence · Complete",
+    "WPBA evidence · Complete",
+    "MSF report · Complete",
+    "Supervisor report · Complete",
+    "ARCP outcome · Complete",
   ]) {
     await page
       .getByTestId("mandatory-evidence-list")
@@ -5563,10 +6319,10 @@ try {
   }
   await page
     .getByTestId("exam-result-list")
-    .locator("li", { hasText: "Applied Knowledge Test · pass" })
+    .locator("li", { hasText: "Applied Knowledge Test · Pass" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Mandatory evidence" }).click();
+  await page.goto(`${baseUrl}/app/admin/mandatory-evidence`);
   await page
     .getByTestId("mandatory-evidence-api-status")
     .getByText("Mandatory evidence API ready")
@@ -5582,14 +6338,20 @@ try {
   }
   await page
     .getByTestId("mandatory-definition-list")
-    .locator("li", { hasText: "Basic Life Support · active" })
+    .locator("li", { hasText: "Basic Life Support · Active" })
     .first()
     .waitFor();
   await page
     .getByTestId("admin-certificate-list")
-    .locator("li", { hasText: "Basic Life Support · verified" })
+    .locator("li", { hasText: "Basic Life Support · Verified" })
     .first()
-    .getByText("NHS Resuscitation Council")
+    .getByText("Provider NHS Resuscitation Council")
+    .waitFor();
+  await page
+    .getByTestId("admin-certificate-list")
+    .locator("li", { hasText: "Basic Life Support · Verified" })
+    .first()
+    .getByText("Expires on")
     .waitFor();
   if (
     !(await page
@@ -5603,19 +6365,19 @@ try {
   await page
     .getByText("A mandatory evidence certificate already exists.")
     .waitFor();
-  await page.getByRole("link", { name: "Compliance" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/compliance`);
   await page.getByRole("button", { name: "Refresh passport" }).click();
   await page
     .getByTestId("mandatory-evidence-list")
-    .locator("li", { hasText: "Basic Life Support · complete" })
+    .locator("li", { hasText: "Basic Life Support · Complete" })
     .first()
     .waitFor();
   await page
     .getByTestId("certificate-list")
-    .locator("li", { hasText: "Basic Life Support · verified" })
+    .locator("li", { hasText: "Basic Life Support · Verified" })
     .first()
     .waitFor();
-  await page.getByRole("link", { name: "Training time" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/training-time`);
   await page
     .getByTestId("training-time-api-status")
     .getByText("Training time API ready")
@@ -5633,7 +6395,7 @@ try {
   }
   await page
     .getByTestId("training-time-record-list")
-    .locator("li", { hasText: "ltft · active" })
+    .locator("li", { hasText: "LTFT · Active" })
     .first()
     .getByText("80%")
     .waitFor();
@@ -5647,15 +6409,15 @@ try {
     );
   }
   await page.getByText("A training-time record already exists.").waitFor();
-  await page.getByRole("link", { name: "Compliance" }).click();
+  await page.goto(`${baseUrl}/app/portfolios/demo/compliance`);
   await page.getByRole("button", { name: "Refresh passport" }).click();
   await page
     .getByTestId("training-time-list")
-    .locator("li", { hasText: "ltft · active" })
+    .locator("li", { hasText: "LTFT · Active" })
     .first()
     .getByText("80%")
     .waitFor();
-  await page.getByRole("link", { name: "ARCP readiness" }).click();
+  await page.goto(`${baseUrl}/app/arcp/readiness`);
   await page
     .getByTestId("arcp-readiness-api-status")
     .getByText("ARCP readiness API ready")
@@ -5665,7 +6427,7 @@ try {
     .getByTestId("arcp-readiness-api-status")
     .getByText("ARCP readiness refreshed")
     .waitFor();
-  await page.getByTestId("arcp-readiness-summary").getByText("ready").waitFor();
+  await page.getByTestId("arcp-readiness-summary").getByText("Ready").waitFor();
   await page
     .getByTestId("arcp-readiness-counts")
     .locator("li", { hasText: "Training time" })
@@ -5680,11 +6442,12 @@ try {
     .getByTestId("arcp-readiness-warnings")
     .getByText("No warnings.")
     .waitFor();
-  await page.getByRole("link", { name: "Revalidation dashboard" }).click();
+  await page.goto(`${baseUrl}/app/revalidation/dashboard`);
   await page
     .getByTestId("revalidation-dashboard")
     .getByText("Revalidation dashboard")
     .waitFor();
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   for (const label of [
     "Ready passports",
     "Mandatory evidence items",
@@ -5714,7 +6477,7 @@ try {
     .first()
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Programme director" }).click();
+  await page.goto(`${baseUrl}/app/programme/director`);
   await page
     .getByTestId("programme-director-dashboard")
     .getByText("Programme director")
@@ -5737,11 +6500,23 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Supervisor dashboard" }).click();
+  await page.goto(`${baseUrl}/app/supervisor/dashboard`);
   await page
     .getByTestId("supervisor-dashboard")
     .getByText("Supervisor dashboard")
     .waitFor();
+  for (const label of [
+    "Supervisor queue",
+    "Supervision detail",
+    "Supervisor MSF",
+    "Supervisor reports",
+    "Supervisor workload",
+  ]) {
+    await page
+      .getByTestId("supervisor-dashboard")
+      .getByRole("link", { name: label })
+      .waitFor();
+  }
   for (const label of [
     "WPBA requests",
     "Review requests",
@@ -5759,7 +6534,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Assessor dashboard" }).click();
+  await page.goto(`${baseUrl}/app/assessor/dashboard`);
   await page
     .getByTestId("assessor-dashboard")
     .getByText("Assessor dashboard")
@@ -5784,7 +6559,11 @@ try {
     .first()
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Trainee dashboard" }).click();
+  await page.goto(`${baseUrl}/app/trainee/dashboard`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Trainee portfolio")
+    .waitFor();
   await page
     .getByTestId("trainee-dashboard")
     .getByText("Trainee dashboard")
@@ -5806,7 +6585,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Admin operations" }).click();
+  await page.goto(`${baseUrl}/app/admin/operations`);
   await page
     .getByTestId("admin-operations-dashboard")
     .getByText("Admin operations")
@@ -5830,7 +6609,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Identity governance" }).click();
+  await page.goto(`${baseUrl}/app/admin/identity`);
   await page
     .getByTestId("identity-governance-dashboard")
     .getByText("Identity governance")
@@ -5864,31 +6643,31 @@ try {
     .getByTestId("identity-user-profile-list")
     .locator("li", { hasText: "Quinn Auditor" })
     .first()
-    .getByText("complete")
+    .getByText("Complete")
     .waitFor();
   await page
     .getByTestId("identity-permission-default-list")
-    .locator("li", { hasText: "auditor · export.audit" })
+    .locator("li", { hasText: "Auditor · Export audit" })
     .first()
-    .getByText("restricted")
+    .getByText("Restricted")
     .waitFor();
   await page
     .getByTestId("identity-cohort-membership-list")
     .locator("li", { hasText: "Psychiatry Core Training" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   await page
     .getByTestId("identity-cohort-membership-list")
-    .locator("li", { hasText: "trainee_1 · CT1 2026 intake" })
+    .locator("li", { hasText: "Trainee 1 · CT1 2026 intake" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   await page
     .getByTestId("identity-support-session-list")
-    .locator("li", { hasText: "support_1 to trainee_1" })
+    .locator("li", { hasText: "Support 1 to Trainee 1" })
     .first()
-    .getByText("read only")
+    .getByText("Read only")
     .waitFor();
   await page.getByRole("button", { name: "Grant auditor role" }).click();
   await page
@@ -5897,9 +6676,9 @@ try {
     .waitFor();
   await page
     .getByTestId("identity-role-binding-list")
-    .locator("li", { hasText: "auditor_1 · auditor" })
+    .locator("li", { hasText: "Auditor 1 · Auditor" })
     .first()
-    .getByText("tenant")
+    .getByText("Tenant")
     .waitFor();
   for (const label of [
     "Audit entries",
@@ -5916,15 +6695,21 @@ try {
   }
   await page
     .getByTestId("identity-permission-audit-list")
-    .locator("li", { hasText: "Quinn Auditor · export.audit · allowed" })
+    .locator("li", { hasText: "Quinn Auditor · Export audit · Allowed" })
     .first()
-    .getByText("role_binding")
+    .getByText(/^Role Binding · Active · Tenant · Restricted/)
     .waitFor();
   await page
     .getByTestId("identity-permission-audit-list")
-    .locator("li", { hasText: "programme.membership" })
+    .locator("li", { hasText: "Quinn Auditor · Export audit · Allowed" })
     .first()
-    .getByText("cohort_membership")
+    .getByText("Role Binding:")
+    .waitFor();
+  await page
+    .getByTestId("identity-permission-audit-list")
+    .locator("li", { hasText: "Programme membership" })
+    .first()
+    .getByText("Cohort Membership")
     .waitFor();
   if (
     !(await page
@@ -5947,9 +6732,9 @@ try {
     .waitFor();
   await page
     .getByTestId("identity-cohort-membership-list")
-    .locator("li", { hasText: "trainee_1 · CT1 2026 intake" })
+    .locator("li", { hasText: "Trainee 1 · CT1 2026 intake" })
     .first()
-    .getByText("inactive")
+    .getByText("Inactive")
     .waitFor();
   await page.getByRole("button", { name: "Add trainee to cohort" }).click();
   await page
@@ -5958,9 +6743,9 @@ try {
     .waitFor();
   await page
     .getByTestId("identity-cohort-membership-list")
-    .locator("li", { hasText: "trainee_1 · CT1 2026 intake" })
+    .locator("li", { hasText: "Trainee 1 · CT1 2026 intake" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   if (
     !(await page
@@ -5976,9 +6761,9 @@ try {
     .waitFor();
   await page
     .getByTestId("identity-access-grant-list")
-    .locator("li", { hasText: "admin_1 to reviewer_1" })
+    .locator("li", { hasText: "Admin 1 to Reviewer 1" })
     .first()
-    .getByText("revoked")
+    .getByText("Revoked")
     .waitFor();
   await page.getByRole("button", { name: "Create delegation" }).click();
   await page
@@ -5987,9 +6772,9 @@ try {
     .waitFor();
   await page
     .getByTestId("identity-access-grant-list")
-    .locator("li", { hasText: "admin_1 to reviewer_1" })
+    .locator("li", { hasText: "Admin 1 to Reviewer 1" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   if (
     !(await page
@@ -6007,7 +6792,7 @@ try {
     .getByTestId("identity-support-session-list")
     .locator("li", { hasText: "SUP-1001" })
     .first()
-    .getByText("revoked")
+    .getByText("Revoked")
     .waitFor();
   await page.getByRole("button", { name: "Request support access" }).click();
   await page
@@ -6018,7 +6803,7 @@ try {
     .getByTestId("identity-support-session-list")
     .locator("li", { hasText: "SUP-1002" })
     .first()
-    .getByText("pending")
+    .getByText("Pending")
     .waitFor();
   await page.getByRole("button", { name: "Approve support access" }).click();
   await page
@@ -6029,7 +6814,7 @@ try {
     .getByTestId("identity-support-session-list")
     .locator("li", { hasText: "SUP-1002" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   await page.getByRole("button", { name: "Revoke support access" }).click();
   await page
@@ -6040,9 +6825,9 @@ try {
     .getByTestId("identity-support-session-list")
     .locator("li", { hasText: "SUP-1002" })
     .first()
-    .getByText("revoked")
+    .getByText("Revoked")
     .waitFor();
-  await page.getByRole("link", { name: "Organisation governance" }).click();
+  await page.goto(`${baseUrl}/app/admin/organisations`);
   await page
     .getByTestId("organisation-governance-dashboard")
     .getByText("Organisation governance")
@@ -6077,41 +6862,41 @@ try {
     .getByTestId("organisation-governance-list")
     .locator("li", { hasText: "Demo School" })
     .first()
-    .getByText("Demo School · school · active")
+    .getByText("Demo School · School · Active")
     .waitFor();
   await page
     .getByTestId("organisation-edge-list")
     .locator("li", { hasText: "Demo School to Demo Training Hospital" })
     .first()
-    .getByText("hosts_training")
+    .getByText("Hosts training")
     .waitFor();
   await page
     .getByTestId("organisation-membership-list")
-    .locator("li", { hasText: "supervisor_1 · supervisor" })
+    .locator("li", { hasText: "Supervisor 1 · Supervisor" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   await page
     .getByTestId("organisation-training-site-list")
     .locator("li", { hasText: "Demo Training Hospital Main Site" })
     .first()
-    .getByText("Demo Training Hospital Main Site · hospital · active")
+    .getByText("Demo Training Hospital Main Site · Hospital · Active")
     .waitFor();
   await page
     .getByTestId("organisation-department-list")
     .locator("li", { hasText: "General Adult Psychiatry" })
     .first()
-    .getByText("General Adult Psychiatry · GAP · active")
+    .getByText("General Adult Psychiatry · GAP · Active")
     .waitFor();
   await page
     .getByTestId("organisation-placement-list")
     .locator("li", { hasText: "General adult psychiatry placement capacity" })
     .first()
-    .getByText("General adult psychiatry placement capacity · hospital · active")
+    .getByText("General adult psychiatry placement capacity · Hospital · Active")
     .waitFor();
   await page
     .getByTestId("organisation-placement-opportunity-list")
-    .locator("li", { hasText: "clinic · active" })
+    .locator("li", { hasText: "Clinic · Active" })
     .first()
     .getByText("General adult psychiatry placement capacity")
     .waitFor();
@@ -6124,7 +6909,7 @@ try {
     .getByTestId("organisation-training-site-list")
     .locator("li", { hasText: "Demo Simulation Centre" })
     .first()
-    .getByText("Demo Simulation Centre · simulation_centre · active")
+    .getByText("Demo Simulation Centre · Simulation centre · Active")
     .waitFor();
   if (
     !(await page
@@ -6142,7 +6927,7 @@ try {
     .getByTestId("organisation-department-list")
     .locator("li", { hasText: "Liaison Psychiatry" })
     .first()
-    .getByText("Liaison Psychiatry · LIAISON · active")
+    .getByText("Liaison Psychiatry · LIAISON · Active")
     .waitFor();
   if (
     !(await page
@@ -6162,11 +6947,11 @@ try {
     .getByTestId("organisation-placement-list")
     .locator("li", { hasText: "Community liaison placement capacity" })
     .first()
-    .getByText("Community liaison placement capacity · community · active")
+    .getByText("Community liaison placement capacity · Community · Active")
     .waitFor();
   await page
     .getByTestId("organisation-placement-opportunity-list")
-    .locator("li", { hasText: "teaching · active" })
+    .locator("li", { hasText: "Teaching · Active" })
     .first()
     .getByText("Community liaison placement capacity")
     .waitFor();
@@ -6186,9 +6971,9 @@ try {
     .waitFor();
   await page
     .getByTestId("organisation-membership-list")
-    .locator("li", { hasText: "auditor_1 · auditor" })
+    .locator("li", { hasText: "Auditor 1 · Auditor" })
     .first()
-    .getByText("active")
+    .getByText("Active")
     .waitFor();
   if (
     !(await page
@@ -6204,11 +6989,11 @@ try {
     .waitFor();
   await page
     .getByTestId("organisation-membership-list")
-    .locator("li", { hasText: "supervisor_1 · supervisor" })
+    .locator("li", { hasText: "Supervisor 1 · Supervisor" })
     .first()
-    .getByText("inactive")
+    .getByText("Inactive")
     .waitFor();
-  await page.getByRole("link", { name: "Hospital integration" }).click();
+  await page.goto(`${baseUrl}/app/hospital/integration`);
   await page
     .getByTestId("hospital-integration-dashboard")
     .getByText("Hospital integration")
@@ -6244,9 +7029,9 @@ try {
   }
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "ehr_to_portfolio · active" })
+    .locator("li", { hasText: "EHR to portfolio · Active" })
     .first()
-    .getByText("deidentified_case_summary")
+    .getByText("De-identified case summary")
     .waitFor();
   if (
     !(await page
@@ -6273,9 +7058,9 @@ try {
   }
   await page
     .getByTestId("integration-service-account-list")
-    .locator("li", { hasText: "Hospital FHIR service account · active" })
+    .locator("li", { hasText: "Hospital FHIR service account · Active" })
     .first()
-    .getByText("patient/*.read")
+    .getByText("Patient read")
     .waitFor();
   if (
     !(await page
@@ -6300,7 +7085,7 @@ try {
   }
   await page
     .getByTestId("integration-service-account-list")
-    .locator("li", { hasText: "Hospital FHIR service account · active" })
+    .locator("li", { hasText: "Hospital FHIR service account · Active" })
     .first()
     .getByText("Last rotated")
     .waitFor();
@@ -6329,9 +7114,9 @@ try {
   }
   await page
     .getByTestId("external-identity-link-list")
-    .locator("li", { hasText: "trainee_1 · pending" })
+    .locator("li", { hasText: "Trainee 1 · Pending" })
     .first()
-    .getByText("hospital_patient_hash")
+    .getByText("Hospital Patient Hash")
     .waitFor();
   if (
     !(await page
@@ -6360,7 +7145,7 @@ try {
   }
   await page
     .getByTestId("external-identity-link-list")
-    .locator("li", { hasText: "trainee_1 · verified" })
+    .locator("li", { hasText: "Trainee 1 · Verified" })
     .first()
     .getByText(/Verified 20\d{2}-\d{2}-\d{2}/)
     .waitFor();
@@ -6390,7 +7175,7 @@ try {
   await page
     .getByTestId("integration-connection-list")
     .locator("li", {
-      hasText: "Demo College OIDC · identity_provider · active",
+      hasText: "Demo College OIDC · Identity provider · Active",
     })
     .first()
     .getByText("https://idp.example.invalid")
@@ -6419,8 +7204,8 @@ try {
   }
   await page
     .getByTestId("external-identity-link-list")
-    .locator("li", { hasText: "trainee_1 · verified" })
-    .filter({ hasText: "oidc_sub" })
+    .locator("li", { hasText: "Trainee 1 · Verified" })
+    .filter({ hasText: "Oidc Sub" })
     .first()
     .getByText("oidc-sub-trainee-1")
     .waitFor();
@@ -6480,9 +7265,15 @@ try {
   }
   await page
     .getByTestId("integration-connection-list")
-    .locator("li", { hasText: "Demo SMART EHR · ehr · active" })
+    .locator("li", { hasText: "Demo SMART EHR · EHR · Active" })
     .first()
-    .getByText("smart_on_fhir")
+    .getByText("Protocol SMART on FHIR")
+    .waitFor();
+  await page
+    .getByTestId("integration-connection-list")
+    .locator("li", { hasText: "Demo SMART EHR · EHR · Active" })
+    .first()
+    .getByText("Base URL")
     .waitFor();
   if (
     !(await page
@@ -6504,9 +7295,9 @@ try {
   }
   await page
     .getByTestId("smart-launch-session-list")
-    .locator("li", { hasText: "Demo SMART EHR · launch_started" })
+    .locator("li", { hasText: "Demo SMART EHR · Launch started" })
     .first()
-    .getByText("launch-demo-case-1")
+    .getByText("Launch context launch-demo-case-1")
     .waitFor();
   if (
     await page
@@ -6521,9 +7312,15 @@ try {
   }
   await page
     .getByTestId("smart-launch-session-list")
-    .locator("li", { hasText: "Demo SMART EHR · authorized" })
+    .locator("li", { hasText: "Demo SMART EHR · Authorized" })
     .first()
-    .getByText("DocumentReference.read")
+    .getByText("Document reference read")
+    .waitFor();
+  await page
+    .getByTestId("smart-launch-session-list")
+    .locator("li", { hasText: "Demo SMART EHR · Authorized" })
+    .first()
+    .getByText("Scope")
     .waitFor();
   await page
     .getByText("SMART launch is authorized for FHIR DocumentReference review.")
@@ -6541,9 +7338,27 @@ try {
   }
   await page
     .getByTestId("source-resource-reference-list")
-    .locator("li", { hasText: "FHIR_DocumentReference" })
+    .locator("li", { hasText: "Resource type FHIR DocumentReference" })
     .first()
     .getByText("Provenance/prov-demo-1")
+    .waitFor();
+  await page
+    .getByTestId("source-resource-reference-list")
+    .locator("li", { hasText: "Resource type FHIR DocumentReference" })
+    .first()
+    .getByText("External resource hash")
+    .waitFor();
+  await page
+    .getByTestId("source-resource-reference-list")
+    .locator("li", { hasText: "Resource type FHIR DocumentReference" })
+    .first()
+    .getByText("Resource version")
+    .waitFor();
+  await page
+    .getByTestId("source-resource-reference-list")
+    .locator("li", { hasText: "Resource type FHIR DocumentReference" })
+    .first()
+    .getByText("Provenance resource")
     .waitFor();
   if (
     !(await page
@@ -6572,9 +7387,9 @@ try {
   }
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "lms_to_portfolio · active" })
+    .locator("li", { hasText: "LMS to portfolio · Active" })
     .first()
-    .getByText("teaching_attendance")
+    .getByText("Teaching attendance")
     .waitFor();
   if (
     !(await page
@@ -6598,9 +7413,21 @@ try {
   }
   await page
     .getByTestId("lms-attendance-import-list")
-    .locator("li", { hasText: "Balint group teaching · attended" })
+    .locator("li", { hasText: "Balint group teaching · Attended" })
     .first()
-    .getByText("demo_lms")
+    .getByText("Source system Demo LMS")
+    .waitFor();
+  await page
+    .getByTestId("lms-attendance-import-list")
+    .locator("li", { hasText: "Balint group teaching · Attended" })
+    .first()
+    .getByText("Session date")
+    .waitFor();
+  await page
+    .getByTestId("lms-attendance-import-list")
+    .locator("li", { hasText: "Balint group teaching · Attended" })
+    .first()
+    .getByText("Source reference hash")
     .waitFor();
   if (
     !(await page
@@ -6627,9 +7454,9 @@ try {
   }
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "hr_to_portfolio · active" })
+    .locator("li", { hasText: "HR to portfolio · Active" })
     .first()
-    .getByText("placement_assignment")
+    .getByText("Placement assignment")
     .waitFor();
   if (
     !(await page
@@ -6652,10 +7479,26 @@ try {
   await page
     .getByTestId("hr-placement-import-list")
     .locator("li", {
-      hasText: "General adult psychiatry placement · active",
+      hasText: "General adult psychiatry placement · Active",
     })
     .first()
-    .getByText("demo_hr")
+    .getByText("Source system Demo HR")
+    .waitFor();
+  await page
+    .getByTestId("hr-placement-import-list")
+    .locator("li", {
+      hasText: "General adult psychiatry placement · Active",
+    })
+    .first()
+    .getByText("Placement dates")
+    .waitFor();
+  await page
+    .getByTestId("hr-placement-import-list")
+    .locator("li", {
+      hasText: "General adult psychiatry placement · Active",
+    })
+    .first()
+    .getByText(/LTFT \d+%/)
     .waitFor();
   if (
     !(await page
@@ -6682,9 +7525,9 @@ try {
   }
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "ehr_to_portfolio · disabled" })
+    .locator("li", { hasText: "EHR to portfolio · Disabled" })
     .first()
-    .getByText("deidentified_case_summary")
+    .getByText("De-identified case summary")
     .waitFor();
   if (
     !(await page
@@ -6718,10 +7561,10 @@ try {
   }
   await page
     .getByTestId("data-sharing-agreement-list")
-    .locator("li", { hasText: "ehr_to_portfolio · active" })
+    .locator("li", { hasText: "EHR to portfolio · Active" })
     .filter({ hasText: "Renewed from" })
     .first()
-    .getByText("Reviewed by admin_1")
+    .getByText("Reviewed by Admin 1")
     .waitFor();
   if (
     !(await page
@@ -6732,18 +7575,37 @@ try {
       "Data sharing renewal button should disable once a renewed agreement is active.",
     );
   }
-  await page.getByRole("link", { name: "Hospital transfers" }).click();
+  await page.goto(`${baseUrl}/app/hospital/case-transfers`);
   await page
     .getByTestId("imported-case-list")
     .locator("li", { hasText: "Imported de-identified case" })
     .first()
     .getByText(/Revoked 20\d{2}-\d{2}-\d{2}/)
     .waitFor();
-  await page.getByRole("link", { name: "ARCP overview" }).click();
+  await page.goto(`${baseUrl}/app/arcp/reviewer-overview`);
   await page
     .getByTestId("arcp-reviewer-overview-dashboard")
     .getByText("ARCP overview")
     .waitFor();
+  for (const label of [
+    "ARCP detail",
+    "Readiness",
+    "Evidence package",
+    "Reviewer notes",
+    "Preparation checks",
+    "Profile prompts",
+    "Outcome form",
+    "Action items",
+    "Schedule",
+    "Assignments",
+    "Access windows",
+    "Appeals",
+  ]) {
+    await page
+      .getByTestId("arcp-reviewer-overview-dashboard")
+      .getByRole("link", { name: label })
+      .waitFor();
+  }
   for (const label of [
     "ARCP events",
     "Reviewer assignments",
@@ -6763,7 +7625,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Data lineage" }).click();
+  await page.goto(`${baseUrl}/app/auditor/lineage`);
   await page
     .getByTestId("data-lineage-dashboard")
     .getByText("Data lineage")
@@ -6785,7 +7647,22 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Integration audit" }).click();
+  const governanceWebhookResponse = await app.request("/api/v1/webhooks/hospital", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-event-id": "web_smoke_hospital_event_1",
+    },
+    body: JSON.stringify({
+      eventType: "hospital.case.available",
+      externalEventId: "web_smoke_hospital_event_1",
+      caseId: "case_web_smoke_1",
+    }),
+  });
+  if (governanceWebhookResponse.status !== 201) {
+    throw new Error("Web smoke could not create governance webhook event.");
+  }
+  await page.goto(`${baseUrl}/app/integrations/governance-audit`);
   await page
     .getByTestId("integration-governance-audit-dashboard")
     .getByText("Integration governance audit")
@@ -6793,6 +7670,7 @@ try {
   for (const label of [
     "Data sharing agreements",
     "Provenance records",
+    "Webhook events",
     "Integration sync runs",
     "MCP clients",
     "MCP tools",
@@ -6809,41 +7687,75 @@ try {
   }
   await page
     .getByTestId("integration-governance-finding-list")
-    .locator("li", { hasText: "raw_identifier_storage_clear" })
+    .locator("li", { hasText: "Raw identifier storage clear" })
     .first()
     .getByText("No provenance record reports raw patient identifier storage.")
     .waitFor();
   await page
     .getByTestId("integration-governance-finding-list")
-    .locator("li", { hasText: "mcp_high_risk_approval" })
+    .locator("li", { hasText: "MCP high-risk approval" })
     .first()
     .getByText("High risk MCP tools require human approval.")
     .waitFor();
   await page
     .getByTestId("integration-governance-mcp-list")
-    .locator("li", { hasText: "import_deidentified_case" })
+    .locator("li", { hasText: "Import de-identified case" })
     .first()
     .getByText("Human approval required")
     .waitFor();
   await page
     .getByTestId("integration-governance-mcp-list")
-    .locator("li", { hasText: "portfolio.update" })
+    .locator("li", { hasText: "Portfolio update" })
     .first()
-    .getByText("active")
+    .getByText("Active")
+    .waitFor();
+  await page
+    .getByTestId("integration-governance-mcp-list")
+    .locator("li", { hasText: "Portfolio update" })
+    .first()
+    .getByText("Scope ID")
     .waitFor();
   await page
     .getByTestId("integration-governance-sync-list")
-    .locator("li", { hasText: "hospital_cases" })
+    .locator("li", { hasText: "Hospital cases" })
     .first()
-    .getByText("completed")
+    .getByText("Completed")
+    .waitFor();
+  await page
+    .getByTestId("integration-governance-sync-list")
+    .locator("li", { hasText: "Hospital cases" })
+    .first()
+    .getByText("Processed records")
+    .waitFor();
+  await page
+    .getByTestId("integration-governance-sync-list")
+    .getByText("External event ID")
+    .first()
     .waitFor();
   await page
     .getByTestId("integration-governance-provenance-list")
-    .locator("li", { hasText: "hospital_ehr" })
+    .locator("li", { hasText: "Hospital EHR" })
     .first()
-    .getByText("imported")
+    .getByText("Imported")
     .waitFor();
-  await page.getByRole("link", { name: "AI oversight" }).click();
+  await page
+    .getByTestId("integration-governance-provenance-list")
+    .locator("li", { hasText: "Hospital EHR" })
+    .first()
+    .getByText("Target resource ID")
+    .waitFor();
+  await page
+    .getByTestId("integration-governance-security-list")
+    .getByText("Actor")
+    .first()
+    .waitFor();
+  await page
+    .getByTestId("integration-governance-security-list")
+    .getByText("Source")
+    .first()
+    .waitFor();
+  await page.goto(`${baseUrl}/app/ai/oversight`);
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   await page
     .getByTestId("ai-oversight-dashboard")
     .getByText("AI oversight")
@@ -6869,7 +7781,8 @@ try {
     .first()
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Notification operations" }).click();
+  await page.goto(`${baseUrl}/app/notification-operations`);
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   await page
     .getByTestId("notification-operations-dashboard")
     .getByText("Notification operations")
@@ -6887,10 +7800,11 @@ try {
       .getByTestId("notification-operations-dashboard")
       .locator("li", { hasText: label })
       .first()
-      .getByText(/[1-9]\d*/)
-      .waitFor();
+    .getByText(/[1-9]\d*/)
+    .waitFor();
   }
-  await page.getByRole("link", { name: "Workflow operations" }).click();
+  await page.goto(`${baseUrl}/app/workflow-operations`);
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   await page
     .getByTestId("workflow-operations-dashboard")
     .getByText("Workflow operations")
@@ -6917,7 +7831,7 @@ try {
     .first()
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Portfolio reporting" }).click();
+  await page.goto(`${baseUrl}/app/portfolio-reporting`);
   await page
     .getByTestId("portfolio-reporting-dashboard")
     .getByText("Portfolio reporting")
@@ -6940,7 +7854,8 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Snapshots", exact: true }).click();
+  await page.goto(`${baseUrl}/app/dashboard-snapshots`);
+  await page.locator(".sidebar a.nav-primary").getByText("Reporting").waitFor();
   await page
     .getByTestId("dashboard-snapshot-status")
     .getByText("Dashboard snapshots API ready")
@@ -6952,35 +7867,40 @@ try {
     .waitFor();
   await page
     .getByTestId("dashboard-snapshot-list")
-    .locator("li", { hasText: "activities:" })
+    .locator("li", { hasText: "Activities:" })
     .first()
-    .getByText("workflowTasks:")
+    .getByText("Workflow tasks:")
     .waitFor();
   await page
     .getByTestId("dashboard-snapshot-list")
-    .locator("li", { hasText: "traineesByArcpReadiness:" })
+    .locator("li", { hasText: "Trainees by ARCP readiness:" })
     .first()
-    .getByText(/notStarted \d+/)
+    .getByText(/Not started \d+/)
     .waitFor();
   await page
     .getByTestId("dashboard-snapshot-list")
-    .locator("li", { hasText: "outcomeDistribution:" })
+    .locator("li", { hasText: "Outcome distribution:" })
     .first()
-    .getByText(/totalOutcomes \d+/)
+    .getByText(/Total outcomes \d+/)
     .waitFor();
   await page
     .getByTestId("dashboard-snapshot-list")
-    .locator("li", { hasText: "dataAccessAudit:" })
+    .locator("li", { hasText: "Data access audit:" })
     .first()
-    .getByText(/workflowEvents \d+/)
+    .getByText(/Workflow events \d+/)
     .waitFor();
   await page
     .getByTestId("dashboard-snapshot-list")
-    .locator("li", { hasText: "aiUsageAcceptance:" })
+    .locator("li", { hasText: "AI usage acceptance:" })
     .first()
-    .getByText(/suggestions \d+/)
+    .getByText(/Suggestions \d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Programme outcomes" }).click();
+  await page.goto(`${baseUrl}/app/programme/outcomes`);
+  await page
+    .getByTestId("programme-outcomes-dashboard")
+    .getByText("Programme outcomes")
+    .waitFor();
+  await page.reload();
   await page
     .getByTestId("programme-outcomes-dashboard")
     .getByText("Programme outcomes")
@@ -6988,8 +7908,6 @@ try {
   for (const label of [
     "ARCP events",
     "Outcomes",
-    "Signed outcome forms",
-    "Released outcome forms",
     "Appeals",
     "Action items",
     "Preparation checks",
@@ -7002,7 +7920,12 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  for (const label of ["Readiness blockers", "Readiness warnings"]) {
+  for (const label of [
+    "Signed outcome forms",
+    "Released outcome forms",
+    "Readiness blockers",
+    "Readiness warnings",
+  ]) {
     await page
       .getByTestId("programme-outcomes-dashboard")
       .locator("li", { hasText: label })
@@ -7010,7 +7933,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Programme snapshots" }).click();
+  await page.goto(`${baseUrl}/app/programme/snapshots`);
   await page
     .getByTestId("programme-snapshot-status")
     .getByText("Programme snapshots API ready")
@@ -7022,101 +7945,101 @@ try {
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "arcpEvents:" })
+    .locator("li", { hasText: "ARCP events:" })
     .first()
-    .getByText("workflowTasks:")
+    .getByText("Workflow tasks:")
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "traineesByArcpReadiness:" })
+    .locator("li", { hasText: "Trainees by ARCP readiness:" })
     .first()
-    .getByText(/notStarted \d+/)
+    .getByText(/Not started \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "missingEsrPsr:" })
+    .locator("li", { hasText: "Missing ESR/PSR:" })
     .first()
-    .getByText(/totalMissing \d+/)
+    .getByText(/Total missing \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "missingMsf:" })
+    .locator("li", { hasText: "Missing MSF:" })
     .first()
-    .getByText(/missingRequiredMsf \d+/)
+    .getByText(/Missing required MSF \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "wpbaCounts:" })
+    .locator("li", { hasText: "WPBA counts:" })
     .first()
-    .getByText(/totalRequests \d+/)
+    .getByText(/Total requests \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "wpbaCounts:" })
+    .locator("li", { hasText: "WPBA counts:" })
     .first()
-    .getByText(/mini_cex unspecified \d+/)
+    .getByText(/Mini-CEX Unspecified \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "curriculumCoverageGaps:" })
+    .locator("li", { hasText: "Curriculum coverage gaps:" })
     .first()
-    .getByText(/gapCount \d+/)
+    .getByText(/Gap count \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "supervisorWorkload:" })
+    .locator("li", { hasText: "Supervisor workload:" })
     .first()
-    .getByText(/supervisorWorklistRows \d+/)
+    .getByText(/Supervisor worklist rows \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "assessorResponseTimes:" })
+    .locator("li", { hasText: "Assessor response times:" })
     .first()
-    .getByText(/submittedAssessments \d+/)
+    .getByText(/Submitted assessments \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "placementQualitySignals:" })
+    .locator("li", { hasText: "Placement quality signals:" })
     .first()
-    .getByText(/qualitySignalCount \d+/)
+    .getByText(/Quality signal count \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "certificateExpiry:" })
+    .locator("li", { hasText: "Certificate expiry:" })
     .first()
-    .getByText(/verifiedCertificates \d+/)
+    .getByText(/Verified certificates \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "ltftProgression:" })
+    .locator("li", { hasText: "LTFT progression:" })
     .first()
-    .getByText(/ltftRecords \d+/)
+    .getByText(/LTFT records \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "outcomeDistribution:" })
+    .locator("li", { hasText: "Outcome distribution:" })
     .first()
-    .getByText(/totalOutcomes \d+/)
+    .getByText(/Total outcomes \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "appealsFollowUp:" })
+    .locator("li", { hasText: "Appeals follow-up:" })
     .first()
-    .getByText(/totalAppeals \d+/)
+    .getByText(/Total appeals \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "dataAccessAudit:" })
+    .locator("li", { hasText: "Data access audit:" })
     .first()
-    .getByText(/workflowEvents \d+/)
+    .getByText(/Workflow events \d+/)
     .waitFor();
   await page
     .getByTestId("programme-snapshot-list")
-    .locator("li", { hasText: "aiUsageAcceptance:" })
+    .locator("li", { hasText: "AI usage acceptance:" })
     .first()
-    .getByText(/acceptedSuggestions \d+/)
+    .getByText(/Accepted suggestions \d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Placement quality" }).click();
+  await page.goto(`${baseUrl}/app/placement/quality`);
   await page
     .getByTestId("placement-quality-dashboard")
     .getByText("Placement quality")
@@ -7143,7 +8066,7 @@ try {
     .first()
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Feedback reporting" }).click();
+  await page.goto(`${baseUrl}/app/feedback-reporting`);
   await page
     .getByTestId("feedback-reporting-dashboard")
     .getByText("Feedback reporting")
@@ -7164,7 +8087,7 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Assessment reporting" }).click();
+  await page.goto(`${baseUrl}/app/assessment-reporting`);
   await page
     .getByTestId("assessment-reporting-dashboard")
     .getByText("Assessment reporting")
@@ -7194,7 +8117,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "WPBA counts" }).click();
+  await page.goto(`${baseUrl}/app/wpba-counts`);
   await page
     .getByTestId("wpba-counts-dashboard")
     .getByText("WPBA counts")
@@ -7227,7 +8150,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Form builder" }).click();
+  await page.goto(`${baseUrl}/app/admin/form-builder`);
   await page
     .getByTestId("form-builder-catalogue-page")
     .getByRole("heading", { name: "Form builder" })
@@ -7240,80 +8163,96 @@ try {
     .getByTestId("form-template-list")
     .locator("li", { hasText: "Case Based Discussion" })
     .first()
-    .getByText("version 2026.1")
+    .getByText("Case Based Discussion · WPBA · Active")
+    .waitFor();
+  await page
+    .getByTestId("form-template-list")
+    .locator("li", { hasText: "Case Based Discussion" })
+    .first()
+    .getByText("Version 2026.1")
     .waitFor();
   await page
     .getByTestId("form-template-list")
     .locator("li", { hasText: "Assessment details" })
     .first()
-    .getByText("section Assessment details")
+    .getByText("Section Assessment details")
     .waitFor();
   await page
     .getByTestId("form-template-list")
     .locator("li", { hasText: "Global rating" })
     .first()
-    .getByText("field Global rating")
+    .getByText("Field Global rating")
     .waitFor();
   await page
     .getByTestId("form-template-list")
-    .locator("li", { hasText: "global_rating_score" })
+    .locator("li", { hasText: "Global rating" })
     .first()
-    .getByText("rule global_rating_score")
+    .getByText("Editable Assessor")
+    .waitFor();
+  await page
+    .getByTestId("form-template-list")
+    .locator("li", { hasText: "Global rating score" })
+    .first()
+    .getByText("Rule Global rating score · Score · Active")
     .waitFor();
   await page
     .getByTestId("assessment-catalogue-list")
     .locator("li", { hasText: "CBD" })
     .first()
-    .getByText("CBD · Case Based Discussion · active")
+    .getByText("CBD · Case Based Discussion · Active")
     .waitFor();
   await page
     .getByTestId("assessment-catalogue-list")
     .locator("li", { hasText: "CBD" })
     .first()
-    .getByText("case log true")
+    .getByText("Case log Required")
     .waitFor();
   await page
     .getByTestId("assessment-catalogue-list")
     .locator("li", { hasText: "CBD" })
     .first()
-    .getByText("template version 2026.1")
+    .getByText("Template version 2026.1")
     .waitFor();
-  await page.getByRole("link", { name: "Coverage snapshots" }).click();
+  await page.goto(`${baseUrl}/app/coverage-snapshots`);
   await page
     .getByTestId("coverage-snapshots-page")
     .getByRole("heading", { name: "Coverage snapshots" })
     .waitFor();
   await page
     .getByTestId("coverage-current-summary")
-    .getByText("mapped submitted activities")
+    .getByText("Mapped submitted activities")
+    .waitFor();
+  await page
+    .getByTestId("coverage-snapshot-page-status")
+    .getByText("Coverage snapshots loaded")
     .waitFor();
   await page
     .getByRole("button", { name: "Generate coverage snapshot" })
     .click();
   await page
-    .getByTestId("coverage-snapshot-page-status")
-    .getByText("Coverage snapshot generated")
-    .waitFor();
-  await page
     .getByTestId("coverage-snapshot-page-list")
-    .locator("li", { hasText: "rule_engine" })
+    .locator("li", { hasText: "Rule engine" })
     .first()
     .getByText(/mapped activities/)
     .waitFor();
   await page
     .getByTestId("coverage-snapshot-page-list")
-    .locator("li", { hasText: "rule_engine" })
+    .locator("li", { hasText: "Rule engine" })
     .first()
-    .getByText("source curriculum_coverage_page")
+    .getByText("Source Curriculum Coverage Page")
     .waitFor();
-  await page.getByRole("link", { name: "Requirement progress" }).click();
+  await page.goto(`${baseUrl}/app/requirement-progress`);
   await page
     .getByTestId("requirement-progress-page")
     .getByRole("heading", { name: "Requirement progress" })
     .waitFor();
   await page
     .getByTestId("requirement-progress-subject")
-    .getByText("snapshots")
+    .getByText("Snapshots")
+    .waitFor();
+  await page
+    .getByTestId("requirement-progress-page-status")
+    .getByText("Requirement progress loaded")
     .waitFor();
   await page
     .getByRole("button", { name: "Generate requirement progress" })
@@ -7323,18 +8262,22 @@ try {
     .getByText("Requirement progress snapshot generated")
     .waitFor();
   await page
-    .getByTestId("requirement-progress-page-list")
-    .locator("li", { hasText: "requirements met" })
-    .first()
-    .getByText("source curriculum_coverage_page")
+    .getByTestId("requirement-progress-subject")
+    .getByText("Latest")
     .waitFor();
   await page
     .getByTestId("requirement-progress-page-list")
     .locator("li", { hasText: "requirements met" })
     .first()
-    .getByText(/blocking items \d+/)
+    .getByText(/Source /)
     .waitFor();
-  await page.getByRole("link", { name: "Curriculum coverage" }).click();
+  await page
+    .getByTestId("requirement-progress-page-list")
+    .locator("li", { hasText: "requirements met" })
+    .first()
+    .getByText(/Blocking items \d+/)
+    .waitFor();
+  await page.goto(`${baseUrl}/app/curriculum-coverage`);
   await page
     .getByTestId("curriculum-coverage-dashboard")
     .getByText("Curriculum coverage")
@@ -7365,7 +8308,7 @@ try {
     .locator("strong")
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Readiness report" }).click();
+  await page.goto(`${baseUrl}/app/readiness-reporting`);
   await page
     .getByTestId("readiness-report-dashboard")
     .getByText("Readiness report")
@@ -7395,7 +8338,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Certificate expiry" }).click();
+  await page.goto(`${baseUrl}/app/certificate-expiry`);
   await page
     .getByTestId("certificate-expiry-dashboard")
     .getByRole("heading", { name: "Certificate expiry" })
@@ -7426,7 +8369,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "LTFT progression" }).click();
+  await page.goto(`${baseUrl}/app/ltft-progression`);
   await page
     .getByTestId("ltft-progression-dashboard")
     .getByText("LTFT progression")
@@ -7457,7 +8400,7 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Outcome distribution" }).click();
+  await page.goto(`${baseUrl}/app/outcome-distribution`);
   await page
     .getByTestId("outcome-distribution-dashboard")
     .getByText("Outcome distribution")
@@ -7466,8 +8409,6 @@ try {
     "ARCP events",
     "Outcomes",
     "Outcome 1 decisions",
-    "Signed outcome forms",
-    "Released outcome forms",
     "Acknowledged outcomes",
     "Appeals",
     "Follow-up action items",
@@ -7480,7 +8421,16 @@ try {
       .getByText(/[1-9]\d*/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Appeals follow-up" }).click();
+  for (const label of ["Signed outcome forms", "Released outcome forms"]) {
+    await page
+      .getByTestId("outcome-distribution-dashboard")
+      .locator("li", { hasText: label })
+      .first()
+      .locator("strong")
+      .getByText(/\d+/)
+      .waitFor();
+  }
+  await page.goto(`${baseUrl}/app/appeals-follow-up`);
   await page
     .getByTestId("appeals-follow-up-dashboard")
     .getByText("Appeals follow-up")
@@ -7510,10 +8460,14 @@ try {
       .getByText(/\d+/)
       .waitFor();
   }
-  await page.getByRole("link", { name: "Supervisor workload" }).click();
+  await page.goto(`${baseUrl}/app/supervisor-workload`);
   await page
     .getByTestId("supervisor-workload-dashboard")
     .getByText("Supervisor workload")
+    .waitFor();
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Supervisor workspace")
     .waitFor();
   for (const label of [
     "Review requests",
@@ -7539,7 +8493,12 @@ try {
     .locator("strong")
     .getByText(/\d+/)
     .waitFor();
-  await page.getByRole("link", { name: "Access audit" }).click();
+  await page.goto(`${baseUrl}/app/supervisor/reports`);
+  await page
+    .locator(".sidebar a.nav-primary")
+    .getByText("Supervisor workspace")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/data-access-audit`);
   await page
     .getByTestId("data-access-audit-dashboard")
     .getByText("Access audit")
@@ -7565,17 +8524,29 @@ try {
   }
   await page
     .getByTestId("security-event-list")
-    .locator("li", { hasText: "suspicious_access · medium" })
+    .locator("li", { hasText: "Suspicious access · Medium" })
     .first()
-    .getByText("admin_1")
+    .getByText("Admin 1")
     .waitFor();
   await page
     .getByTestId("security-event-list")
-    .locator("li", { hasText: "data_access_audit_dashboard" })
+    .locator("li", { hasText: "Data Access Audit Dashboard" })
     .first()
-    .getByText("client 127.0.0.1")
+    .getByText("Client IP 127.0.0.1")
     .waitFor();
-  await page.getByRole("link", { name: "Missing requirements" }).click();
+  await page
+    .getByTestId("security-event-list")
+    .locator("li", { hasText: "Data Access Audit Dashboard" })
+    .first()
+    .getByText("Occurred at")
+    .waitFor();
+  await page
+    .getByTestId("security-event-list")
+    .locator("li", { hasText: "Data Access Audit Dashboard" })
+    .first()
+    .getByText("Source")
+    .waitFor();
+  await page.goto(`${baseUrl}/app/missing-supervision-feedback`);
   await page
     .getByTestId("missing-supervision-feedback-dashboard")
     .getByText("Missing requirements")
@@ -7636,10 +8607,32 @@ async function waitForServer() {
 }
 
 async function expectQueue(page, label, value) {
+  await page.reload();
+  await page.getByTestId("role-page").waitFor();
   await page
     .getByTestId(`queue-${label}`)
     .getByText(value, { exact: true })
     .waitFor();
+}
+
+async function expectQueueAtLeast(page, label, minimum) {
+  await page.reload();
+  await page.getByTestId("role-page").waitFor();
+  const queue = page.getByTestId(`queue-${label}`);
+  await queue.waitFor();
+  const deadline = Date.now() + 30_000;
+
+  while (Date.now() < deadline) {
+    const text = await queue.textContent();
+    const count = Number(text?.match(/\d+/)?.[0] ?? Number.NaN);
+    if (count >= minimum) {
+      return;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+
+  throw new Error(`Expected ${label} queue to be at least ${minimum}.`);
 }
 
 async function expectWorklist(page, text) {

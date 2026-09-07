@@ -291,6 +291,39 @@ export function createMsfRepo(input: {
         (!msfType || report.msfType === msfType)
       );
     },
+    async getPortfolioDetail(portfolioId: string, msfType?: MsfCycle["msfType"]) {
+      if (pool) {
+        const detail = await ignoreDbErrors(() =>
+          selectPortfolioDetail(pool, portfolioId, msfType),
+        );
+        if (detail) return detail;
+      }
+
+      const cycles = (input.cycles ?? []).filter(
+        (cycle) =>
+          cycle.portfolioId === portfolioId &&
+          (!msfType || cycle.msfType === msfType),
+      );
+      const cycleIds = new Set(cycles.map((cycle) => cycle.id));
+      const reports = input.reports.filter(
+        (report) =>
+          cycleIds.has(report.msfCycleId) && (!msfType || report.msfType === msfType),
+      );
+      const reportIds = new Set(reports.map((report) => report.id));
+      return {
+        cycles,
+        nominations: (input.nominations ?? []).filter((nomination) =>
+          cycleIds.has(nomination.msfCycleId),
+        ),
+        responses: (input.responses ?? []).filter((response) =>
+          cycleIds.has(response.msfCycleId),
+        ),
+        reports,
+        releaseEvents: (input.releaseEvents ?? []).filter((event) =>
+          reportIds.has(event.msfReportId),
+        ),
+      };
+    },
     async listReleaseEvents(msfReportId: string) {
       if (pool) {
         const events = await ignoreDbErrors(() =>
@@ -324,6 +357,12 @@ export function createMsfRepo(input: {
             releasedByUserId: result.report.releasedByUserId ?? result.cycle.openedByUserId,
           });
           upsertReportMemory(input.reports, result.report);
+          upsertReleasedNominationsMemory(input.nominations, result);
+          upsertResponsesMemory(
+            input.responses,
+            input.responseFormSubmissionIds,
+            result,
+          );
           upsertReleaseEventsMemory(input.releaseEvents, releaseEventsForResult(result));
           if (result.report.activity) upsertActivityMemory(input.activities, result.report.activity);
           return result.report;
@@ -337,6 +376,8 @@ export function createMsfRepo(input: {
         releasedByUserId: result.report.releasedByUserId ?? result.cycle.openedByUserId,
       });
       upsertReportMemory(input.reports, result.report);
+      upsertReleasedNominationsMemory(input.nominations, result);
+      upsertResponsesMemory(input.responses, input.responseFormSubmissionIds, result);
       upsertReleaseEventsMemory(input.releaseEvents, releaseEventsForResult(result));
       if (result.report.activity)
         upsertActivityMemory(input.activities, result.report.activity);
@@ -356,6 +397,51 @@ function upsertReportMemory(reports: MsfReport[], report: MsfReport) {
   const index = reports.findIndex((item) => item.id === report.id);
   if (index === -1) reports.push(report);
   else reports[index] = report;
+}
+
+function upsertReleasedNominationsMemory(
+  nominations: MsfRaterNomination[] | undefined,
+  result: { nominations: MsfRaterNomination[]; responses: MsfResponse[] },
+) {
+  if (!nominations) return;
+  const responsesByNomination = new Map(
+    result.responses.map((response) => [response.raterNominationId, response]),
+  );
+
+  for (const nomination of result.nominations) {
+    const response = responsesByNomination.get(nomination.id);
+    const releasedNomination: MsfRaterNomination = {
+      ...nomination,
+      status: response ? "responded" : nomination.status,
+      respondedAt: response?.submittedAt ?? nomination.respondedAt,
+    };
+    const index = nominations.findIndex((item) => item.id === nomination.id);
+    if (index === -1) nominations.push(releasedNomination);
+    else nominations[index] = releasedNomination;
+  }
+}
+
+function upsertResponsesMemory(
+  responses: MsfResponse[] | undefined,
+  responseFormSubmissionIds: string[] | undefined,
+  result: { responses: MsfResponse[]; responseFormSubmissionIds: string[] },
+) {
+  if (!responses) return;
+  for (const [index, response] of result.responses.entries()) {
+    const existingIndex = responses.findIndex((item) => item.id === response.id);
+    if (existingIndex === -1) {
+      responses.push(response);
+      responseFormSubmissionIds?.push(
+        result.responseFormSubmissionIds[index] || response.formSubmissionId,
+      );
+    } else {
+      responses[existingIndex] = response;
+      if (responseFormSubmissionIds) {
+        responseFormSubmissionIds[existingIndex] =
+          result.responseFormSubmissionIds[index] || response.formSubmissionId;
+      }
+    }
+  }
 }
 
 function upsertReleaseEventsMemory(
@@ -868,6 +954,137 @@ async function selectReleasedReports(
   );
 
   return result.rows.map(reportFromRow);
+}
+
+async function selectPortfolioDetail(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const [cycles, nominations, responses, reports, releaseEvents] =
+    await Promise.all([
+      selectPortfolioCycles(pool, portfolioId, msfType),
+      selectPortfolioNominations(pool, portfolioId, msfType),
+      selectPortfolioResponses(pool, portfolioId, msfType),
+      selectPortfolioReports(pool, portfolioId, msfType),
+      selectPortfolioReleaseEvents(pool, portfolioId, msfType),
+    ]);
+
+  return { cycles, nominations, responses, reports, releaseEvents };
+}
+
+async function selectPortfolioCycles(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const result = await pool.query<MsfCycleRow>(
+    `
+      select id, portfolio_id, placement_id, review_period_id,
+        opened_by_user_id, msf_type, form_template_version_id, opened_at,
+        target_response_count, minimum_response_count, status,
+        closed_at, released_at, released_by_user_id
+      from msf_cycles
+      where portfolio_id = $1 and ($2::text is null or msf_type = $2)
+      order by opened_at desc
+    `,
+    [portfolioId, msfType ?? null],
+  );
+
+  return result.rows.map(cycleFromRow);
+}
+
+async function selectPortfolioNominations(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const result = await pool.query<MsfNominationCycleRow>(
+    `
+      select
+        c.id as cycle_id, c.portfolio_id, c.placement_id, c.review_period_id,
+        c.opened_by_user_id, c.msf_type, c.form_template_version_id,
+        c.opened_at, c.target_response_count, c.minimum_response_count,
+        c.status as cycle_status, c.closed_at, c.released_at, c.released_by_user_id,
+        n.id as nomination_id, n.nominated_by_user_id, n.rater_user_id,
+        n.rater_email, n.rater_name, n.rater_role_label, n.rater_group,
+        n.token_hash, n.invited_at, n.responded_at, n.status as nomination_status,
+        n.metadata_jsonb as nomination_metadata
+      from msf_rater_nominations n
+      join msf_cycles c on c.id = n.msf_cycle_id
+      where c.portfolio_id = $1 and ($2::text is null or c.msf_type = $2)
+      order by n.invited_at
+    `,
+    [portfolioId, msfType ?? null],
+  );
+
+  return result.rows.map(nominationFromRow);
+}
+
+async function selectPortfolioResponses(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const result = await pool.query<MsfResponseRow>(
+    `
+      select r.id, r.msf_cycle_id, r.rater_nomination_id, r.form_submission_id,
+        r.is_self_assessment, r.anonymity_group_key, r.submitted_at,
+        r.included_in_report, f.metadata_jsonb
+      from msf_responses r
+      join msf_cycles c on c.id = r.msf_cycle_id
+      left join form_submissions f on f.id = r.form_submission_id
+      where c.portfolio_id = $1 and ($2::text is null or c.msf_type = $2)
+      order by r.submitted_at
+    `,
+    [portfolioId, msfType ?? null],
+  );
+
+  return result.rows.map(responseFromRow);
+}
+
+async function selectPortfolioReports(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const result = await pool.query<MsfReportRow>(
+    `
+      select r.id, r.msf_cycle_id, c.msf_type, r.generated_at,
+        r.response_count, r.report_jsonb, r.narrative_summary,
+        r.release_status, r.released_by_user_id, r.released_at
+      from msf_reports r
+      join msf_cycles c on c.id = r.msf_cycle_id
+      where c.portfolio_id = $1 and ($2::text is null or c.msf_type = $2)
+      order by r.generated_at desc
+    `,
+    [portfolioId, msfType ?? null],
+  );
+
+  return result.rows.map(reportFromRow);
+}
+
+async function selectPortfolioReleaseEvents(
+  pool: QueryPool,
+  portfolioId: string,
+  msfType?: MsfCycle["msfType"],
+) {
+  const result = await pool.query<MsfReleaseEventRow>(
+    `
+      select e.id, e.msf_report_id, e.event_type, e.actor_user_id, e.event_at,
+        e.reason, e.metadata_jsonb
+      from msf_release_events e
+      join msf_reports r on r.id = e.msf_report_id
+      join msf_cycles c on c.id = r.msf_cycle_id
+      where c.portfolio_id = $1
+        and ($2::text is null or c.msf_type = $2)
+        and e.deleted_at is null
+      order by e.event_at, e.created_at
+    `,
+    [portfolioId, msfType ?? null],
+  );
+
+  return result.rows.map(releaseEventFromRow);
 }
 
 async function selectReleaseEvents(pool: QueryPool, msfReportId: string) {

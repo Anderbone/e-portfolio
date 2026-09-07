@@ -207,7 +207,7 @@ import {
   saveNotificationPreference,
   type RoleKey,
 } from "@eportfolio/feature/platform/service";
-import { runtimeStore } from "../../runtime-store.js";
+import { resetRuntimeStore, runtimeStore } from "../../runtime-store.js";
 
 const platformEvents = createPlatformEventRepo({
   counts: () => ({
@@ -240,6 +240,7 @@ const workflowRepo = createWorkflowRepo({
 const securityEventRepo = createSecurityEventRepo({
   events: runtimeStore.securityEvents,
 });
+
 const evidenceRepo = createEvidenceRepository({
   fallback: {
     portfolio: runtimeStore.portfolio,
@@ -628,6 +629,11 @@ function aiPurposePolicyError(purpose: unknown) {
 }
 
 export function registerPlatformApi(api: Hono) {
+  api.post("/demo/reset", (c) => {
+    resetRuntimeStore();
+    return c.json({ status: "reset" }, 200);
+  });
+
   api.post("/dashboard-snapshots/generate", async (c) => {
     return c.json({ snapshots: await generateDemoDashboardSnapshots() }, 201);
   });
@@ -1224,6 +1230,15 @@ export function registerPlatformApi(api: Hono) {
     return c.json({
       reports: await msfRepo.listReleasedReports(portfolioId, "360_feedback"),
     });
+  });
+
+  api.get("/portfolios/:id/msf/detail", async (c) => {
+    const portfolioId =
+      c.req.param("id") === "demo"
+        ? runtimeStore.portfolio.id
+        : c.req.param("id");
+
+    return c.json(await msfRepo.getPortfolioDetail(portfolioId, "360_feedback"));
   });
 
   api.get("/msf-reports/:id/release-events", async (c) =>

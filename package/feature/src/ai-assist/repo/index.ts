@@ -289,6 +289,7 @@ async function selectGovernance(pool: QueryPool, portfolioId: string) {
           from audit_events
           where tenant_id = (select tenant_id from portfolios where id = $1)
             and source_system = 'ai-assist'
+            and action in ('ai_run', 'ai_accept', 'ai_reject')
           order by occurred_at desc
         `,
         [portfolioId],
@@ -331,10 +332,11 @@ async function selectGovernance(pool: QueryPool, portfolioId: string) {
       pool.query<AiAuditReadEventRow>(
         `
           select id, actor_user_id, resource_type, resource_id, portfolio_id,
-                 reason, ip_address, occurred_at
-          from audit_read_events
+                 after_jsonb ->> 'reason' as reason, ip_address, occurred_at
+          from audit_events
           where portfolio_id = $1
             and resource_type = 'ai_governance'
+            and action = 'ai_governance_read'
           order by occurred_at desc
         `,
         [portfolioId],
@@ -834,21 +836,24 @@ async function insertAuditRead(
 ) {
   const result = await pool.query<AiAuditReadEventRow>(
     `
-      insert into audit_read_events (
-        tenant_id, actor_user_id, resource_type, resource_id, portfolio_id,
-        reason, ip_address
+      insert into audit_events (
+        tenant_id, actor_user_id, action, resource_type, resource_id, portfolio_id,
+        ip_address, source_type, source_system, after_jsonb
       )
       values (
         (select tenant_id from portfolios where id = $1),
         $2,
+        'ai_governance_read',
         'ai_governance',
         $1,
         $1,
-        $3,
-        $4
+        $4,
+        'ai',
+        'ai-assist',
+        jsonb_build_object('reason', $3)
       )
       returning id, actor_user_id, resource_type, resource_id, portfolio_id,
-                reason, ip_address, occurred_at
+                after_jsonb ->> 'reason' as reason, ip_address, occurred_at
     `,
     [
       input.portfolioId,

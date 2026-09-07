@@ -1,6 +1,6 @@
-status: planned
+status: in-progress
 created_at: 2026-07-01T15:08:46+01:00
-updated_at: 2026-07-01T15:08:46+01:00
+updated_at: 2026-07-01T15:52:00+01:00
 done_at: none
 independent: no
 dependencies: decide whether the local demo database and migrations can be reset
@@ -53,12 +53,19 @@ Reduce the database to the smallest schema that still supports a credible e-port
 
 ## Implementation Tasks
 
-- Add `doc/think/database-table-inventory.md` with table owner, current repo references, seed coverage, and keep/merge/delete decision.
-- Use `rg` to find every table reference before changing schema.
-- Pick the first merge batch with the lowest blast radius, likely snapshot/reporting or lifecycle event tables.
-- Update `package/db/src/schema.ts`, migration SQL, affected feature repos, and tests.
-- Backfill seed data after the table shape changes.
-- Run DB smoke and full validation.
+- [x] Add `doc/think/database-table-inventory.md` with table owner, current repo references, seed coverage, and keep/merge/delete decision.
+- [x] Use `rg` to find every table reference before changing schema.
+- [x] Pick the first merge batch with the lowest blast radius: `audit_read_events` into `audit_events`.
+- [x] Update `package/db/src/schema.ts`, migration SQL, and affected feature repos for the first merge batch.
+- [ ] Continue merge candidates from the inventory.
+- [x] Backfill seed data after the table shape changes: not needed for this merge; `audit_read_events` had no seed rows.
+- [x] Run DB smoke and full validation.
+
+## Progress
+
+- Reduced Drizzle table declarations from 173 to 172.
+- Merged AI governance read audit persistence into `audit_events`.
+- Added migration `0019_clammy_lady_bullseye.sql`, including a data-copy step before dropping `audit_read_events`.
 
 ## Guardrails
 
@@ -68,5 +75,5 @@ Reduce the database to the smallest schema that still supports a credible e-port
 
 ## Verification
 
-- `pnpm --filter @eportfolio/db test`
-- `pnpm validate`
+- `pnpm exec vitest run package/db/src/schema.test.ts package/db/src/seed.test.ts package/feature/src/ai-assist/tests` - passed
+- `pnpm validate` - passed 2026-07-01 15:45 BST

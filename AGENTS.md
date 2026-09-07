@@ -31,5 +31,6 @@
 ## Knowledge
 
 - Use `knowledge/e-portfolio/model/glossary.md` for domain names.
+- Use `knowledge/README.md` as the knowledge map before changing user-facing workflows.
 - Use `doc/architecture.md` for structural decisions.
 - Use `doc/architecture/example-feature-slice.md` when adding a new feature module.

@@ -1,7 +1,7 @@
-status: planned
+status: done
 created_at: 2026-07-01T15:08:46+01:00
-updated_at: 2026-07-01T15:08:46+01:00
-done_at: none
+updated_at: 2026-07-01T15:40:38+01:00
+done_at: 2026-07-01T15:40:38+01:00
 independent: yes
 dependencies: none
 
@@ -46,8 +46,10 @@ Make the codebase navigable by feature and responsibility. `index.ts` should be 
 
 ## Implementation Tasks
 
-- Start with one narrow pilot feature, likely `compliance` service or `assessment` service, before touching the largest repo files.
-- Move cohesive functions/types into named files and leave `index.ts` as exports.
+- Done: started with `compliance` service by moving behavior into `service.compliance.ts` and leaving `service/index.ts` as an export barrel.
+- Done: added `scripts/feature-structure-check.mjs` and wired it into `pnpm validate` so new non-barrel feature `index.ts` files fail validation unless intentionally grandfathered.
+- Done: updated `doc/architecture/example-feature-slice.md` so future feature work starts from feature-named files.
+- Remaining: continue splitting the largest legacy files by aggregate/workflow in later cleanup slices.
 - Update imports in tests and app adapters only where needed.
 - Split `app/web/src/main.tsx` after navigation is shortened:
   - navigation model/rendering

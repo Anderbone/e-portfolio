@@ -21,20 +21,30 @@ describe("seed fixture", () => {
   });
 
   it("provides idempotent SQL seed statements", () => {
-    expect(createSeedSqlStatements().join("\n")).toContain("on conflict do nothing");
-    expect(createSeedSqlStatements().join("\n")).toContain("insert into portfolios");
-    expect(createSeedSqlStatements().join("\n")).toContain("insert into activities");
-    expect(createSeedSqlStatements().join("\n")).toContain("insert into assessment_types");
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.assessment.assessmentTypeId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.supervision.formTemplateVersionId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.msf.formTemplateVersionId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.arcp.formTemplateVersionId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.ai.promptTemplateId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.mcp.toolDefinitionId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.integration.connectionId);
-    expect(createSeedSqlStatements().join("\n")).toContain(seedFixture.initialActivity.id);
+    const seedSql = createSeedSqlStatements().join("\n");
+
+    expect(seedSql).toContain("on conflict do nothing");
+    expect(seedSql).toContain("insert into portfolios");
+    expect(seedSql).toContain("insert into activities");
+    expect(seedSql).toContain("insert into assessment_types");
+    expect(seedSql).toContain(seedFixture.assessment.assessmentTypeId);
+    expect(seedSql).toContain(seedFixture.supervision.formTemplateVersionId);
+    expect(seedSql).toContain(seedFixture.msf.formTemplateVersionId);
+    expect(seedSql).toContain(seedFixture.arcp.formTemplateVersionId);
+    expect(seedSql).toContain(seedFixture.ai.promptTemplateId);
+    expect(seedSql).toContain(seedFixture.mcp.toolDefinitionId);
+    expect(seedSql).toContain(seedFixture.integration.connectionId);
+    expect(seedSql).toContain(seedFixture.initialActivity.id);
     for (const user of seedFixture.users) {
-      expect(createSeedSqlStatements().join("\n")).toContain(user.id);
+      expect(seedSql).toContain(user.id);
+    }
+  });
+
+  it("seeds each visible demo feature surface", () => {
+    const seedSql = createSeedSqlStatements().join("\n");
+
+    for (const tableName of seedFixture.seedCoverageTables) {
+      expect(seedSql).toContain(`insert into ${tableName}`);
     }
   });
 });

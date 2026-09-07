@@ -24,6 +24,10 @@ package/feature/* -> package/feature/shared/*
 
 App shells register adapters. Feature services own behavior. Feature repos own DB access. DB owns persistence primitives.
 
+## Knowledge
+
+Use `knowledge/README.md` as the maintained map for domain, feature, codebase, workflow, and demo-review context. New or changed user-facing behavior should update the relevant feature page under `knowledge/e-portfolio/features/`.
+
 ## Feature Slice Contract
 
 Each feature uses the same folders where useful:

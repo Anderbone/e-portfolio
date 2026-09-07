@@ -794,8 +794,7 @@ const runtimeRoleBindings: RoleBinding[] = [
   },
 ];
 
-const initialSupervisorRelationshipId =
-  "10000000-0000-0000-0000-0000000000b1";
+const initialSupervisorRelationshipId = "10000000-0000-0000-0000-0000000000b1";
 
 const runtimeAccessGrants: AccessGrant[] = [
   {
@@ -997,7 +996,12 @@ const runtimePortfolioTypeVersions: PortfolioTypeVersion[] = [
       createPlacementFoldersFromCareerHistory: true,
     },
     defaultActivityTemplates: {
-      enabledTypes: ["reflection", "case_log", "supervision_note", "certificate"],
+      enabledTypes: [
+        "reflection",
+        "case_log",
+        "supervision_note",
+        "certificate",
+      ],
     },
     defaultPermissions: {
       ownerRole: "trainee",
@@ -1019,7 +1023,8 @@ const runtimeActivityTemplates: ActivityTemplate[] = [
     portfolioTypeId: runtimePortfolioTypeId,
     name: "Case Log",
     activityType: "case_log",
-    description: "Structured clinical case log template for de-identified encounters.",
+    description:
+      "Structured clinical case log template for de-identified encounters.",
     iconKey: "clipboard-list",
     ownerOrganisationId: runtimeSchoolOrganisationId,
     status: "active",
@@ -1053,47 +1058,48 @@ const runtimeActivityTemplateVersions: ActivityTemplateVersion[] = [
   },
 ];
 
-const runtimeActivityTemplateVisibilityRules: ActivityTemplateVisibilityRule[] = [
-  {
-    id: "10000000-0000-0000-0000-000000000139",
-    activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
-    roleKey: "trainee",
-    canCreate: true,
-    canView: true,
-    canEditBeforeSubmit: true,
-    canComment: false,
-    canMapToCurriculum: true,
-    constraints: { requireDeidentifiedConfirmation: true },
-    status: "active",
-    metadata: { source: "runtime_fixture" },
-  },
-  {
-    id: "10000000-0000-0000-0000-00000000013a",
-    activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
-    roleKey: "clinical_supervisor",
-    canCreate: false,
-    canView: true,
-    canEditBeforeSubmit: false,
-    canComment: true,
-    canMapToCurriculum: false,
-    constraints: { submittedOnly: true },
-    status: "active",
-    metadata: { source: "runtime_fixture" },
-  },
-  {
-    id: "10000000-0000-0000-0000-00000000013b",
-    activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
-    roleKey: "arcp_reviewer",
-    canCreate: false,
-    canView: true,
-    canEditBeforeSubmit: false,
-    canComment: false,
-    canMapToCurriculum: false,
-    constraints: { reviewerVisibleOnly: true },
-    status: "active",
-    metadata: { source: "runtime_fixture" },
-  },
-];
+const runtimeActivityTemplateVisibilityRules: ActivityTemplateVisibilityRule[] =
+  [
+    {
+      id: "10000000-0000-0000-0000-000000000139",
+      activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
+      roleKey: "trainee",
+      canCreate: true,
+      canView: true,
+      canEditBeforeSubmit: true,
+      canComment: false,
+      canMapToCurriculum: true,
+      constraints: { requireDeidentifiedConfirmation: true },
+      status: "active",
+      metadata: { source: "runtime_fixture" },
+    },
+    {
+      id: "10000000-0000-0000-0000-00000000013a",
+      activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
+      roleKey: "clinical_supervisor",
+      canCreate: false,
+      canView: true,
+      canEditBeforeSubmit: false,
+      canComment: true,
+      canMapToCurriculum: false,
+      constraints: { submittedOnly: true },
+      status: "active",
+      metadata: { source: "runtime_fixture" },
+    },
+    {
+      id: "10000000-0000-0000-0000-00000000013b",
+      activityTemplateVersionId: runtimeCaseLogTemplateVersionId,
+      roleKey: "arcp_reviewer",
+      canCreate: false,
+      canView: true,
+      canEditBeforeSubmit: false,
+      canComment: false,
+      canMapToCurriculum: false,
+      constraints: { reviewerVisibleOnly: true },
+      status: "active",
+      metadata: { source: "runtime_fixture" },
+    },
+  ];
 
 export type RuntimeStore = {
   organisations: Organisation[];
@@ -1356,3 +1362,18 @@ export const runtimeStore: RuntimeStore = {
   programmeDashboardSnapshots: [],
   organisationDashboardSnapshots: [],
 };
+
+const initialRuntimeArrays = Object.fromEntries(
+  Object.entries(runtimeStore).flatMap(([key, value]) =>
+    Array.isArray(value) ? [[key, [...value]]] : [],
+  ),
+) as Record<string, unknown[]>;
+
+export function resetRuntimeStore() {
+  for (const [key, initialValue] of Object.entries(initialRuntimeArrays)) {
+    const currentValue = (runtimeStore as Record<string, unknown>)[key];
+    if (Array.isArray(currentValue)) {
+      currentValue.splice(0, currentValue.length, ...initialValue);
+    }
+  }
+}

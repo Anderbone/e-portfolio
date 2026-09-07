@@ -2879,7 +2879,7 @@ audit_events
 - tenant_id
 - actor_user_id
 - actor_role_key
-- action                          -- read, create, update, delete, submit, sign, release, export, ai_run, mcp_invoke
+- action                          -- read, create, update, delete, submit, sign, release, export, ai_run, mcp_invoke, ai_governance_read
 - resource_type
 - resource_id
 - portfolio_id
@@ -2890,19 +2890,6 @@ audit_events
 - before_jsonb
 - after_jsonb
 - occurred_at
-```
-
-```text
-audit_read_events
-- id
-- tenant_id
-- actor_user_id
-- resource_type
-- resource_id
-- portfolio_id
-- reason
-- occurred_at
-- ip_address
 ```
 
 ```text

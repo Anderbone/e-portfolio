@@ -507,30 +507,6 @@ export const auditEvents = pgTable(
   ]
 );
 
-export const auditReadEvents = pgTable(
-  "audit_read_events",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    tenantId: uuid("tenant_id").references(() => tenants.id),
-    actorUserId: text("actor_user_id").references(() => userProfiles.userId),
-    resourceType: text("resource_type").notNull(),
-    resourceId: uuid("resource_id"),
-    portfolioId: uuid("portfolio_id").references(() => portfolios.id),
-    reason: text("reason"),
-    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
-    ipAddress: text("ip_address"),
-    metadataJsonb: metadata,
-    ...timestamps
-  },
-  (table) => [
-    index("audit_read_events_tenant_idx").on(table.tenantId),
-    index("audit_read_events_actor_idx").on(table.actorUserId),
-    index("audit_read_events_resource_idx").on(table.resourceType, table.resourceId),
-    index("audit_read_events_portfolio_idx").on(table.portfolioId),
-    index("audit_read_events_occurred_at_idx").on(table.occurredAt)
-  ]
-);
-
 export const securityEvents = pgTable(
   "security_events",
   {
@@ -3571,7 +3547,6 @@ export const phaseOneTableNames = [
   "delegations",
   "support_access_sessions",
   "audit_events",
-  "audit_read_events",
   "security_events",
   "notifications",
   "notification_preferences"
@@ -3771,7 +3746,6 @@ export const schema = {
   delegations,
   supportAccessSessions,
   auditEvents,
-  auditReadEvents,
   securityEvents,
   notifications,
   notificationPreferences,

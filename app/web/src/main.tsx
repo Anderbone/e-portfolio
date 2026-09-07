@@ -1,6 +1,15 @@
 import { StrictMode, useEffect, useState } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import {
+  BarChart3,
+  BookOpenCheck,
+  ClipboardList,
+  GraduationCap,
+  Hospital,
+  Settings2,
+  UserRoundCheck,
+} from "lucide-react";
 import type {
   AssessmentType,
   AssessmentTypeVersion,
@@ -17,6 +26,12 @@ import type {
 } from "@eportfolio/feature/curriculum/types";
 import { createCoverageSnapshot } from "@eportfolio/feature/evidence/service";
 import { createPortfolioTimelineView } from "@eportfolio/feature/evidence/ui";
+import {
+  navigationHub,
+  navigationHubs,
+  primaryNavigation,
+  type NavigationHub,
+} from "./navigation.js";
 import type {
   Activity,
   ActivityAttachment,
@@ -47,6 +62,16 @@ import type {
 } from "@eportfolio/feature/evidence/types";
 import "./style.css";
 
+const primaryNavigationIcons = [
+  BookOpenCheck,
+  GraduationCap,
+  UserRoundCheck,
+  ClipboardList,
+  Settings2,
+  BarChart3,
+  Hospital,
+] as const;
+
 type WorkflowKey =
   | "assessment"
   | "reviewRequest"
@@ -57,6 +82,18 @@ type WorkflowKey =
   | "export"
   | "hospitalImport"
   | "mcpInvocation";
+
+const demoPopulateWorkflows: WorkflowKey[] = [
+  "assessment",
+  "reviewRequest",
+  "supervisorReport",
+  "msfRelease",
+  "arcpAcknowledge",
+  "aiSuggestion",
+  "export",
+  "hospitalImport",
+  "mcpInvocation",
+];
 
 type WorkflowAction = {
   key: WorkflowKey;
@@ -444,10 +481,79 @@ type FormCurriculumMappingView = {
 
 type MsfReportView = {
   id: string;
+  msfCycleId?: string;
   responseCount: number;
   releaseStatus: string;
   narrativeSummary: string;
   msfType?: string;
+  generatedAt?: string;
+  releasedByUserId?: string;
+  releasedAt?: string;
+};
+
+type MsfCycleView = {
+  id: string;
+  portfolioId: string;
+  placementId?: string;
+  reviewPeriodId?: string;
+  msfType: string;
+  openedByUserId: string;
+  openedAt: string;
+  targetResponseCount: number;
+  minimumResponseCount: number;
+  status: string;
+  releasedAt?: string;
+  releasedByUserId?: string;
+};
+
+type MsfRaterNominationView = {
+  id: string;
+  msfCycleId: string;
+  nominatedByUserId: string;
+  raterUserId?: string;
+  raterEmail?: string;
+  raterName?: string;
+  raterRoleLabel?: string;
+  raterGroup: string;
+  invitedAt?: string;
+  respondedAt?: string;
+  status: string;
+};
+
+type MsfResponseView = {
+  id: string;
+  msfCycleId: string;
+  raterNominationId: string;
+  formSubmissionId: string;
+  isSelfAssessment: boolean;
+  anonymityGroupKey: string;
+  submittedAt: string;
+  includedInReport: boolean;
+};
+
+type MsfReleaseEventView = {
+  id: string;
+  msfReportId: string;
+  eventType: string;
+  actorUserId?: string;
+  eventAt: string;
+  reason?: string;
+};
+
+type MsfDetailView = {
+  cycles: MsfCycleView[];
+  nominations: MsfRaterNominationView[];
+  responses: MsfResponseView[];
+  reports: MsfReportView[];
+  releaseEvents: MsfReleaseEventView[];
+};
+
+const emptyMsfDetail: MsfDetailView = {
+  cycles: [],
+  nominations: [],
+  responses: [],
+  reports: [],
+  releaseEvents: [],
 };
 
 type PatientFeedbackInviteView = {
@@ -549,6 +655,9 @@ const activityVisibilityOptions = [
   { value: "organisation_visible", label: "Organisation visible" },
   { value: "private", label: "Private draft scope" },
 ] as const;
+const activityFlagTypeOptions = [
+  { value: "needs_review", label: "Needs review" },
+] as const;
 const activityContextLabels = {
   reflection: { date: "Reflection date", detail: "Reflection focus" },
   case_log: { date: "Encounter date", detail: "Clinical setting" },
@@ -561,6 +670,198 @@ const activityContextLabels = {
   ActivityTypeOptionValue,
   { date: string; detail: string }
 >;
+
+const keyLabels: Record<string, string> = {
+  "360_feedback": "360 feedback",
+  activities: "Activities",
+  activity: "Activity",
+  assessment_page: "Assessment page",
+  assessment_request: "Assessment request",
+  "arcp.blocker_escalation": "ARCP blocker escalation",
+  "arcp.profile_prompt": "ARCP profile prompt",
+  "arcp.scheduled": "ARCP scheduled",
+  arcp_event: "ARCP event",
+  arcp_outcome: "ARCP outcome",
+  admin_reporting: "Admin reporting",
+  admin_1: "Admin 1",
+  "assessment.reminder": "Assessment reminder",
+  ai_accept: "AI accept",
+  ai_governance: "AI governance",
+  ai_governance_view: "AI governance view",
+  ai_phi_scan: "AI PHI scan",
+  ai_reject: "AI reject",
+  ai_run: "AI run",
+  arcp_panel: "ARCP panel",
+  arcp_reviewer: "ARCP reviewer",
+  arcp_summary: "ARCP summary",
+  arcp_pack: "ARCP pack",
+  audit_log: "Audit log",
+  auditor_1: "Auditor 1",
+  csv_report: "CSV report",
+  case_date_bucket: "Case date bucket",
+  case_log: "Case log",
+  case_log_deidentification: "Case log de-identification",
+  certificate_extraction: "Certificate extraction",
+  "certificate.expiry": "Certificate expiry",
+  "create_task_from_arcp.scheduled": "Create task from ARCP scheduled",
+  clinical_supervisor: "Clinical supervisor",
+  curriculum_crosswalk: "Curriculum crosswalk",
+  demo_case_log_deidentification: "Demo case log de-identification",
+  demo: "Demo AI provider",
+  demo_hr: "Demo HR",
+  demo_lms: "Demo LMS",
+  deidentified_case_summary: "De-identified case summary",
+  ehr: "EHR",
+  ehr_to_portfolio: "EHR to portfolio",
+  educational_supervisor: "Educational supervisor",
+  educational_supervisor_report: "Educational supervisor report",
+  email: "Email",
+  "evidence-mapping": "Evidence mapping prompt",
+  esr: "ESR",
+  "export.audit": "Export audit",
+  export_job: "Export job",
+  fhirUser: "FHIR user",
+  hr_to_portfolio: "HR to portfolio",
+  hlo1: "HLO 1",
+  hlo2: "HLO 2",
+  hospital_cases: "Hospital cases",
+  hospital_ehr: "Hospital EHR",
+  identity_provider: "Identity provider",
+  import_deidentified_case: "Import de-identified case",
+  imported_case: "Imported case",
+  in_app: "In-app",
+  evidence_quality: "Evidence quality",
+  form_prefill: "Form pre-fill",
+  frozen_arcp_evidence_package: "Frozen ARCP evidence package",
+  human_review: "Human review",
+  launch_started: "Launch started",
+  legacy_portfolio: "Legacy portfolio",
+  learning_points: "Learning points",
+  launch: "Launch",
+  local: "Local data region",
+  lms_to_portfolio: "LMS to portfolio",
+  ltft: "LTFT",
+  mapping: "Mapping",
+  mini_cex: "Mini-CEX",
+  none: "None",
+  mcp_high_risk_approval: "MCP high-risk approval",
+  mcp_invocation: "MCP invocation",
+  msf_report: "MSF report",
+  "msf.response_reminder": "MSF response reminder",
+  "notification.delivery_failed": "Notification delivery failed",
+  "notification.delivery_requeued": "Notification delivery requeued",
+  notification_delivery: "Notification delivery",
+  "notification.arcp.scheduled": "Notification ARCP scheduled",
+  notification_task: "Notification task",
+  nominated: "Nominated",
+  openid: "OpenID",
+  "DocumentReference.read": "Document reference read",
+  "Provenance.read": "Provenance read",
+  "observation/*.read": "Observation read",
+  "patient/*.read": "Patient read",
+  peer: "Peer",
+  "patient_feedback.link_resent": "Patient feedback link resent",
+  "patient_feedback.response_reminder": "Patient feedback response reminder",
+  pdp_suggestion: "PDP suggestion",
+  pdp_curriculum_mapping_admin: "PDP curriculum mapping admin",
+  "pdp.action": "PDP action",
+  portfolio: "Portfolio",
+  "portfolio-evidence": "Portfolio evidence",
+  portfolio_gap_summary: "Portfolio gap summary",
+  "portfolio.update": "Portfolio update",
+  "programme.membership": "Programme membership",
+  portfolio_pdf: "Portfolio PDF",
+  portfolio_zip: "Portfolio ZIP",
+  psr: "PSR",
+  wpba: "WPBA",
+  raw_identifier_storage_clear: "Raw identifier storage clear",
+  rare_identifier: "Rare identifier",
+  read_only: "Read only",
+  released: "Released",
+  released_to_trainee: "Released to trainee",
+  required_forms_present: "Required forms present",
+  reflection: "Reflection",
+  reviewer_1: "Reviewer 1",
+  review_pdp: "Review PDP",
+  review_request: "Review request",
+  "rules-engine": "Rules engine",
+  smart_on_fhir: "SMART on FHIR",
+  sms: "SMS",
+  sign_arcp: "Sign ARCP",
+  role_changed: "Role changed",
+  suspicious_access: "Suspicious access",
+  "supervisor.nomination": "Supervisor nomination",
+  "supervisor.nomination_created": "Supervisor nomination created",
+  supervisor_2: "Supervisor 2",
+  supervisor_1: "Supervisor 1",
+  supervisor_attestation: "Supervisor attestation",
+  supervisor_report: "Supervisor report",
+  "supervision.report_due": "Supervision report due",
+  supervisor_review: "Supervisor review",
+  supervisor_summary: "Supervisor summary",
+  support_1: "Support 1",
+  trainee_1: "Trainee 1",
+  training_record_governance: "Training record governance",
+  msf_complete: "MSF complete",
+};
+
+function labelFromKey(value: string) {
+  const mapped = keyLabels[value];
+  if (mapped) return mapped;
+  return value
+    .split("_")
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function labelEvidenceToken(value: string) {
+  const [key, ...rest] = value.split("=");
+  const readableKey = labelFromKey(
+    key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase(),
+  );
+  if (rest.length === 0) return readableKey;
+  return `${readableKey}: ${labelFromKey(rest.join("="))}`;
+}
+
+function activityTypeLabel(value: string) {
+  return (
+    activityTypeOptions.find((option) => option.value === value)?.label ??
+    labelFromKey(value)
+  );
+}
+
+function labelTokenList(value: string) {
+  return value.split(" ").map(labelFromKey).join(" ");
+}
+
+function labelLeadingToken(value: string) {
+  const [first, ...rest] = value.split(" ");
+  return [labelFromKey(first), ...rest].join(" ");
+}
+
+function labelOptionalKey(value: string | undefined, fallback = "Unknown") {
+  return value ? labelFromKey(value) : fallback;
+}
+
+function labelEmbeddedKeys(value: string) {
+  return value.replace(
+    /\bfrozen_arcp_evidence_package\b/g,
+    keyLabels.frozen_arcp_evidence_package,
+  ).replace(
+    /\beducational_supervisor_report\b/g,
+    keyLabels.educational_supervisor_report,
+  ).replace(
+    /\bportfolio_pdf\b/g,
+    keyLabels.portfolio_pdf,
+  );
+}
+
+function worklistFieldValueLabel(field: { label: string; value: string }) {
+  if (field.label === "Resource ID") return field.value;
+  if (field.label === "Context") return labelEmbeddedKeys(field.value);
+  return labelFromKey(field.value);
+}
 
 const caseLogDatePrecisionOptions = [
   { value: "day", label: "Day" },
@@ -737,14 +1038,67 @@ type ReviewRequestView = {
   reviewType: string;
   reviewerUserId?: string;
   reviewerEmail?: string;
+  placementId?: string;
+  reviewPeriodId?: string;
   message?: string;
+  dueAt?: string;
   status: string;
+  formSubmissionId?: string;
+};
+
+type ReviewRequestEventView = {
+  id: string;
+  reviewRequestId: string;
+  eventType: string;
+  actorUserId?: string;
+  eventAt: string;
+  metadata: Record<string, unknown>;
+};
+
+type SupervisionMeetingView = {
+  id: string;
+  portfolioId: string;
+  placementId?: string;
+  supervisorUserId: string;
+  meetingType: string;
+  scheduledAt?: string;
+  occurredAt?: string;
+  location?: string;
+  status: string;
+  summary?: string;
+  agreedActions?: string;
+  activityId?: string;
+  metadata: Record<string, unknown>;
+};
+
+type SupervisionMeetingAttendeeView = {
+  id: string;
+  supervisionMeetingId: string;
+  userId: string;
+  attendeeRole: string;
+  attendanceStatus: string;
+  metadata: Record<string, unknown>;
+};
+
+type SupervisionActionView = {
+  id: string;
+  supervisionMeetingId: string;
+  title: string;
+  description?: string;
+  assignedToUserId?: string;
+  dueDate?: string;
+  status: string;
+  linkedPdpItemId?: string;
+  metadata: Record<string, unknown>;
 };
 
 type SupervisorReportView = {
   id: string;
+  placementId?: string;
+  reviewPeriodId?: string;
   reportType: string;
   supervisorUserId: string;
+  formSubmissionId?: string;
   status: string;
   submittedAt?: string;
   pdpSummary?: PdpReviewSummary;
@@ -1532,6 +1886,175 @@ const emptyRoleWorklists: RoleWorklists = {
   hospital: [],
 };
 
+function PrimarySidebar(props: {
+  currentPath: string;
+  navigate: (path: string) => void;
+}) {
+  return (
+    <aside className="sidebar" aria-label="Primary">
+      <strong>E-Portfolio</strong>
+      <nav>
+        {primaryNavigation.map((item, index) => {
+          const Icon = primaryNavigationIcons[index];
+          return (
+            <a
+              key={item.href}
+              className={
+                primaryNavigationIsActive(item.label, props.currentPath)
+                  ? "nav-primary"
+                  : undefined
+              }
+              href={item.href}
+              onClick={(event) => routeClick(event, props.navigate)}
+            >
+              <Icon aria-hidden="true" size={17} strokeWidth={2.1} />
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+    </aside>
+  );
+}
+
+function primaryNavigationIsActive(label: string, path: string) {
+  switch (label) {
+    case "Demo guide":
+      return path === "/app" || path.includes("/app/demo-guide");
+    case "Trainee portfolio":
+      return (
+        path.includes("/app/portfolios/demo") ||
+        [
+          "/app/trainee/dashboard",
+          "/app/notifications",
+          "/app/notification-preferences",
+          "/app/reminders",
+          "/app/tasks",
+        ].some((prefix) => path.includes(prefix))
+      );
+    case "Supervisor workspace":
+      return (
+        path === "/app/supervisor" ||
+        path.startsWith("/app/supervisor") ||
+        path.includes("/app/supervisor-workload")
+      );
+    case "ARCP workspace":
+      return [
+        "/app/arcp/reviewer",
+        "/app/arcp/reviewer-overview",
+        "/app/arcp/details",
+        "/app/arcp/outcome-form",
+        "/app/arcp/readiness",
+        "/app/arcp/evidence-package",
+        "/app/arcp/reviewer-notes",
+        "/app/arcp/action-items",
+        "/app/arcp/profile-prompts",
+        "/app/arcp/preparation-checks",
+        "/app/admin/arcp",
+        "/app/portfolios/demo/arcp",
+      ].some((prefix) => path.includes(prefix));
+    case "Admin workspace":
+      return (
+        path.includes("/app/admin") &&
+        !path.includes("/app/admin/arcp") &&
+        !path.includes("/app/admin/mcp") &&
+        !path.includes("/app/admin/integrations")
+      );
+    case "Reporting":
+      return [
+        "/app/reporting",
+        "/app/portfolio-reporting",
+        "/app/programme/director",
+        "/app/programme/outcomes",
+        "/app/programme/snapshots",
+        "/app/dashboard-snapshots",
+        "/app/organisation/snapshots",
+        "/app/notification-operations",
+        "/app/workflow-operations",
+        "/app/placement/quality",
+        "/app/feedback-reporting",
+        "/app/assessment-reporting",
+        "/app/readiness-reporting",
+        "/app/certificate-expiry",
+        "/app/ltft-progression",
+        "/app/outcome-distribution",
+        "/app/appeals-follow-up",
+        "/app/college/governance",
+        "/app/deanery/training",
+        "/app/auditor/dashboard",
+        "/app/revalidation/dashboard",
+        "/app/wpba-counts",
+        "/app/coverage-snapshots",
+        "/app/requirement-progress",
+        "/app/curriculum-coverage",
+        "/app/assessor/dashboard",
+        "/app/ai/oversight",
+        "/app/missing-supervision-feedback",
+        "/app/auditor/lineage",
+        "/app/data-access-audit",
+      ].some((prefix) => path.includes(prefix));
+    case "Integrations":
+      return (
+        path.includes("/app/integrations") ||
+        path.includes("/app/hospital") ||
+        path.includes("/app/admin/integrations") ||
+        path.includes("/app/admin/mcp")
+      );
+    default:
+      return false;
+  }
+}
+
+function appHeaderStatusForHub(label: string) {
+  switch (label) {
+    case "Demo guide":
+      return "Review start";
+    case "Supervisor workspace":
+      return "Work queue";
+    case "ARCP workspace":
+      return "Panel workspace";
+    case "Admin workspace":
+      return "Operations";
+    case "Reporting":
+      return "Reports";
+    case "Integrations":
+      return "Connected systems";
+    default:
+      return "Ready";
+  }
+}
+
+function appHeaderForPath(
+  path: string,
+  portfolioTitle: string,
+  coverageLabel: string,
+) {
+  const active = primaryNavigation.find((item) =>
+    primaryNavigationIsActive(item.label, path),
+  );
+
+  if (!active) {
+    return {
+      eyebrow: "Learner workspace",
+      title: portfolioTitle,
+      status: coverageLabel,
+    };
+  }
+  if (active.label === "Trainee portfolio") {
+    return {
+      eyebrow: active.label,
+      title: portfolioTitle,
+      status: coverageLabel,
+    };
+  }
+
+  return {
+    eyebrow: active.label,
+    title: active.label,
+    status: appHeaderStatusForHub(active.label),
+  };
+}
+
 function App() {
   const [path, setPath] = useState(window.location.pathname);
   const [portfolio, setPortfolio] = useState<Portfolio>(demoPortfolio);
@@ -1649,6 +2172,11 @@ function App() {
   const [evidenceStatus, setEvidenceStatus] = useState(
     "Loading evidence API...",
   );
+  const [demoResetStatus, setDemoResetStatus] = useState("Demo state ready");
+  const [demoPopulateStatus, setDemoPopulateStatus] = useState(
+    "Demo review state ready",
+  );
+  const [demoPopulateRunning, setDemoPopulateRunning] = useState(false);
   const [runningWorkflow, setRunningWorkflow] = useState<WorkflowKey | null>(
     null,
   );
@@ -1690,6 +2218,7 @@ function App() {
     token: string;
   } | null>(null);
   const [msfReports, setMsfReports] = useState<MsfReportView[]>([]);
+  const [msfDetail, setMsfDetail] = useState<MsfDetailView>(emptyMsfDetail);
   const [msfStatus, setMsfStatus] = useState("Loading MSF reports...");
   const [patientFeedbackReports, setPatientFeedbackReports] = useState<
     MsfReportView[]
@@ -1797,6 +2326,17 @@ function App() {
   const [notificationPreferenceStatus, setNotificationPreferenceStatus] =
     useState("Loading notification preferences...");
   const [reviewRequests, setReviewRequests] = useState<ReviewRequestView[]>([]);
+  const [reviewRequestEvents, setReviewRequestEvents] = useState<
+    Record<string, ReviewRequestEventView[]>
+  >({});
+  const [supervisionMeetings, setSupervisionMeetings] = useState<
+    SupervisionMeetingView[]
+  >([]);
+  const [supervisionMeetingAttendees, setSupervisionMeetingAttendees] =
+    useState<Record<string, SupervisionMeetingAttendeeView[]>>({});
+  const [supervisionActions, setSupervisionActions] = useState<
+    Record<string, SupervisionActionView[]>
+  >({});
   const [supervisorReports, setSupervisorReports] = useState<
     SupervisorReportView[]
   >([]);
@@ -2191,6 +2731,7 @@ function App() {
           { preferences?: NotificationPreferenceView[] },
           {
             reviewRequests?: ReviewRequestView[];
+            supervisionMeetings?: SupervisionMeetingView[];
             reports?: SupervisorReportView[];
             supervisorRelationships?: SupervisorRelationshipView[];
             supervisorRelationshipEvents?: SupervisorRelationshipEventView[];
@@ -2343,6 +2884,7 @@ function App() {
           adminNotificationPreferencesBody.preferences ?? [],
         );
         setReviewRequests(supervisionBody.reviewRequests ?? []);
+        setSupervisionMeetings(supervisionBody.supervisionMeetings ?? []);
         setSupervisorReports(supervisionBody.reports ?? []);
         setSupervisorRelationships(
           supervisionBody.supervisorRelationships ?? [],
@@ -2461,6 +3003,66 @@ function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!path.includes("/app/portfolios/demo/supervision/details")) return;
+    let cancelled = false;
+
+    async function loadSupervisionDetails() {
+      try {
+        const details = await fetchSupervisionDetails(
+          reviewRequests,
+          supervisionMeetings,
+        );
+        if (cancelled) return;
+        setReviewRequestEvents(details.reviewRequestEvents);
+        setSupervisionMeetingAttendees(details.meetingAttendees);
+        setSupervisionActions(details.meetingActions);
+        setSupervisionStatus("Supervision detail API ready");
+      } catch (error) {
+        if (!cancelled) {
+          setSupervisionStatus(
+            error instanceof Error
+              ? error.message
+              : "Supervision detail API unavailable",
+          );
+        }
+      }
+    }
+
+    void loadSupervisionDetails();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [path, reviewRequests, supervisionMeetings]);
+
+  useEffect(() => {
+    if (!path.includes("/app/portfolios/demo/msf/details")) return;
+    let cancelled = false;
+
+    async function loadMsfDetail() {
+      try {
+        setMsfStatus("Loading MSF detail...");
+        const detail = await fetchMsfDetail();
+        if (cancelled) return;
+        setMsfDetail(detail);
+        setMsfStatus("MSF detail API ready");
+      } catch (error) {
+        if (!cancelled) {
+          setMsfStatus(
+            error instanceof Error ? error.message : "MSF detail API unavailable",
+          );
+        }
+      }
+    }
+
+    void loadMsfDetail();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [path, msfReports]);
 
   useEffect(() => {
     if (!path.includes("/app/integrations/governance-audit")) return;
@@ -2786,7 +3388,7 @@ function App() {
         throw new Error("Activity flag API response was incomplete.");
 
       setActivityFlags((current) => [body.flag!, ...current]);
-      setActivityFlagType("");
+      setActivityFlagType("needs_review");
       setEvidenceStatus("Activity flag saved");
     } catch (error) {
       setEvidenceStatus(
@@ -3303,6 +3905,49 @@ function App() {
       setOrganisationDashboardSnapshots,
     );
     setOrganisationDashboardSnapshotStatus("Organisation snapshot created");
+  }
+
+  async function resetDemoStateFromPage() {
+    setDemoResetStatus("Resetting demo state...");
+    const response = await fetch("/api/v1/demo/reset", { method: "POST" });
+    if (!response.ok) {
+      setDemoResetStatus(`Demo reset failed with ${response.status}`);
+      return;
+    }
+    setDemoResetStatus("Demo state reset. Open a page to reload fresh data.");
+  }
+
+  async function populateDemoReviewStateFromPage() {
+    setDemoPopulateRunning(true);
+    setDemoPopulateStatus("Populating demo review state...");
+    const existingLabels = new Set(
+      workflowResults.map((result) => result.label),
+    );
+    const results: WorkflowResult[] = [];
+
+    try {
+      for (const key of demoPopulateWorkflows) {
+        if (existingLabels.has(workflowLabel(key))) continue;
+        const result = await executeWorkflow(key);
+        existingLabels.add(result.label);
+        results.unshift({ id: crypto.randomUUID(), ...result });
+      }
+      if (results.length > 0) {
+        setWorkflowResults((current) => [...results, ...current]);
+      }
+      await refreshRoleData(setRuntimeState, setWorklists);
+      setDemoPopulateStatus(
+        results.length > 0
+          ? "Demo review state populated. Reload to refresh all pages."
+          : "Demo review state already populated.",
+      );
+    } catch (error) {
+      setDemoPopulateStatus(
+        error instanceof Error ? error.message : "Demo review population failed",
+      );
+    } finally {
+      setDemoPopulateRunning(false);
+    }
   }
 
   async function runWorkflow(key: WorkflowKey) {
@@ -3953,6 +4598,7 @@ function App() {
     await postJson("/api/v1/portfolios/demo/review-requests");
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -3966,12 +4612,26 @@ function App() {
     await postJson("/api/v1/portfolios/demo/supervisor-reports");
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
     );
     await refreshRoleData(setRuntimeState, setWorklists);
     setSupervisionStatus("Supervisor report submitted");
+  }
+
+  async function recordSupervisionMeetingFromPage() {
+    setSupervisionStatus("Recording supervision meeting...");
+    await postJson("/api/v1/portfolios/demo/supervision-meetings");
+    await refreshSupervision(
+      setReviewRequests,
+      setSupervisionMeetings,
+      setSupervisorReports,
+      setSupervisorRelationships,
+      setSupervisorRelationshipEvents,
+    );
+    setSupervisionStatus("Supervision meeting recorded");
   }
 
   async function nominateSupervisorFromPage() {
@@ -3983,6 +4643,7 @@ function App() {
     });
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -3999,6 +4660,7 @@ function App() {
     );
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -4015,6 +4677,7 @@ function App() {
     );
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -4030,6 +4693,7 @@ function App() {
     );
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -4044,6 +4708,7 @@ function App() {
     );
     await refreshSupervision(
       setReviewRequests,
+      setSupervisionMeetings,
       setSupervisorReports,
       setSupervisorRelationships,
       setSupervisorRelationshipEvents,
@@ -4108,7 +4773,7 @@ function App() {
     await postJson(completionPaths[exportType]);
     await refreshExports(setExportJobs, setExportAuditEvents);
     await refreshRoleData(setRuntimeState, setWorklists);
-    setExportStatus(`${exportType} export completed`);
+    setExportStatus(`${labelFromKey(exportType)} export completed`);
   }
 
   async function importHospitalCaseFromPage() {
@@ -5289,615 +5954,111 @@ function App() {
   }
 
   const evidenceTitleMissing = title.trim() === "";
+  const appHeader = appHeaderForPath(path, timeline.title, timeline.coverageLabel);
 
   return (
     <main className="shell">
-      <aside className="sidebar" aria-label="Primary">
-        <strong>E-Portfolio</strong>
-        <nav>
-          <span className="nav-section">Review path</span>
-          <a
-            className="nav-primary"
-            href="/app/demo-guide"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Demo guide
-          </a>
-          <a
-            href="/app/portfolios/demo"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Portfolio
-          </a>
-          <a
-            href="/app/portfolios/demo/career-history"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Career history
-          </a>
-          <a
-            href="/app/portfolios/demo/folder-review-setup"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Folder review setup
-          </a>
-          <a
-            href="/app/portfolios/demo/settings"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Portfolio settings
-          </a>
-          <a
-            href="/app/portfolios/demo/pdp"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            PDP
-          </a>
-          <a
-            href="/app/portfolios/demo/pdp/mappings"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            PDP mappings
-          </a>
-          <span className="nav-section">Reporting</span>
-          <a
-            href="/app/trainee/dashboard"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Trainee dashboard
-          </a>
-          <a
-            href="/app/portfolio-reporting"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Portfolio reporting
-          </a>
-          <a
-            href="/app/dashboard-snapshots"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Snapshots
-          </a>
-          <a
-            href="/app/placement/quality"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Placement quality
-          </a>
-          <a
-            href="/app/feedback-reporting"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Feedback reporting
-          </a>
-          <a
-            href="/app/assessment-reporting"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Assessment reporting
-          </a>
-          <a
-            href="/app/wpba-counts"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            WPBA counts
-          </a>
-          <a
-            href="/app/curriculum-coverage"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Curriculum coverage
-          </a>
-          <a
-            href="/app/coverage-snapshots"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Coverage snapshots
-          </a>
-          <a
-            href="/app/requirement-progress"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Requirement progress
-          </a>
-          <a
-            href="/app/readiness-reporting"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Readiness report
-          </a>
-          <a
-            href="/app/certificate-expiry"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Certificate expiry
-          </a>
-          <a
-            href="/app/ltft-progression"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            LTFT progression
-          </a>
-          <a
-            href="/app/outcome-distribution"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Outcome distribution
-          </a>
-          <a
-            href="/app/appeals-follow-up"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Appeals follow-up
-          </a>
-          <a
-            href="/app/supervisor-workload"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Supervisor workload
-          </a>
-          <a
-            href="/app/data-access-audit"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Access audit
-          </a>
-          <a
-            href="/app/missing-supervision-feedback"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Missing requirements
-          </a>
-          <span className="nav-section">Operations</span>
-          <a
-            href="/app/notifications"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Notifications
-          </a>
-          <a
-            href="/app/notification-operations"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Notification operations
-          </a>
-          <a
-            href="/app/notification-preferences"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Notification settings
-          </a>
-          <a
-            href="/app/reminders"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Reminders
-          </a>
-          <a href="/app/tasks" onClick={(event) => routeClick(event, navigate)}>
-            Tasks
-          </a>
-          <a
-            href="/app/workflow-operations"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Workflow operations
-          </a>
-          <span className="nav-section">Portfolio workflows</span>
-          <a
-            href="/app/portfolios/demo/evidence/new"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Add evidence
-          </a>
-          <a
-            href="/app/portfolios/demo/activities/ai-check"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Activity AI check
-          </a>
-          <a
-            href="/app/portfolios/demo/activities/revisions"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Activity revisions
-          </a>
-          <a
-            href="/app/portfolios/demo/activities/mappings"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Activity mappings
-          </a>
-          <a
-            href="/app/portfolios/demo/activities/suggested-mappings"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Suggested mappings
-          </a>
-          <a
-            href="/app/portfolios/demo/imported-cases"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Imported case review
-          </a>
-          <a
-            href="/app/portfolios/demo/assessments"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Assessments
-          </a>
-          <a
-            href="/app/portfolios/demo/assessments/form-mappings"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Form mappings
-          </a>
-          <a
-            href="/app/admin/form-builder"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Form builder
-          </a>
-          <a
-            href="/app/portfolios/demo/msf"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            MSF
-          </a>
-          <a
-            href="/app/portfolios/demo/patient-feedback"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Patient feedback
-          </a>
-          <a
-            href="/app/portfolios/demo/arcp/outcome"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP outcome
-          </a>
-          <a
-            href="/app/portfolios/demo/arcp/appeal"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP appeal
-          </a>
-          <a
-            href="/app/portfolios/demo/supervision"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Supervision
-          </a>
-          <a
-            href="/app/portfolios/demo/compliance"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Compliance
-          </a>
-          <a
-            href="/app/portfolios/demo/training-time"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Training time
-          </a>
-          <span className="nav-section">Role workspaces</span>
-          <a
-            href="/app/supervisor"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Supervisor
-          </a>
-          <a
-            href="/app/arcp/reviewer"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP reviewer
-          </a>
-          <a
-            href="/app/arcp/reviewer-overview"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP overview
-          </a>
-          <a
-            href="/app/arcp/outcome-form"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP form
-          </a>
-          <a
-            href="/app/arcp/readiness"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP readiness
-          </a>
-          <a
-            href="/app/arcp/evidence-package"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP package
-          </a>
-          <a
-            href="/app/arcp/reviewer-notes"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP notes
-          </a>
-          <a
-            href="/app/arcp/action-items"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP actions
-          </a>
-          <a
-            href="/app/arcp/profile-prompts"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP prompts
-          </a>
-          <a
-            href="/app/admin/arcp"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP admin
-          </a>
-          <a
-            href="/app/admin/arcp/schedule"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP schedule
-          </a>
-          <a
-            href="/app/admin/arcp/assignments"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP assignments
-          </a>
-          <a
-            href="/app/admin/arcp/access-windows"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP access
-          </a>
-          <a
-            href="/app/arcp/preparation-checks"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP checks
-          </a>
-          <a
-            href="/app/admin/arcp/appeals"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            ARCP appeals
-          </a>
-          <span className="nav-section">Administration</span>
-          <a
-            href="/app/admin/notifications"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Admin notifications
-          </a>
-          <a
-            href="/app/admin/notification-preferences"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Admin notification settings
-          </a>
-          <a
-            href="/app/admin/notification-templates"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Notification templates
-          </a>
-          <a
-            href="/app/admin/exports"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Exports
-          </a>
-          <a
-            href="/app/admin/operations"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Admin operations
-          </a>
-          <a
-            href="/app/admin/identity"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Identity governance
-          </a>
-          <a
-            href="/app/admin/organisations"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Organisation governance
-          </a>
-          <a
-            href="/app/admin/portfolio-types"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Portfolio types
-          </a>
-          <a
-            href="/app/admin/activity-templates"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Activity templates
-          </a>
-          <a
-            href="/app/admin/imports"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Imports
-          </a>
-          <a
-            href="/app/admin/migration"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Migration
-          </a>
-          <a
-            href="/app/admin/retention"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Retention
-          </a>
-          <a
-            href="/app/admin/archive-jobs"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Archive jobs
-          </a>
-          <a
-            href="/app/admin/exams"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Exam results
-          </a>
-          <a
-            href="/app/admin/mandatory-evidence"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Mandatory evidence
-          </a>
-          <a
-            href="/app/admin/ai"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            AI governance
-          </a>
-          <a
-            href="/app/admin/ai-policy"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            AI policy
-          </a>
-          <a
-            href="/app/admin/ai-usage"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            AI usage
-          </a>
-          <a
-            href="/app/admin/prompt-versions"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Prompt versions
-          </a>
-          <a
-            href="/app/admin/mcp"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            MCP management
-          </a>
-          <span className="nav-section">Governance</span>
-          <a
-            href="/app/integrations/governance-audit"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Integration audit
-          </a>
-          <a
-            href="/app/ai/oversight"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            AI oversight
-          </a>
-          <span className="nav-section">Dashboards</span>
-          <a
-            href="/app/college/governance"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            College governance
-          </a>
-          <a
-            href="/app/organisation/snapshots"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Organisation snapshots
-          </a>
-          <a
-            href="/app/deanery/training"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Deanery training
-          </a>
-          <a
-            href="/app/programme/director"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Programme director
-          </a>
-          <a
-            href="/app/programme/outcomes"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Programme outcomes
-          </a>
-          <a
-            href="/app/programme/snapshots"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Programme snapshots
-          </a>
-          <a
-            href="/app/supervisor/dashboard"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Supervisor dashboard
-          </a>
-          <a
-            href="/app/assessor/dashboard"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Assessor dashboard
-          </a>
-          <a
-            href="/app/auditor/dashboard"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Auditor dashboard
-          </a>
-          <a
-            href="/app/auditor/lineage"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Data lineage
-          </a>
-          <a
-            href="/app/revalidation/dashboard"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Revalidation dashboard
-          </a>
-          <a
-            href="/app/hospital/case-transfers"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Hospital transfers
-          </a>
-          <a
-            href="/app/hospital/integration"
-            onClick={(event) => routeClick(event, navigate)}
-          >
-            Hospital integration
-          </a>
-        </nav>
-      </aside>
-      <section className="workspace">
+      <a className="skip-link" href="#workspace">
+        Skip to workspace
+      </a>
+      <PrimarySidebar currentPath={path} navigate={navigate} />
+      <section className="workspace" id="workspace" tabIndex={-1}>
         <header className="topline">
           <div>
-            <span className="eyebrow">Learner workspace</span>
-            <h1>{timeline.title}</h1>
+            <span className="eyebrow">{appHeader.eyebrow}</span>
+            <h1>{appHeader.title}</h1>
           </div>
           <div className="status" data-testid="coverage-status">
-            {timeline.coverageLabel}
+            {appHeader.status}
           </div>
         </header>
 
         {path.includes("/app/demo-guide") ? (
-          <DemoGuidePage />
+          <DemoGuidePage
+            resetStatus={demoResetStatus}
+            populateStatus={demoPopulateStatus}
+            populateRunning={demoPopulateRunning}
+            onPopulate={() => void populateDemoReviewStateFromPage()}
+            onReset={() => void resetDemoStateFromPage()}
+          />
+        ) : path === "/app/reporting" ? (
+          <NavigationHubPage hub={navigationHub("reporting")!} />
+        ) : path === "/app/integrations" ||
+          path.includes("/app/admin/integrations") ? (
+          <NavigationHubPage hub={navigationHub("integrations")!} />
+        ) : path.includes("/app/portfolios/demo/curriculum-coverage") ? (
+          <CoverageSnapshotsPage
+            rows={[
+              { label: "Portfolio evidence", value: runtimeState.activities },
+              {
+                label: "Mapped submitted activities",
+                value: coverage.mappedSubmittedActivities,
+              },
+              {
+                label: "Mapped curriculum nodes",
+                value: Object.keys(coverage.curriculumNodeCounts).length,
+              },
+              { label: "PDP items", value: pdpItems.length },
+              {
+                label: "Coverage snapshots",
+                value: coverageSnapshots.length,
+              },
+              {
+                label: "Requirement progress snapshots",
+                value: requirementProgressSnapshots.length,
+              },
+            ]}
+            status={coverageSnapshotStatus}
+            snapshots={coverageSnapshots}
+            onGenerate={generateCoverageSnapshot}
+            requirementSets={requirementSets}
+            requirementStatus={requirementProgressStatus}
+            requirementSnapshots={requirementProgressSnapshots}
+            onGenerateRequirementProgress={generateRequirementProgressSnapshot}
+          />
+        ) : path.includes("/app/portfolios/demo/curriculum") ? (
+          <GovernanceDashboard
+            title="Portfolio curriculum"
+            rows={[
+              {
+                label: "Mapped submitted activities",
+                value: coverage.mappedSubmittedActivities,
+              },
+              {
+                label: "Mapped curriculum nodes",
+                value: Object.keys(coverage.curriculumNodeCounts).length,
+              },
+              { label: "PDP items", value: pdpItems.length },
+              { label: "Requirement sets", value: requirementSets.length },
+              {
+                label: "Coverage snapshots",
+                value: coverageSnapshots.length,
+              },
+              {
+                label: "Requirement progress snapshots",
+                value: requirementProgressSnapshots.length,
+              },
+            ]}
+            testId="portfolio-curriculum-dashboard"
+          />
+        ) : path.includes("/app/portfolios/demo/reviews") ? (
+          <GovernanceDashboard
+            title="Portfolio reviews"
+            rows={[
+              { label: "Review periods", value: reviewPeriods.length },
+              {
+                label: "Open review periods",
+                value: reviewPeriods.filter(
+                  (period) => period.lockStatus === "open",
+                ).length,
+              },
+              { label: "Review requests", value: reviewRequests.length },
+              { label: "Supervisor reports", value: supervisorReports.length },
+              { label: "PDP items", value: pdpItems.length },
+              { label: "ARCP events", value: arcpEvents.length },
+            ]}
+            testId="portfolio-reviews-dashboard"
+          />
         ) : path.includes("/app/portfolios/demo/settings") ? (
           <PortfolioSettingsPage
             status={evidenceStatus}
@@ -5980,6 +6141,8 @@ function App() {
               void retryPatientFeedbackResendFromPage(inviteId)
             }
           />
+        ) : path.includes("/app/portfolios/demo/msf/details") ? (
+          <MsfDetailPage status={msfStatus} detail={msfDetail} />
         ) : path.includes("/app/portfolios/demo/msf") ? (
           <MsfPage
             status={msfStatus}
@@ -5998,16 +6161,28 @@ function App() {
             appeals={arcpAppeals}
             onCreate={() => void createArcpAppealFromPage()}
           />
+        ) : path.includes("/app/portfolios/demo/supervision/details") ? (
+          <SupervisionDetailPage
+            status={supervisionStatus}
+            reviewRequests={reviewRequests}
+            reviewRequestEvents={reviewRequestEvents}
+            meetings={supervisionMeetings}
+            meetingAttendees={supervisionMeetingAttendees}
+            meetingActions={supervisionActions}
+            reports={supervisorReports}
+          />
         ) : path.includes("/app/portfolios/demo/supervision") ? (
           <SupervisionPage
             status={supervisionStatus}
             reviewRequests={reviewRequests}
+            meetings={supervisionMeetings}
             reports={supervisorReports}
             relationships={supervisorRelationships}
             relationshipEvents={supervisorRelationshipEvents}
             pdpSummary={pdpReviewSummary}
             onRequestReview={() => void requestSupervisionReviewFromPage()}
             onSubmitReport={() => void submitSupervisorReportFromPage()}
+            onRecordMeeting={() => void recordSupervisionMeetingFromPage()}
             onNominateSupervisor={() => void nominateSupervisorFromPage()}
             onAcceptSupervisor={(relationshipId) =>
               void acceptSupervisorRelationshipFromPage(relationshipId)
@@ -6391,6 +6566,20 @@ function App() {
               { label: "MCP invocations", value: mcpInvocations.length },
             ]}
             testId="admin-operations-dashboard"
+            footer={
+              <section className="result-ledger" aria-label="Admin workspace">
+                <h3>Admin workspace</h3>
+                <ol>
+                  {navigationHub("admin")!
+                    .links.filter((link) => link.label !== "Admin operations")
+                    .map((link) => (
+                      <li key={link.href}>
+                        <a href={link.href}>{link.label}</a>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            }
           />
         ) : path.includes("/app/admin/identity") ? (
           <IdentityGovernancePage
@@ -6645,6 +6834,23 @@ function App() {
             calculationRules={formCalculationRules}
             assessmentTypes={assessmentTypes}
             assessmentTypeVersions={assessmentTypeVersions}
+          />
+        ) : path.includes("/app/admin/templates") ? (
+          <AdminFormTemplatesPage
+            status={formBuilderStatus}
+            templates={formTemplates}
+            templateVersions={formTemplateVersions}
+            sections={formSections}
+            fields={formFields}
+            calculationRules={formCalculationRules}
+          />
+        ) : path.includes("/app/admin/frameworks") ? (
+          <AdminFrameworksPage
+            requirementSets={requirementSets}
+            snapshots={requirementProgressSnapshots}
+            assessmentTypes={assessmentTypes}
+            assessmentTypeVersions={assessmentTypeVersions}
+            coverageSnapshots={coverageSnapshots}
           />
         ) : path.includes("/app/curriculum-coverage") ? (
           <CoverageSnapshotsPage
@@ -6996,13 +7202,16 @@ function App() {
                     {securityEvents.map((event) => (
                       <li key={event.id}>
                         <span>
-                          {event.eventType} · {event.severity}
+                          {labelFromKey(event.eventType)} ·{" "}
+                          {labelFromKey(event.severity)}
                         </span>
-                        <strong>{event.userId ?? "system"}</strong>
+                        <strong>
+                          {event.userId ? labelFromKey(event.userId) : "System"}
+                        </strong>
                         <small>
-                          {event.occurredAt} · client{" "}
-                          {event.ipAddress ?? "unknown"} ·{" "}
-                          {String(event.metadata.source ?? "security")}
+                          Occurred at {event.occurredAt} · Client IP{" "}
+                          {event.ipAddress ?? "unknown"} · Source{" "}
+                          {labelFromKey(String(event.metadata.source ?? "security"))}
                         </small>
                       </li>
                     ))}
@@ -7159,6 +7368,20 @@ function App() {
               { label: "Notifications", value: notifications.length },
             ]}
             testId="supervisor-dashboard"
+            footer={
+              <section className="result-ledger" aria-label="Supervisor drilldowns">
+                <h3>Supervisor drilldowns</h3>
+                <ol>
+                  {navigationHub("supervisor")!
+                    .links.filter((link) => link.href !== "/app/supervisor/dashboard")
+                    .map((link) => (
+                      <li key={link.href}>
+                        <a href={link.href}>{link.label}</a>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            }
           />
         ) : path.includes("/app/assessor/dashboard") ? (
           <GovernanceDashboard
@@ -7391,6 +7614,19 @@ function App() {
             passport={compliancePassport}
             onRefresh={() => void refreshCompliancePassportFromPage()}
           />
+        ) : path.includes("/app/arcp/details") ? (
+          <ArcpDetailPage
+            events={arcpEvents}
+            assignments={arcpReviewerAssignments}
+            accessWindows={arcpAccessWindows}
+            preparationChecks={arcpPreparationChecks}
+            evidencePackage={arcpEvidencePackage}
+            outcomeForm={arcpOutcomeForm}
+            outcomes={arcpOutcomes}
+            reviewerNotes={arcpReviewerNotes}
+            appeals={arcpAppeals}
+            actionItems={arcpActionItems}
+          />
         ) : path.includes("/app/arcp/reviewer-overview") ? (
           <GovernanceDashboard
             title="ARCP overview"
@@ -7416,6 +7652,22 @@ function App() {
               { label: "Appeals", value: arcpAppeals.length },
             ]}
             testId="arcp-reviewer-overview-dashboard"
+            footer={
+              <section className="result-ledger" aria-label="ARCP drilldowns">
+                <h3>ARCP drilldowns</h3>
+                <ol>
+                  {navigationHub("arcp")!
+                    .links.filter(
+                      (link) => link.href !== "/app/arcp/reviewer-overview",
+                    )
+                    .map((link) => (
+                      <li key={link.href}>
+                        <a href={link.href}>{link.label}</a>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            }
           />
         ) : path.includes("/app/arcp/readiness") ? (
           <ArcpReadinessPage
@@ -7783,6 +8035,23 @@ function App() {
               </p>
             </form>
 
+            <section
+              className="panel"
+              aria-label="Portfolio drilldowns"
+              data-testid="trainee-portfolio-setup-links"
+            >
+              <h2>Portfolio drilldowns</h2>
+              <ol>
+                {navigationHub("trainee")!
+                  .links.filter((link) => link.href !== path)
+                  .map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+              </ol>
+            </section>
+
             <section className="panel" aria-label="Timeline">
               <h2>Timeline</h2>
               <div className="filter-grid" data-testid="timeline-filters">
@@ -7801,7 +8070,7 @@ function App() {
                     <option value="">All types</option>
                     {timelineActivityTypes.map((type) => (
                       <option key={type} value={type}>
-                        {type}
+                        {activityTypeLabel(type)}
                       </option>
                     ))}
                   </select>
@@ -7821,7 +8090,7 @@ function App() {
                     <option value="">All visibility</option>
                     {timelineVisibilities.map((visibility) => (
                       <option key={visibility} value={visibility}>
-                        {visibility}
+                        {labelFromKey(visibility)}
                       </option>
                     ))}
                   </select>
@@ -7841,7 +8110,7 @@ function App() {
                     <option value="">All statuses</option>
                     {timelineStatuses.map((status) => (
                       <option key={status} value={status}>
-                        {status}
+                        {labelFromKey(status)}
                       </option>
                     ))}
                   </select>
@@ -7861,7 +8130,7 @@ function App() {
                     <option value="">All curriculum</option>
                     {timelineCurriculumNodeIds.map((nodeId) => (
                       <option key={nodeId} value={nodeId}>
-                        {nodeId}
+                        {labelFromKey(nodeId)}
                       </option>
                     ))}
                   </select>
@@ -7941,12 +8210,18 @@ function App() {
                   </label>
                   <label>
                     Activity flag
-                    <input
+                    <select
                       value={activityFlagType}
                       onChange={(event) =>
                         setActivityFlagType(event.target.value)
                       }
-                    />
+                    >
+                      {activityFlagTypeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label>
                     Activity link type
@@ -7957,12 +8232,12 @@ function App() {
                         setActivityLinkType(event.target.value)
                       }
                     >
-                      <option value="follow_up">follow_up</option>
-                      <option value="supports">supports</option>
-                      <option value="references">references</option>
-                      <option value="correction">correction</option>
-                      <option value="replaces">replaces</option>
-                      <option value="generated_from">generated_from</option>
+                      <option value="follow_up">Follow up</option>
+                      <option value="supports">Supports</option>
+                      <option value="references">References</option>
+                      <option value="correction">Correction</option>
+                      <option value="replaces">Replaces</option>
+                      <option value="generated_from">Generated from</option>
                     </select>
                   </label>
                   <label>
@@ -8011,10 +8286,10 @@ function App() {
                         setActivityAttachmentStorageProvider(event.target.value)
                       }
                     >
-                      <option value="runtime">runtime</option>
-                      <option value="s3">s3</option>
-                      <option value="gcs">gcs</option>
-                      <option value="azure_blob">azure_blob</option>
+                      <option value="runtime">Runtime</option>
+                      <option value="s3">S3</option>
+                      <option value="gcs">GCS</option>
+                      <option value="azure_blob">Azure Blob</option>
                     </select>
                   </label>
                   <label>
@@ -8038,71 +8313,72 @@ function App() {
                         <li key={activity.id}>
                           <span>{activity.title}</span>
                           <small>
-                            {activity.activityType} · {activity.status} ·
-                            visibility {activity.visibility} · redaction{" "}
-                            {activity.redactionStatus} · {activity.mappingCount}{" "}
-                            mappings
+                            {activityTypeLabel(activity.activityType)} ·{" "}
+                            {labelFromKey(activity.status)} · Visibility{" "}
+                            {labelFromKey(activity.visibility)} · Redaction{" "}
+                            {labelFromKey(activity.redactionStatus)} ·{" "}
+                            {activity.mappingCount} mappings
                             {activity.curriculumNodeIds.length > 0
-                              ? ` · curriculum ${activity.curriculumNodeIds.join(", ")}`
+                              ? ` · Curriculum ${activity.curriculumNodeIds.map(labelFromKey).join(", ")}`
                               : ""}
-                            {` · mapping rows ${activity.curriculumMappingCount}`}
+                            {` · Mapping rows ${activity.curriculumMappingCount}`}
                             {activity.latestCurriculumMapping
-                              ? ` · latest mapping ${activity.latestCurriculumMapping}`
+                              ? ` · Latest mapping ${labelTokenList(activity.latestCurriculumMapping)}`
                               : ""}
                             {activity.tagLabels.length > 0
-                              ? ` · tags ${activity.tagLabels.join(", ")}`
+                              ? ` · Tags ${activity.tagLabels.map(labelTokenList).join(", ")}`
                               : ""}
                             {activity.contextSummary
-                              ? ` · context ${activity.contextSummary}`
+                              ? ` · Context ${labelTokenList(activity.contextSummary)}`
                               : ""}
                             {activity.contextDate
-                              ? ` · date ${activity.contextDate}`
+                              ? ` · Date ${activity.contextDate}`
                               : ""}
                             {activity.latestSafetyCheck
-                              ? ` · safety ${activity.latestSafetyCheck}`
-                              : ` · safety checks ${activity.safetyCheckCount}`}
-                            {` · comments ${activity.commentCount}`}
+                              ? ` · Safety ${labelTokenList(activity.latestSafetyCheck)}`
+                              : ` · Safety checks ${activity.safetyCheckCount}`}
+                            {` · Comments ${activity.commentCount}`}
                             {activity.latestComment
-                              ? ` · latest comment ${activity.latestComment}`
+                              ? ` · Latest comment ${activity.latestComment}`
                               : ""}
-                            {` · revisions ${activity.revisionCount}`}
+                            {` · Revisions ${activity.revisionCount}`}
                             {activity.latestRevision
-                              ? ` · latest revision ${activity.latestRevision}`
+                              ? ` · Latest revision ${labelTokenList(activity.latestRevision)}`
                               : ""}
-                            {` · flags ${activity.activeFlagCount}`}
+                            {` · Flags ${activity.activeFlagCount}`}
                             {activity.latestFlag
-                              ? ` · latest flag ${activity.latestFlag}`
+                              ? ` · Latest flag ${labelTokenList(activity.latestFlag)}`
                               : ""}
-                            {` · links out ${activity.outboundLinkCount}`}
-                            {` · links in ${activity.inboundLinkCount}`}
+                            {` · Links out ${activity.outboundLinkCount}`}
+                            {` · Links in ${activity.inboundLinkCount}`}
                             {activity.latestLink
-                              ? ` · latest link ${activity.latestLink}`
+                              ? ` · Latest link ${labelTokenList(activity.latestLink)}`
                               : ""}
-                            {` · attachments ${activity.attachmentCount}`}
+                            {` · Attachments ${activity.attachmentCount}`}
                             {activity.latestAttachment
-                              ? ` · latest attachment ${activity.latestAttachment}`
+                              ? ` · Latest attachment ${labelLeadingToken(activity.latestAttachment)}`
                               : ""}
                             {activity.latestAttachmentRedactionStatus
-                              ? ` · attachment redaction ${activity.latestAttachmentRedactionStatus}`
+                              ? ` · Attachment redaction ${labelFromKey(activity.latestAttachmentRedactionStatus)}`
                               : ""}
                             {activity.latestAttachmentVirusScanStatus
-                              ? ` · attachment scan ${activity.latestAttachmentVirusScanStatus}`
+                              ? ` · Attachment scan ${labelFromKey(activity.latestAttachmentVirusScanStatus)}`
                               : ""}
                             {activity.latestAttachmentStorageSummary
-                              ? ` · attachment storage ${activity.latestAttachmentStorageSummary}`
+                              ? ` · Attachment storage ${labelTokenList(activity.latestAttachmentStorageSummary)}`
                               : ""}
                             {activity.latestAttachmentDownloadBlockReason
-                              ? " · attachment download blocked"
+                              ? " · Attachment download blocked"
                               : ""}
                             {provenance
-                              ? ` · provenance ${provenance.sourceSystem} ${provenance.activityType} ${provenance.sourceReferenceHash.slice(0, 12)}`
+                              ? ` · Provenance source system ${labelFromKey(provenance.sourceSystem)} · Activity type ${labelFromKey(provenance.activityType)} · Source reference hash ${provenance.sourceReferenceHash.slice(0, 12)}`
                               : ""}
                           </small>
                           {provenance ? (
                             <small data-testid="activity-provenance-summary">
-                              {provenance.sourceResourceType} · recorded{" "}
-                              {provenance.recordedAt.slice(0, 10)} · raw patient
-                              identifiers stored: no
+                              {labelFromKey(provenance.sourceResourceType)} ·
+                              Recorded {provenance.recordedAt.slice(0, 10)} ·
+                              Raw patient identifiers stored: no
                             </small>
                           ) : null}
                           {activity.latestAttachmentId &&
@@ -8281,12 +8557,14 @@ function App() {
                   {provenanceRecords.map((record) => (
                     <li key={record.id}>
                       <span>
-                        {record.targetResourceType} · {record.activityType} ·{" "}
-                        {record.sourceSystem}
+                        {labelFromKey(record.targetResourceType)} ·{" "}
+                        {labelFromKey(record.activityType)} ·{" "}
+                        {labelFromKey(record.sourceSystem)}
                       </span>
                       <small>
-                        {record.sourceResourceType} ·{" "}
-                        {record.sourceReferenceHash.slice(0, 12)} · recorded{" "}
+                        {labelFromKey(record.sourceResourceType)} ·{" "}
+                        Source reference hash{" "}
+                        {record.sourceReferenceHash.slice(0, 12)} · Recorded{" "}
                         {record.recordedAt.slice(0, 10)}
                       </small>
                       <small>Raw patient identifiers stored: no</small>
@@ -8364,19 +8642,20 @@ function App() {
                     <li key={item.id}>
                       <span>{item.title}</span>
                       <small>
-                        {item.status} · priority {item.priority} ·{" "}
-                        {item.evidenceCount} evidence links · mappings{" "}
+                        {labelFromKey(item.status)} · Priority{" "}
+                        {labelFromKey(item.priority)} ·{" "}
+                        {item.evidenceCount} evidence links · Mappings{" "}
                         {item.curriculumMappingCount}
                         {item.latestCurriculumMapping
-                          ? ` · latest mapping ${item.latestCurriculumMapping}`
+                          ? ` · Latest mapping ${labelTokenList(item.latestCurriculumMapping)}`
                           : ""}
-                        {item.learningNeed ? ` · need ${item.learningNeed}` : ""}
-                        {item.actionPlan ? ` · action ${item.actionPlan}` : ""}
+                        {item.learningNeed ? ` · Need ${item.learningNeed}` : ""}
+                        {item.actionPlan ? ` · Action ${item.actionPlan}` : ""}
                         {item.successCriteria
-                          ? ` · success ${item.successCriteria}`
+                          ? ` · Success ${item.successCriteria}`
                           : ""}
-                        {item.targetDate ? ` · target ${item.targetDate}` : ""}
-                        {item.achievedAt ? ` · achieved ${item.achievedAt}` : ""}
+                        {item.targetDate ? ` · Target ${item.targetDate}` : ""}
+                        {item.achievedAt ? ` · Achieved ${item.achievedAt}` : ""}
                       </small>
                     </li>
                   ))}
@@ -8387,8 +8666,8 @@ function App() {
                   <li>
                     <span>{latestPdpReview.comment}</span>
                     <small>
-                      {latestPdpReview.outcome} ·{" "}
-                      {latestPdpReview.reviewerUserId} · created{" "}
+                      {labelFromKey(latestPdpReview.outcome)} ·{" "}
+                      {labelFromKey(latestPdpReview.reviewerUserId)} · Created{" "}
                       {latestPdpReview.createdAt}
                     </small>
                   </li>
@@ -8400,9 +8679,11 @@ function App() {
                     <li key={action.id}>
                       <span>{action.title}</span>
                       <small>
-                        {action.status} ·{" "}
-                        {action.assignedToUserId ?? "unassigned"}
-                        {action.dueDate ? ` · due ${action.dueDate}` : ""}
+                        {labelFromKey(action.status)} ·{" "}
+                        {action.assignedToUserId
+                          ? labelFromKey(action.assignedToUserId)
+                          : "Unassigned"}
+                        {action.dueDate ? ` · Due ${action.dueDate}` : ""}
                       </small>
                     </li>
                   ))}
@@ -8477,9 +8758,9 @@ function RolePage(props: {
                     onClick={() => void openWorklistRow(row)}
                   >
                     <span>
-                      {row.label} · {row.status}
+                      {labelEmbeddedKeys(row.label)} · {labelFromKey(row.status)}
                     </span>
-                    <small>{row.detail}</small>
+                    <small>{labelEmbeddedKeys(row.detail)}</small>
                   </button>
                 </li>
               ))}
@@ -8499,7 +8780,7 @@ function RolePage(props: {
                 {selectedDetail.fields.map((field) => (
                   <div key={field.label}>
                     <dt>{field.label}</dt>
-                    <dd>{field.value}</dd>
+                    <dd>{worklistFieldValueLabel(field)}</dd>
                   </div>
                 ))}
               </dl>
@@ -8604,7 +8885,7 @@ function RolePage(props: {
             {props.results.map((result) => (
               <li key={result.id}>
                 <span>
-                  {result.label} · {result.status}
+                  {result.label} · {labelFromKey(result.status)}
                 </span>
                 <small>{result.detail}</small>
               </li>
@@ -8620,12 +8901,13 @@ function GovernanceDashboard(props: {
   title: string;
   rows: { label: string; value: number }[];
   testId: string;
+  footer?: ReactNode;
 }) {
   return (
     <section className="grid" data-testid={props.testId}>
-      <section className="panel" aria-label={props.title}>
+      <section className="panel dashboard-panel" aria-label={props.title}>
         <h2>{props.title}</h2>
-        <ol>
+        <ol className="metric-list">
           {props.rows.map((row) => (
             <li key={row.label}>
               <span>{row.label}</span>
@@ -8633,71 +8915,33 @@ function GovernanceDashboard(props: {
             </li>
           ))}
         </ol>
+        {props.footer}
       </section>
     </section>
   );
 }
 
-function DemoGuidePage() {
-  const steps = [
-    {
-      title: "1. Portfolio and evidence",
-      href: "/app/portfolios/demo",
-      routeLabel: "Open portfolio",
-      detail: "Review the learner timeline, create evidence, filter activity rows, and inspect curriculum coverage.",
-    },
-    {
-      title: "2. PDP and mappings",
-      href: "/app/portfolios/demo/pdp",
-      routeLabel: "Open PDP",
-      detail: "Create a goal, link evidence, map curriculum outcomes, create tasks, and send notifications.",
-    },
-    {
-      title: "3. WPBA assessment",
-      href: "/app/portfolios/demo/assessments",
-      routeLabel: "Open assessments",
-      detail: "Send a WPBA request, submit the external assessor form, and map the submitted form.",
-    },
-    {
-      title: "4. Patient feedback",
-      href: "/app/portfolios/demo/patient-feedback",
-      routeLabel: "Open patient feedback",
-      detail: "Invite raters, manage contacts, resend links, submit public forms, and release the report.",
-    },
-    {
-      title: "5. ARCP workflow",
-      href: "/app/arcp/outcome-form",
-      routeLabel: "Open ARCP form",
-      detail: "Prepare evidence, submit/sign/release an outcome, acknowledge it as trainee, and review follow-up actions.",
-    },
-    {
-      title: "6. Admin operations",
-      href: "/app/admin/imports",
-      routeLabel: "Open imports",
-      detail: "Run staged imports, review migration/retention pages, and check export lifecycle actions.",
-    },
-    {
-      title: "7. Form builder catalogue",
-      href: "/app/admin/form-builder",
-      routeLabel: "Open form builder",
-      detail: "Inspect template versions, sections, fields, options, calculation rules, and assessment type linkage.",
-    },
-  ];
-
+function DemoGuidePage(props: {
+  resetStatus: string;
+  populateStatus: string;
+  populateRunning: boolean;
+  onPopulate: () => void;
+  onReset: () => void;
+}) {
   return (
     <section className="grid" data-testid="demo-guide-page">
       <section className="panel" aria-label="Demo review guide">
         <h2>Demo guide</h2>
         <p className="muted">
-          Start here when reviewing the runnable platform. The links below follow
-          the most complete smoke-tested path through the product.
+          Start here when reviewing the runnable platform. Follow the role and
+          workflow hubs, then drill into the specific pages inside each hub.
         </p>
         <ol data-testid="demo-guide-step-list">
-          {steps.map((step) => (
-            <li key={step.href}>
-              <span>{step.title}</span>
-              <small>{step.detail}</small>
-              <a href={step.href}>{step.routeLabel}</a>
+          {navigationHubs.map((hub, index) => (
+            <li key={hub.key}>
+              <span>{index + 1}. {hub.label}</span>
+              <small>{hub.description}</small>
+              <a href={hub.href}>Open {hub.label.toLowerCase()}</a>
             </li>
           ))}
         </ol>
@@ -8706,17 +8950,66 @@ function DemoGuidePage() {
         <h2>Build status</h2>
         <ol>
           <li>
-            <span>Last completed slice</span>
-            <strong>421-demo-review-guide-page</strong>
+            <span>Plan state</span>
+            <strong>doc/plan/STATE.md</strong>
           </li>
           <li>
             <span>Validation command</span>
             <strong>pnpm validate</strong>
           </li>
           <li>
-            <span>Handover file</span>
-            <strong>doc/plan/HANDOVER.md</strong>
+            <span>Review feedback</span>
+            <strong>doc/plan/REVIEW_FEEDBACK.md</strong>
           </li>
+        </ol>
+      </section>
+      <section className="panel form" aria-label="Demo state controls">
+        <h2>Demo state</h2>
+        <button
+          type="button"
+          disabled={props.populateRunning}
+          onClick={props.onPopulate}
+        >
+          {props.populateRunning ? "Populating..." : "Populate review state"}
+        </button>
+        <p className="muted" data-testid="demo-populate-status">
+          {props.populateStatus}
+        </p>
+        <button type="button" onClick={props.onReset}>
+          Reset demo state
+        </button>
+        <p className="muted" data-testid="demo-reset-status">
+          {props.resetStatus}
+        </p>
+      </section>
+    </section>
+  );
+}
+
+function NavigationHubPage(props: { hub: NavigationHub }) {
+  return (
+    <section className="grid" data-testid={`${props.hub.key}-hub-page`}>
+      <section className="panel hub-panel" aria-label={props.hub.label}>
+        <h2>{props.hub.label}</h2>
+        <p className="muted">{props.hub.description}</p>
+        <ol className="hub-link-grid">
+          {props.hub.links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className="panel hub-panel" aria-label="Primary hubs">
+        <h2>Primary hubs</h2>
+        <ol className="hub-link-grid hub-link-grid--secondary">
+          {navigationHubs.map((hub) => (
+            <li key={hub.key}>
+              <span>{hub.label}</span>
+              <small>{hub.description}</small>
+              <a href={hub.href}>Open {hub.label}</a>
+            </li>
+          ))}
         </ol>
       </section>
     </section>
@@ -8763,7 +9056,7 @@ function CoverageSnapshotsPage(props: {
             {props.snapshots.map((snapshot) => (
               <li key={snapshot.id}>
                 <span>
-                  {snapshot.generatedBy} · {snapshot.generatedAt}
+                  {labelFromKey(snapshot.generatedBy)} · {snapshot.generatedAt}
                 </span>
                 <small>
                   {snapshot.coverage.mappedSubmittedActivities} mapped activities ·{" "}
@@ -8831,7 +9124,7 @@ function CoverageSnapshotHistoryPage(props: {
         <div data-testid="coverage-current-summary">
           <strong>{props.coverage.mappedSubmittedActivities}</strong>
           <small>
-            mapped submitted activities · {currentNodeCount} mapped curriculum
+            Mapped submitted activities · {currentNodeCount} Mapped curriculum
             nodes · {props.coverage.curriculumVersionId}
           </small>
         </div>
@@ -8845,7 +9138,7 @@ function CoverageSnapshotHistoryPage(props: {
             {props.snapshots.map((snapshot) => (
               <li key={snapshot.id}>
                 <span>
-                  {snapshot.generatedBy} · {snapshot.generatedAt}
+                  {labelFromKey(snapshot.generatedBy)} · {snapshot.generatedAt}
                 </span>
                 <small>
                   {snapshot.coverage.mappedSubmittedActivities} mapped activities ·{" "}
@@ -8853,7 +9146,7 @@ function CoverageSnapshotHistoryPage(props: {
                   nodes · {snapshot.curriculumVersionId}
                 </small>
                 <small>
-                  source {String(snapshot.metadata?.source ?? "unknown")}
+                  Source {labelFromKey(String(snapshot.metadata?.source ?? "unknown"))}
                 </small>
               </li>
             ))}
@@ -8889,9 +9182,9 @@ function RequirementProgressPage(props: {
         <div data-testid="requirement-progress-subject">
           <strong>{activeRequirementSet?.name ?? "No active requirement set"}</strong>
           <small>
-            snapshots {props.snapshots.length}
+            Snapshots {props.snapshots.length}
             {latestSnapshot
-              ? ` · latest ${latestSnapshot.generatedAt.slice(0, 19)}`
+              ? ` · Latest ${latestSnapshot.generatedAt.slice(0, 19)}`
               : ""}
           </small>
         </div>
@@ -8909,14 +9202,14 @@ function RequirementProgressPage(props: {
                   requirements met
                 </span>
                 <small>
-                  unmet {snapshot.progress.unmetRules} · blocking{" "}
-                  {snapshot.progress.blockingUnmetRules} · missing{" "}
-                  {snapshot.missingItems.length} · blocking items{" "}
+                  Unmet {snapshot.progress.unmetRules} · Blocking{" "}
+                  {snapshot.progress.blockingUnmetRules} · Missing{" "}
+                  {snapshot.missingItems.length} · Blocking items{" "}
                   {snapshot.blockingItems.length}
                 </small>
                 <small>
-                  set {snapshot.requirementSetId} · source{" "}
-                  {String(snapshot.metadata?.source ?? "unknown")}
+                  Set {snapshot.requirementSetId} · Source{" "}
+                  {labelFromKey(String(snapshot.metadata?.source ?? "unknown"))}
                 </small>
               </li>
             ))}
@@ -8940,7 +9233,7 @@ function RequirementProgressPage(props: {
             ].map((item) => (
               <li key={item.ruleKey}>
                 <span>
-                  {item.title} · {item.severity}
+                  {item.title} · {labelFromKey(item.severity)}
                 </span>
                 <small>
                   {item.count}/{item.required} · {item.ruleKey}
@@ -9005,7 +9298,8 @@ function FormBuilderCataloguePage(props: {
               return (
                 <li key={template.id}>
                   <span>
-                    {template.name} · {template.formType} · {template.status}
+                    {template.name} · {labelFromKey(template.formType)} ·{" "}
+                    {labelFromKey(template.status)}
                   </span>
                   {template.description ? (
                     <small>{template.description}</small>
@@ -9026,18 +9320,18 @@ function FormBuilderCataloguePage(props: {
                       return (
                         <li key={version.id}>
                           <span>
-                            version {version.versionLabel} ·{" "}
-                            {version.publicationStatus}
+                            Version {version.versionLabel} ·{" "}
+                            {labelFromKey(version.publicationStatus)}
                           </span>
                           <small>
-                            sections {sections.length} · fields {fields.length} ·
-                            rules {rules.length}
+                            Sections {sections.length} · Fields {fields.length} ·
+                            Rules {rules.length}
                           </small>
                           <ol>
                             {sections.map((section) => (
                               <li key={section.id}>
                                 <span>
-                                  section {section.title} · {section.key}
+                                  Section {section.title} · {section.key}
                                 </span>
                                 {section.description ? (
                                   <small>{section.description}</small>
@@ -9052,12 +9346,15 @@ function FormBuilderCataloguePage(props: {
                               return (
                                 <li key={field.id}>
                                   <span>
-                                    field {field.label} · {field.fieldType} ·{" "}
-                                    {field.required ? "required" : "optional"}
+                                    Field {field.label} ·{" "}
+                                    {labelFromKey(field.fieldType)} ·{" "}
+                                    {field.required ? "Required" : "Optional"}
                                   </span>
                                   <small>
-                                    key {field.key} · editable{" "}
-                                    {field.editableRoleKeys.join(", ")}
+                                    Key {field.key} · Editable{" "}
+                                    {field.editableRoleKeys
+                                      .map(labelFromKey)
+                                      .join(", ")}
                                   </small>
                                   {options.length === 0 ? null : (
                                     <small>
@@ -9076,11 +9373,12 @@ function FormBuilderCataloguePage(props: {
                             {rules.map((rule) => (
                               <li key={rule.id}>
                                 <span>
-                                  rule {rule.ruleKey} · {rule.ruleType} ·{" "}
-                                  {rule.status}
+                                  Rule {labelFromKey(rule.ruleKey)} ·{" "}
+                                  {labelFromKey(rule.ruleType)} ·{" "}
+                                  {labelFromKey(rule.status)}
                                 </span>
                                 <small>
-                                  expression {compactJson(rule.expression)}
+                                  Expression {compactJson(rule.expression)}
                                 </small>
                               </li>
                             ))}
@@ -9113,17 +9411,23 @@ function FormBuilderCataloguePage(props: {
                 <li key={assessmentType.id}>
                   <span>
                     {assessmentType.code} · {assessmentType.name} ·{" "}
-                    {assessmentType.status}
+                    {labelFromKey(assessmentType.status)}
                   </span>
                   <small>
-                    category {assessmentType.assessmentCategory} · case log{" "}
-                    {String(assessmentType.requiresCaseLog)} · external{" "}
-                    {String(assessmentType.allowsExternalAssessor)} · trainee{" "}
-                    {String(assessmentType.allowsTraineeInitiated)} · mappings{" "}
+                    Category {labelFromKey(assessmentType.assessmentCategory)} ·
+                    Case log{" "}
+                    {assessmentType.requiresCaseLog ? "Required" : "Optional"} ·
+                    External assessor{" "}
+                    {assessmentType.allowsExternalAssessor
+                      ? "Allowed"
+                      : "Not allowed"} · Trainee initiated{" "}
+                    {assessmentType.allowsTraineeInitiated
+                      ? "Allowed"
+                      : "Not allowed"} · Mappings{" "}
                     {assessmentType.maxCurriculumMappings ?? "unlimited"}
                   </small>
                   <small>
-                    template {template?.name ?? assessmentType.formTemplateId}
+                    Template {template?.name ?? assessmentType.formTemplateId}
                   </small>
                   <ol>
                     {versions.map((version) => {
@@ -9135,15 +9439,132 @@ function FormBuilderCataloguePage(props: {
                       return (
                         <li key={version.id}>
                           <span>
-                            version {version.status} · template version{" "}
+                            Version {labelFromKey(version.status)} · Template version{" "}
                             {templateVersion?.versionLabel ??
                               version.formTemplateVersionId}
                           </span>
-                          <small>rule {compactJson(version.rule)}</small>
+                          <small>Rule {compactJson(version.rule)}</small>
                         </li>
                       );
                     })}
                   </ol>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    </section>
+  );
+}
+
+function AdminFormTemplatesPage(props: {
+  status: string;
+  templates: FormTemplate[];
+  templateVersions: FormTemplateVersion[];
+  sections: FormSection[];
+  fields: FormField[];
+  calculationRules: FormCalculationRule[];
+}) {
+  return (
+    <section className="grid" data-testid="admin-form-templates-page">
+      <GovernanceDashboard
+        title="Form templates"
+        testId="admin-form-templates-dashboard"
+        rows={[
+          { label: "Templates", value: props.templates.length },
+          { label: "Versions", value: props.templateVersions.length },
+          {
+            label: "Published versions",
+            value: props.templateVersions.filter(
+              (version) => version.publicationStatus === "published",
+            ).length,
+          },
+          { label: "Sections", value: props.sections.length },
+          { label: "Fields", value: props.fields.length },
+          { label: "Calculation rules", value: props.calculationRules.length },
+        ]}
+      />
+      <section className="panel" aria-label="Form template catalogue">
+        <h2>Template catalogue</h2>
+        <p className="muted" data-testid="admin-form-templates-status">
+          {props.status}
+        </p>
+        {props.templates.length === 0 ? (
+          <p className="muted">No form templates configured.</p>
+        ) : (
+          <ol data-testid="admin-form-template-list">
+            {props.templates.map((template) => {
+              const versions = props.templateVersions.filter(
+                (version) => version.formTemplateId === template.id,
+              );
+
+              return (
+                <li key={template.id}>
+                  <span>
+                    {template.name} · {labelFromKey(template.formType)} ·{" "}
+                    {labelFromKey(template.status)}
+                  </span>
+                  <small>
+                    {versions.length} versions ·{" "}
+                    {template.description ?? "No description"}
+                  </small>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    </section>
+  );
+}
+
+function AdminFrameworksPage(props: {
+  requirementSets: RequirementSet[];
+  snapshots: RequirementProgressSnapshot[];
+  assessmentTypes: AssessmentType[];
+  assessmentTypeVersions: AssessmentTypeVersion[];
+  coverageSnapshots: CoverageSnapshotRecord[];
+}) {
+  return (
+    <section className="grid" data-testid="admin-frameworks-page">
+      <GovernanceDashboard
+        title="Frameworks"
+        testId="admin-frameworks-dashboard"
+        rows={[
+          { label: "Requirement sets", value: props.requirementSets.length },
+          {
+            label: "Requirement progress snapshots",
+            value: props.snapshots.length,
+          },
+          { label: "Assessment types", value: props.assessmentTypes.length },
+          {
+            label: "Assessment type versions",
+            value: props.assessmentTypeVersions.length,
+          },
+          { label: "Coverage snapshots", value: props.coverageSnapshots.length },
+        ]}
+      />
+      <section className="panel" aria-label="Requirement frameworks">
+        <h2>Requirement frameworks</h2>
+        {props.requirementSets.length === 0 ? (
+          <p className="muted">No requirement sets configured.</p>
+        ) : (
+          <ol data-testid="admin-framework-list">
+            {props.requirementSets.map((set) => {
+              const snapshots = props.snapshots.filter(
+                (snapshot) => snapshot.requirementSetId === set.id,
+              );
+
+              return (
+                <li key={set.id}>
+                  <span>
+                    {set.name} · {labelFromKey(set.status)}
+                  </span>
+                  <small>
+                    {snapshots.length} snapshots · curriculum{" "}
+                    {set.curriculumVersionId}
+                  </small>
                 </li>
               );
             })}
@@ -9280,17 +9701,63 @@ function OrganisationDashboardSnapshotsPage(props: {
 
 function snapshotMetricsLabel(metrics: Record<string, unknown>) {
   return Object.entries(metrics)
-    .map(([key, value]) => `${key}: ${snapshotMetricValue(value)}`)
+    .map(
+      ([key, value]) => `${snapshotMetricKeyLabel(key)}: ${snapshotMetricValue(value)}`,
+    )
     .join(" · ");
+}
+
+const snapshotMetricKeyLabels: Record<string, string> = {
+  acceptedSuggestions: "Accepted suggestions",
+  activePortfolios: "Active portfolios",
+  aiUsageAcceptance: "AI usage acceptance",
+  appealsFollowUp: "Appeals follow-up",
+  arcpEvents: "ARCP events",
+  assessorResponseTimes: "Assessor response times",
+  certificateExpiry: "Certificate expiry",
+  curriculumCoverageGaps: "Curriculum coverage gaps",
+  dataAccessAudit: "Data access audit",
+  gapCount: "Gap count",
+  ltftProgression: "LTFT progression",
+  ltftRecords: "LTFT records",
+  missingEsrPsr: "Missing ESR/PSR",
+  missingMsf: "Missing MSF",
+  missingRequiredMsf: "Missing required MSF",
+  notStarted: "Not started",
+  outcomeDistribution: "Outcome distribution",
+  placementQualitySignals: "Placement quality signals",
+  qualitySignalCount: "Quality signal count",
+  submittedAssessments: "Submitted assessments",
+  supervisorWorkload: "Supervisor workload",
+  supervisorWorklistRows: "Supervisor worklist rows",
+  totalAppeals: "Total appeals",
+  totalMissing: "Total missing",
+  totalOutcomes: "Total outcomes",
+  totalRequests: "Total requests",
+  traineesByArcpReadiness: "Trainees by ARCP readiness",
+  verifiedCertificates: "Verified certificates",
+  workflowEvents: "Workflow events",
+  workflowTasks: "Workflow tasks",
+  wpbaCounts: "WPBA counts",
+};
+
+function snapshotMetricKeyLabel(key: string) {
+  const mapped = snapshotMetricKeyLabels[key];
+  if (mapped) return mapped;
+  return labelFromKey(key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase());
 }
 
 function snapshotMetricValue(value: unknown): string {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     return Object.entries(value as Record<string, unknown>)
-      .map(([key, nestedValue]) => `${key} ${snapshotMetricValue(nestedValue)}`)
+      .map(
+        ([key, nestedValue]) =>
+          `${snapshotMetricKeyLabel(key)} ${snapshotMetricValue(nestedValue)}`,
+      )
       .join(" / ");
   }
 
+  if (typeof value === "string") return labelFromKey(value);
   return String(value);
 }
 
@@ -9366,16 +9833,16 @@ function AssessmentPage(props: {
                 <li key={request.id}>
                   <span>
                     {request.assessorName ?? request.assessorEmail ?? "Assessor"}{" "}
-                    · {request.status}
+                    · {labelFromKey(request.status)}
                   </span>
                   <small>
                     {request.assessorEmail ?? "No assessor email"}
                     {request.submittedFormSubmissionId
-                      ? ` · form ${request.submittedFormSubmissionId}`
+                      ? ` · Form ${request.submittedFormSubmissionId}`
                       : ""}
-                    {` · form mappings ${mappings.length}`}
+                    {` · Form mappings ${mappings.length}`}
                     {latestMapping
-                      ? ` · latest form mapping ${latestMapping.curriculumNodeId} ${latestMapping.status}`
+                      ? ` · Latest form mapping ${labelFromKey(latestMapping.curriculumNodeId)} ${labelFromKey(latestMapping.status)}`
                       : ""}
                   </small>
                   {request.submittedFormSubmissionId ? (
@@ -9447,7 +9914,7 @@ function FormCurriculumMappingsPage(props: {
               {request.assessorName ?? request.assessorEmail ?? "Assessment"}
             </strong>
             <small>
-              {request.status} · form {formSubmissionId} · mappings{" "}
+              {labelFromKey(request.status)} · Form {formSubmissionId} · Mappings{" "}
               {mappings.length}
             </small>
             {request.assessorEmail ? <small>{request.assessorEmail}</small> : null}
@@ -9463,12 +9930,13 @@ function FormCurriculumMappingsPage(props: {
             {mappings.map((mapping) => (
               <li key={mapping.id}>
                 <span>
-                  {mapping.curriculumNodeId} · {mapping.status}
+                  {labelFromKey(mapping.curriculumNodeId)} ·{" "}
+                  {labelFromKey(mapping.status)}
                 </span>
                 <small>
-                  form {mapping.formSubmissionId} · mapped by{" "}
-                  {mapping.mappedByUserId ?? "unknown"} · source{" "}
-                  {String(mapping.metadata?.source ?? "unknown")}
+                  Form {mapping.formSubmissionId} · Mapped by{" "}
+                  {labelOptionalKey(mapping.mappedByUserId, "Unknown")} · Mapping source{" "}
+                  {labelFromKey(String(mapping.metadata?.source ?? "unknown"))}
                 </small>
               </li>
             ))}
@@ -9504,6 +9972,7 @@ function MsfPage(props: {
         <p className="muted" data-testid="msf-api-status">
           {props.status}
         </p>
+        <a href="/app/portfolios/demo/msf/details">Open MSF detail</a>
       </section>
       <section className="panel" aria-label="Released MSF reports">
         <h2>Released reports</h2>
@@ -9515,9 +9984,150 @@ function MsfPage(props: {
               <li key={report.id}>
                 <span>
                   {report.responseCount} anonymous responses ·{" "}
-                  {report.releaseStatus}
+                  {labelFromKey(report.releaseStatus)}
                 </span>
                 <small>{report.narrativeSummary}</small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </section>
+  );
+}
+
+function MsfDetailPage(props: { status: string; detail: MsfDetailView }) {
+  return (
+    <section className="grid" data-testid="msf-detail-page">
+      <section className="panel" aria-label="MSF detail status">
+        <h2>MSF detail</h2>
+        <p className="muted" data-testid="msf-detail-status">
+          {props.status}
+        </p>
+        <ol>
+          <li>
+            <span>Cycles</span>
+            <strong>{props.detail.cycles.length}</strong>
+          </li>
+          <li>
+            <span>Nominations</span>
+            <strong>{props.detail.nominations.length}</strong>
+          </li>
+          <li>
+            <span>Responses</span>
+            <strong>{props.detail.responses.length}</strong>
+          </li>
+          <li>
+            <span>Release events</span>
+            <strong>{props.detail.releaseEvents.length}</strong>
+          </li>
+        </ol>
+      </section>
+      <section className="panel" aria-label="MSF cycles">
+        <h2>Cycles</h2>
+        {props.detail.cycles.length === 0 ? (
+          <p className="muted">No MSF cycles recorded.</p>
+        ) : (
+          <ol data-testid="msf-cycle-detail-list">
+            {props.detail.cycles.map((cycle) => (
+              <li key={cycle.id}>
+                <span>
+                  {labelFromKey(cycle.msfType)} · {labelFromKey(cycle.status)}
+                </span>
+                <small>
+                  Opened {dateLabel(cycle.openedAt)} by{" "}
+                  {labelFromKey(cycle.openedByUserId)} ·
+                  Target {cycle.targetResponseCount} · Minimum{" "}
+                  {cycle.minimumResponseCount}
+                  {cycle.placementId ? ` · Placement ${cycle.placementId}` : ""}
+                  {cycle.reviewPeriodId ? ` · Period ${cycle.reviewPeriodId}` : ""}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="MSF nominations">
+        <h2>Rater nominations</h2>
+        {props.detail.nominations.length === 0 ? (
+          <p className="muted">No rater nominations recorded.</p>
+        ) : (
+          <ol data-testid="msf-nomination-detail-list">
+            {props.detail.nominations.map((nomination) => (
+              <li key={nomination.id}>
+                <span>
+                  {nomination.raterRoleLabel ?? nomination.raterGroup} ·{" "}
+                  {labelFromKey(nomination.status)}
+                </span>
+                <small>
+                  {nomination.raterName ?? nomination.raterEmail ?? "Anonymous rater"} ·
+                  Group {labelFromKey(nomination.raterGroup)}
+                  {nomination.invitedAt
+                    ? ` · Invited ${dateLabel(nomination.invitedAt)}`
+                    : ""}
+                  {nomination.respondedAt
+                    ? ` · Responded ${dateLabel(nomination.respondedAt)}`
+                    : ""}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="MSF responses">
+        <h2>Responses</h2>
+        {props.detail.responses.length === 0 ? (
+          <p className="muted">No MSF responses recorded.</p>
+        ) : (
+          <ol data-testid="msf-response-detail-list">
+            {props.detail.responses.map((response) => (
+              <li key={response.id}>
+                <span>
+                  {labelFromKey(response.anonymityGroupKey)} ·{" "}
+                  {response.includedInReport ? "Included" : "Excluded"}
+                </span>
+                <small>
+                  Submitted {dateLabel(response.submittedAt)} · Form{" "}
+                  {response.formSubmissionId}
+                  {response.isSelfAssessment ? " · Self assessment" : ""}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="MSF report release detail">
+        <h2>Reports and release events</h2>
+        {props.detail.reports.length === 0 ? (
+          <p className="muted">No MSF reports recorded.</p>
+        ) : (
+          <ol data-testid="msf-report-detail-list">
+            {props.detail.reports.map((report) => (
+              <li key={report.id}>
+                <span>
+                  {report.responseCount} responses ·{" "}
+                  {labelFromKey(report.releaseStatus)}
+                </span>
+                <small>
+                  {report.narrativeSummary}
+                  {report.releasedByUserId
+                    ? ` · released by ${labelFromKey(report.releasedByUserId)}`
+                    : ""}
+                  {report.releasedAt ? ` · ${dateLabel(report.releasedAt)}` : ""}
+                </small>
+                <ol data-testid="msf-release-event-detail-list">
+                  {props.detail.releaseEvents
+                    .filter((event) => event.msfReportId === report.id)
+                    .map((event) => (
+                      <li key={event.id}>
+                        <span>
+                          {labelFromKey(event.eventType)} ·{" "}
+                          {labelOptionalKey(event.actorUserId, "System")}
+                        </span>
+                        <small>{dateTimeLabel(event.eventAt)}</small>
+                      </li>
+                    ))}
+                </ol>
               </li>
             ))}
           </ol>
@@ -9696,6 +10306,7 @@ function PatientFeedbackPage(props: {
             ) : null}
             <ol data-testid="patient-feedback-invitation-list">
               {props.invites.map((invite) => {
+                const inviteStatus = invite.status ?? "invited";
                 const resendNotifications = props.notifications.filter(
                   (notification) =>
                     notification.notificationType ===
@@ -9706,7 +10317,9 @@ function PatientFeedbackPage(props: {
                 const resendStatus = resendNotifications
                   .map(
                     (notification) =>
-                      `${notification.channel} ${notification.status}`,
+                      `${labelFromKey(notification.channel)} ${labelFromKey(
+                        notification.status,
+                      )}`,
                   )
                   .join(" · ");
                 const resendNotificationIds = new Set(
@@ -9723,9 +10336,9 @@ function PatientFeedbackPage(props: {
                   )
                   .map(
                     (event) =>
-                      `${event.eventType} · ${String(
+                      `${labelFromKey(event.eventType)} · ${labelFromKey(String(
                         event.payload?.channel ?? "unknown channel",
-                      )} · ${event.occurredAt.slice(0, 16)}`,
+                      ))} · ${event.occurredAt.slice(0, 16)}`,
                   )
                   .join(" · ");
                 const hasFailedResend = resendNotifications.some(
@@ -9735,14 +10348,14 @@ function PatientFeedbackPage(props: {
                   <li key={invite.id}>
                     <span>
                       {invite.raterEmail ?? "Patient contact"} ·{" "}
-                      {invite.status ?? "invited"}
+                      {labelFromKey(inviteStatus)}
                     </span>
                     <small>
                       {invite.raterPhone ?? "No phone"} · expires{" "}
                       {invite.expiresAt?.slice(0, 10) ?? "not set"}
                     </small>
                     <small>
-                      Resend delivery: {resendStatus || "not resent"}
+                      Resend delivery: {resendStatus || "Not resent"}
                     </small>
                     {resendHistory ? (
                       <small>Resend history: {resendHistory}</small>
@@ -9806,7 +10419,7 @@ function PatientFeedbackPage(props: {
               <li key={report.id}>
                 <span>
                   {report.responseCount} anonymous patient responses ·{" "}
-                  {report.releaseStatus}
+                  {labelFromKey(report.releaseStatus)}
                 </span>
                 <small>{report.narrativeSummary}</small>
               </li>
@@ -9924,7 +10537,8 @@ function ArcpOutcomePage(props: {
                   {outcome.outcomeCode} · {outcome.outcomeLabel}
                 </span>
                 <small>
-                  {outcome.reviewDate.slice(0, 10)} · {outcome.eventStatus}
+                  {outcome.reviewDate.slice(0, 10)} ·{" "}
+                  {labelFromKey(outcome.eventStatus)}
                 </small>
               </li>
             ))}
@@ -9966,10 +10580,11 @@ function ArcpAppealPage(props: {
             {props.appeals.map((appeal) => (
               <li key={appeal.id}>
                 <span>
-                  {appeal.appealReason} · {appeal.status}
+                  {appeal.appealReason} · {labelFromKey(appeal.status)}
                 </span>
                 <small>
-                  {appeal.raisedByUserId} · {appeal.raisedAt.slice(0, 19)}
+                  {labelFromKey(appeal.raisedByUserId)} ·{" "}
+                  {appeal.raisedAt.slice(0, 19)}
                 </small>
               </li>
             ))}
@@ -10017,10 +10632,10 @@ function ArcpAppealReviewPage(props: {
             {props.appeals.map((appeal) => (
               <li key={appeal.id}>
                 <span>
-                  {appeal.appealReason} · {appeal.status}
+                  {appeal.appealReason} · {labelFromKey(appeal.status)}
                 </span>
                 <small>
-                  {appeal.outcomeNotes ?? appeal.raisedByUserId}
+                  {appeal.outcomeNotes ?? labelFromKey(appeal.raisedByUserId)}
                   {appeal.resolvedAt
                     ? ` · ${appeal.resolvedAt.slice(0, 19)}`
                     : ""}
@@ -10063,7 +10678,8 @@ function ArcpSchedulePage(props: {
             {props.events.map((event) => (
               <li key={event.id}>
                 <span>
-                  {event.reviewDate.slice(0, 10)} · {event.status}
+                  {event.reviewDate.slice(0, 10)} ·{" "}
+                  {labelFromKey(event.status)}
                 </span>
                 <small>
                   {event.reviewPeriodStart.slice(0, 10)} to{" "}
@@ -10073,6 +10689,241 @@ function ArcpSchedulePage(props: {
             ))}
           </ol>
         )}
+      </section>
+    </section>
+  );
+}
+
+function ArcpDetailPage(props: {
+  events: ArcpEventView[];
+  assignments: ArcpReviewerAssignmentView[];
+  accessWindows: ArcpAccessWindowView[];
+  preparationChecks: ArcpPreparationCheckView[];
+  evidencePackage: ArcpEvidencePackageView | null;
+  outcomeForm: ArcpOutcomeFormView | null;
+  outcomes: ArcpOutcomeView[];
+  reviewerNotes: ArcpReviewerNoteView[];
+  appeals: ArcpAppealView[];
+  actionItems: ArcpActionItemView[];
+}) {
+  return (
+    <section className="grid" data-testid="arcp-detail-page">
+      <section className="panel" aria-label="ARCP detail status">
+        <h2>ARCP detail</h2>
+        <ol>
+          <li>
+            <span>Events</span>
+            <strong>{props.events.length}</strong>
+          </li>
+          <li>
+            <span>Access windows</span>
+            <strong>{props.accessWindows.length}</strong>
+          </li>
+          <li>
+            <span>Preparation checks</span>
+            <strong>{props.preparationChecks.length}</strong>
+          </li>
+          <li>
+            <span>Outcomes</span>
+            <strong>{props.outcomes.length}</strong>
+          </li>
+        </ol>
+      </section>
+      <section className="panel" aria-label="ARCP event detail">
+        <h2>Events and assignments</h2>
+        {props.events.length === 0 ? (
+          <p className="muted">No ARCP events recorded.</p>
+        ) : (
+          <ol data-testid="arcp-event-detail-list">
+            {props.events.map((event) => (
+              <li key={event.id}>
+                <span>
+                  {dateLabel(event.reviewDate)} · {labelFromKey(event.status)}
+                </span>
+                <small>
+                  Period {dateLabel(event.reviewPeriodStart)} to{" "}
+                  {dateLabel(event.reviewPeriodEnd)}
+                </small>
+                <ol data-testid="arcp-assignment-detail-list">
+                  {props.assignments
+                    .filter((assignment) => assignment.arcpEventId === event.id)
+                    .map((assignment) => (
+                      <li key={assignment.id}>
+                        <span>
+                          {labelFromKey(assignment.reviewerUserId)} ·{" "}
+                          {labelFromKey(assignment.status)}
+                        </span>
+                        <small>
+                          Assigned by{" "}
+                          {labelFromKey(assignment.assignedByUserId)} ·{" "}
+                          {dateTimeLabel(assignment.assignedAt)}
+                          {assignment.arcpPanelId
+                            ? ` · ${labelFromKey("panel")} ${assignment.arcpPanelId}`
+                            : ""}
+                        </small>
+                      </li>
+                    ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="ARCP access detail">
+        <h2>Reviewer access</h2>
+        {props.accessWindows.length === 0 ? (
+          <p className="muted">No reviewer access windows recorded.</p>
+        ) : (
+          <ol data-testid="arcp-access-detail-list">
+            {props.accessWindows.map((window) => (
+              <li key={window.id}>
+                <span>
+                  {labelFromKey(window.userId)} · {labelFromKey(window.status)}
+                </span>
+                <small>
+                  {dateLabel(window.startsAt)} to {dateLabel(window.endsAt)} ·
+                  granted by {labelFromKey(window.grantedByUserId)}
+                  {window.revokedAt
+                    ? ` · ${labelFromKey("revoked")} ${dateTimeLabel(window.revokedAt)}`
+                    : ""}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="ARCP preparation detail">
+        <h2>Preparation checks</h2>
+        {props.preparationChecks.length === 0 ? (
+          <p className="muted">No preparation checks recorded.</p>
+        ) : (
+          <ol data-testid="arcp-preparation-detail-list">
+            {props.preparationChecks.map((check) => (
+              <li key={check.id}>
+                <span>
+                  {labelFromKey(check.checkKey)} ·{" "}
+                  {labelFromKey(check.checkStatus)}
+                </span>
+                <small>
+                  {check.message ?? "No message"} ·{" "}
+                  {dateTimeLabel(check.generatedAt)}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="ARCP package detail">
+        <h2>Evidence package</h2>
+        {!props.evidencePackage ? (
+          <p className="muted">No frozen ARCP evidence package yet.</p>
+        ) : (
+          <div data-testid="arcp-package-detail">
+            <strong>{labelFromKey(props.evidencePackage.packageStatus)}</strong>
+            <small>
+              review {dateLabel(props.evidencePackage.reviewDate)} · generated{" "}
+              {dateTimeLabel(props.evidencePackage.generatedAt)} ·{" "}
+              {props.evidencePackage.includedActivityIds.length} included
+            </small>
+            <ol>
+              {props.evidencePackage.includedActivities.map((activity) => (
+                <li key={activity.id}>
+                  <span>
+                    {activity.title} · {activityTypeLabel(activity.activityType)}
+                  </span>
+                  <small>{labelFromKey(activity.submissionStatus)}</small>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </section>
+      <section className="panel" aria-label="ARCP outcome detail">
+        <h2>Outcome form and outcome</h2>
+        {!props.outcomeForm ? (
+          <p className="muted">No outcome form recorded.</p>
+        ) : (
+          <div data-testid="arcp-outcome-form-detail">
+            <strong>
+              {props.outcomeForm.outcomeCode} ·{" "}
+              {props.outcomeForm.outcomeLabel}
+            </strong>
+            <small>
+              Form {labelFromKey(props.outcomeForm.formStatus)} · Validation{" "}
+              {labelFromKey(props.outcomeForm.validationStatus)} · Outcome{" "}
+              {labelFromKey(props.outcomeForm.outcomeStatus)}
+            </small>
+            <small>
+              {props.outcomeForm.signed ? "Signed" : "Not signed"} ·{" "}
+              {props.outcomeForm.released ? "Released" : "Not released"}
+            </small>
+          </div>
+        )}
+        {props.outcomes.length === 0 ? null : (
+          <ol data-testid="arcp-outcome-detail-list">
+            {props.outcomes.map((outcome) => (
+              <li key={outcome.arcpEventId}>
+                <span>
+                  {outcome.outcomeCode} · {outcome.outcomeLabel}
+                </span>
+                <small>
+                  {dateLabel(outcome.reviewDate)} ·{" "}
+                  {labelFromKey(outcome.eventStatus)}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="ARCP notes appeals and actions">
+        <h2>Notes, appeals, and actions</h2>
+        <ol data-testid="arcp-note-detail-list">
+          {props.reviewerNotes.map((note) => (
+            <li key={note.id}>
+              <span>
+                {labelEmbeddedKeys(note.noteText)} ·{" "}
+                {labelFromKey(note.visibility)}
+              </span>
+              <small>
+                {labelFromKey(note.reviewerUserId)} ·{" "}
+                {dateTimeLabel(note.createdAt)}
+              </small>
+            </li>
+          ))}
+        </ol>
+        <ol data-testid="arcp-appeal-detail-list">
+          {props.appeals.map((appeal) => (
+            <li key={appeal.id}>
+              <span>
+                {appeal.appealReason} · {labelFromKey(appeal.status)}
+              </span>
+              <small>
+                {appeal.outcomeNotes ?? labelFromKey(appeal.raisedByUserId)}
+                {appeal.resolvedAt
+                  ? ` · ${dateTimeLabel(appeal.resolvedAt)}`
+                  : ""}
+              </small>
+            </li>
+          ))}
+        </ol>
+        <ol data-testid="arcp-action-detail-list">
+          {props.actionItems.map((item) => (
+            <li key={item.id}>
+              <span>
+                {item.title} · {labelFromKey(item.status)}
+              </span>
+              <small>
+                {labelFromKey(item.assignedToUserId)}
+                {item.dueDate ? ` · Due ${dateLabel(item.dueDate)}` : ""}
+              </small>
+            </li>
+          ))}
+        </ol>
+        {props.reviewerNotes.length === 0 &&
+        props.appeals.length === 0 &&
+        props.actionItems.length === 0 ? (
+          <p className="muted">No notes, appeals, or action items recorded.</p>
+        ) : null}
       </section>
     </section>
   );
@@ -10107,10 +10958,11 @@ function ArcpAssignmentsPage(props: {
             {props.assignments.map((assignment) => (
               <li key={assignment.id}>
                 <span>
-                  {assignment.reviewerUserId} · {assignment.status}
+                  {labelFromKey(assignment.reviewerUserId)} ·{" "}
+                  {labelFromKey(assignment.status)}
                 </span>
                 <small>
-                  {assignment.assignedByUserId} ·{" "}
+                  {labelFromKey(assignment.assignedByUserId)} ·{" "}
                   {assignment.assignedAt.slice(0, 19)}
                 </small>
               </li>
@@ -10165,12 +11017,12 @@ function ArcpAccessWindowsPage(props: {
             {props.windows.map((window) => (
               <li key={window.id}>
                 <span>
-                  {window.userId} · {window.status}
+                  {labelFromKey(window.userId)} · {labelFromKey(window.status)}
                 </span>
                 <small>
                   {window.startsAt.slice(0, 10)} to {window.endsAt.slice(0, 10)}
                   {window.revokedAt
-                    ? ` · revoked ${window.revokedAt.slice(0, 10)}`
+                    ? ` · ${labelFromKey("revoked")} ${window.revokedAt.slice(0, 10)}`
                     : ""}
                 </small>
               </li>
@@ -10213,7 +11065,8 @@ function ArcpPreparationChecksPage(props: {
             {props.checks.map((check) => (
               <li key={`${check.arcpEventId}-${check.checkKey}`}>
                 <span>
-                  {check.checkKey} · {check.checkStatus}
+                  {labelFromKey(check.checkKey)} ·{" "}
+                  {labelFromKey(check.checkStatus)}
                 </span>
                 <small>
                   {check.message ?? "No message"} ·{" "}
@@ -10231,12 +11084,14 @@ function ArcpPreparationChecksPage(props: {
 function SupervisionPage(props: {
   status: string;
   reviewRequests: ReviewRequestView[];
+  meetings: SupervisionMeetingView[];
   reports: SupervisorReportView[];
   relationships: SupervisorRelationshipView[];
   relationshipEvents: SupervisorRelationshipEventView[];
   pdpSummary: PdpReviewSummary | null;
   onRequestReview: () => void;
   onSubmitReport: () => void;
+  onRecordMeeting: () => void;
   onNominateSupervisor: () => void;
   onAcceptSupervisor: (relationshipId: string) => void;
   onExtendSupervisor: (relationshipId: string) => void;
@@ -10244,6 +11099,7 @@ function SupervisionPage(props: {
   onEndSupervisor: (relationshipId: string) => void;
 }) {
   const hasReviewRequest = props.reviewRequests.length > 0;
+  const hasMeeting = props.meetings.length > 0;
   const hasReport = props.reports.length > 0;
   const nominatedRelationship = props.relationships.find(
     (relationship) => relationship.status === "nominated",
@@ -10316,6 +11172,13 @@ function SupervisionPage(props: {
         >
           Submit educational supervisor report
         </button>
+        <button
+          type="button"
+          disabled={hasMeeting}
+          onClick={props.onRecordMeeting}
+        >
+          Record supervision meeting
+        </button>
         {hasReviewRequest ? (
           <p className="muted">An ESR review request already exists.</p>
         ) : null}
@@ -10329,9 +11192,15 @@ function SupervisionPage(props: {
             An educational supervisor report has already been submitted.
           </p>
         ) : null}
+        {hasMeeting ? (
+          <p className="muted">A supervision meeting has already been recorded.</p>
+        ) : null}
         <p className="muted" data-testid="supervision-api-status">
           {props.status}
         </p>
+        <a href="/app/portfolios/demo/supervision/details">
+          Open supervision detail
+        </a>
       </section>
       <section className="panel" aria-label="Supervisor relationships">
         <h2>Supervisors</h2>
@@ -10342,8 +11211,9 @@ function SupervisionPage(props: {
             {props.relationships.map((relationship) => (
               <li key={relationship.id}>
                 <span>
-                  {relationship.supervisorUserId} ·{" "}
-                  {relationship.supervisorRole} · {relationship.status}
+                  {labelFromKey(relationship.supervisorUserId)} ·{" "}
+                  {labelFromKey(relationship.supervisorRole)} ·{" "}
+                  {labelFromKey(relationship.status)}
                 </span>
                 <small>
                   {relationship.startsOn ?? "No start"} to{" "}
@@ -10369,7 +11239,8 @@ function SupervisionPage(props: {
             {props.relationshipEvents.map((event) => (
               <li key={event.id}>
                 <span>
-                  {event.eventType} · {event.actorUserId ?? "system"}
+                  {labelFromKey(event.eventType)} ·{" "}
+                  {labelOptionalKey(event.actorUserId, "System")}
                 </span>
                 <small>
                   {event.eventAt.slice(0, 19)}
@@ -10389,9 +11260,31 @@ function SupervisionPage(props: {
             {props.reviewRequests.map((request) => (
               <li key={request.id}>
                 <span>
-                  {request.reviewType} · {request.status}
+                  {labelFromKey(request.reviewType)} · {labelFromKey(request.status)}
                 </span>
                 <small>{request.message ?? "No message"}</small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="Supervision meetings">
+        <h2>Supervision meetings</h2>
+        {props.meetings.length === 0 ? (
+          <p className="muted">No supervision meetings yet.</p>
+        ) : (
+          <ol data-testid="supervision-meeting-list">
+            {props.meetings.map((meeting) => (
+              <li key={meeting.id}>
+                <span>
+                  {labelFromKey(meeting.meetingType)} · {labelFromKey(meeting.status)}
+                </span>
+                <small>
+                  {meeting.occurredAt?.slice(0, 10) ??
+                    meeting.scheduledAt?.slice(0, 10) ??
+                    "No date"}
+                  {meeting.summary ? ` · ${meeting.summary}` : ""}
+                </small>
               </li>
             ))}
           </ol>
@@ -10406,7 +11299,7 @@ function SupervisionPage(props: {
             {props.reports.map((report) => (
               <li key={report.id}>
                 <span>
-                  {report.reportType} · {report.status}
+                  {labelFromKey(report.reportType)} · {labelFromKey(report.status)}
                 </span>
                 <small>{report.submittedAt?.slice(0, 10) ?? "No date"}</small>
                 {report.pdpSummary?.items.length ? (
@@ -10414,7 +11307,7 @@ function SupervisionPage(props: {
                     {report.pdpSummary.items.map((item) => (
                       <li key={item.id}>
                         <span>
-                          {item.title} · {item.status}
+                          {item.title} · {labelFromKey(item.status)}
                         </span>
                         <small>
                           Frozen PDP summary · {item.evidenceCount} evidence ·{" "}
@@ -10434,6 +11327,166 @@ function SupervisionPage(props: {
         )}
       </section>
       <PdpReviewSummaryPanel summary={props.pdpSummary} />
+    </section>
+  );
+}
+
+function SupervisionDetailPage(props: {
+  status: string;
+  reviewRequests: ReviewRequestView[];
+  reviewRequestEvents: Record<string, ReviewRequestEventView[]>;
+  meetings: SupervisionMeetingView[];
+  meetingAttendees: Record<string, SupervisionMeetingAttendeeView[]>;
+  meetingActions: Record<string, SupervisionActionView[]>;
+  reports: SupervisorReportView[];
+}) {
+  return (
+    <section className="grid" data-testid="supervision-detail-page">
+      <section className="panel" aria-label="Supervision detail status">
+        <h2>Supervision detail</h2>
+        <p className="muted" data-testid="supervision-detail-status">
+          {props.status}
+        </p>
+        <ol>
+          <li>
+            <span>Review requests</span>
+            <strong>{props.reviewRequests.length}</strong>
+          </li>
+          <li>
+            <span>Meetings</span>
+            <strong>{props.meetings.length}</strong>
+          </li>
+          <li>
+            <span>Supervisor reports</span>
+            <strong>{props.reports.length}</strong>
+          </li>
+        </ol>
+      </section>
+      <section className="panel" aria-label="Review request lifecycle">
+        <h2>Review request lifecycle</h2>
+        {props.reviewRequests.length === 0 ? (
+          <p className="muted">No review requests recorded.</p>
+        ) : (
+          <ol data-testid="review-request-detail-list">
+            {props.reviewRequests.map((request) => (
+              <li key={request.id}>
+                <span>
+                  {labelFromKey(request.reviewType)} · {labelFromKey(request.status)}
+                </span>
+                <small>
+                  Reviewer{" "}
+                  {request.reviewerUserId
+                    ? labelFromKey(request.reviewerUserId)
+                    : request.reviewerEmail ?? "Not assigned"}
+                  {request.placementId ? ` · Placement ${request.placementId}` : ""}
+                  {request.reviewPeriodId
+                    ? ` · Period ${request.reviewPeriodId}`
+                    : ""}
+                  {request.dueAt ? ` · Due ${dateLabel(request.dueAt)}` : ""}
+                </small>
+                <ol data-testid="review-request-event-detail-list">
+                  {(props.reviewRequestEvents[request.id] ?? []).map((event) => (
+                    <li key={event.id}>
+                      <span>
+                        {labelFromKey(event.eventType)} ·{" "}
+                        {labelOptionalKey(event.actorUserId, "System")}
+                      </span>
+                      <small>{dateTimeLabel(event.eventAt)}</small>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="Supervision meetings">
+        <h2>Meetings and actions</h2>
+        {props.meetings.length === 0 ? (
+          <p className="muted">No supervision meetings recorded.</p>
+        ) : (
+          <ol data-testid="supervision-meeting-detail-list">
+            {props.meetings.map((meeting) => (
+              <li key={meeting.id}>
+                <span>
+                  {labelFromKey(meeting.meetingType)} · {labelFromKey(meeting.status)}
+                </span>
+                <small>
+                  Supervisor {labelFromKey(meeting.supervisorUserId)}
+                  {meeting.occurredAt
+                    ? ` · Occurred ${dateLabel(meeting.occurredAt)}`
+                    : ""}
+                  {meeting.scheduledAt
+                    ? ` · Scheduled ${dateLabel(meeting.scheduledAt)}`
+                    : ""}
+                  {meeting.location ? ` · ${meeting.location}` : ""}
+                  {meeting.activityId ? ` · Activity ${meeting.activityId}` : ""}
+                </small>
+                {meeting.summary ? <small>{meeting.summary}</small> : null}
+                <ol data-testid="supervision-attendee-detail-list">
+                  {(props.meetingAttendees[meeting.id] ?? []).map((attendee) => (
+                    <li key={attendee.id}>
+                      <span>
+                        {labelFromKey(attendee.userId)} ·{" "}
+                        {labelFromKey(attendee.attendeeRole)}
+                      </span>
+                      <small>{labelFromKey(attendee.attendanceStatus)}</small>
+                    </li>
+                  ))}
+                </ol>
+                <ol data-testid="supervision-action-detail-list">
+                  {(props.meetingActions[meeting.id] ?? []).map((action) => (
+                    <li key={action.id}>
+                      <span>
+                        {action.title} · {labelFromKey(action.status)}
+                      </span>
+                      <small>
+                        {action.description ?? "No description"}
+                        {action.assignedToUserId
+                          ? ` · Assigned ${labelFromKey(action.assignedToUserId)}`
+                          : ""}
+                        {action.dueDate ? ` · Due ${dateLabel(action.dueDate)}` : ""}
+                        {action.linkedPdpItemId
+                          ? ` · PDP ${action.linkedPdpItemId}`
+                          : ""}
+                      </small>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+      <section className="panel" aria-label="Supervisor report detail">
+        <h2>Supervisor report detail</h2>
+        {props.reports.length === 0 ? (
+          <p className="muted">No supervisor reports recorded.</p>
+        ) : (
+          <ol data-testid="supervisor-report-detail-list">
+            {props.reports.map((report) => (
+              <li key={report.id}>
+                <span>
+                  {labelFromKey(report.reportType)} · {labelFromKey(report.status)}
+                </span>
+                <small>
+                  Supervisor {labelFromKey(report.supervisorUserId)}
+                  {report.placementId ? ` · Placement ${report.placementId}` : ""}
+                  {report.reviewPeriodId
+                    ? ` · Period ${report.reviewPeriodId}`
+                    : ""}
+                  {report.formSubmissionId
+                    ? ` · Form submission ${report.formSubmissionId}`
+                    : ""}
+                  {report.submittedAt
+                    ? ` · Submitted ${dateLabel(report.submittedAt)}`
+                    : ""}
+                </small>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </section>
   );
 }
@@ -10566,27 +11619,27 @@ function ExportPage(props: {
             {props.jobs.map((job) => (
               <li key={job.id}>
                 <span>
-                  {job.exportType} · {job.status}
+                  {labelFromKey(job.exportType)} · {labelFromKey(job.status)}
                 </span>
                 <small>
-                  {job.resourceType}
+                  {labelFromKey(job.resourceType)}
                   {job.filters?.includedActivityCount != null
                     ? ` · ${job.filters.includedActivityCount} evidence`
                     : ""}
                   {job.filters?.includeAttachments
-                    ? " · attachments included"
+                    ? " · Attachments included"
                     : ""}
                   {job.filters?.includeAuditTrail
-                    ? " · audit trail included"
+                    ? " · Audit trail included"
                     : ""}
                   {job.filters?.reportKey
-                    ? ` · ${job.filters.reportKey}`
+                    ? ` · ${labelFromKey(job.filters.reportKey)}`
                     : ""}
                   {job.filters?.actions?.length
-                    ? ` · ${job.filters.actions.join(", ")}`
+                    ? ` · ${job.filters.actions.map(labelFromKey).join(", ")}`
                     : ""}
                   {job.filters?.packageStatus
-                    ? ` · ${job.filters.packageStatus}`
+                    ? ` · ${labelFromKey(job.filters.packageStatus)}`
                     : ""}
                   {job.file?.mimeType ? ` · ${job.file.mimeType}` : ""}
                   {job.file?.originalFilename
@@ -10608,9 +11661,9 @@ function ExportPage(props: {
             {props.auditEvents.map((event, index) => (
               <li key={`${event.actorUserId}-${event.resourceId}-${index}`}>
                 <span>
-                  {event.action} · {event.resourceType}
+                  {labelFromKey(event.action)} · {labelFromKey(event.resourceType)}
                 </span>
-                <small>{event.actorUserId}</small>
+                <small>{labelFromKey(event.actorUserId)}</small>
               </li>
             ))}
           </ol>
@@ -10642,10 +11695,11 @@ function CompliancePassportPage(props: {
         <h2>Readiness</h2>
         {passport ? (
           <div data-testid="compliance-readiness">
-            <strong>{passport.readinessStatus}</strong>
+            <strong>{labelFromKey(passport.readinessStatus)}</strong>
             <small>Generated {passport.generatedAt.slice(0, 19)}</small>
             <small>
-              Redaction {passport.redactionReady ? "cleared" : "blocked"}
+              Redaction{" "}
+              {labelFromKey(passport.redactionReady ? "cleared" : "blocked")}
             </small>
           </div>
         ) : (
@@ -10661,7 +11715,7 @@ function CompliancePassportPage(props: {
         ) : (
           <ol data-testid="redaction-readiness-blockers">
             {passport.redactionBlockers.map((blocker) => (
-              <li key={blocker}>{blocker}</li>
+              <li key={blocker}>{labelTokenList(blocker)}</li>
             ))}
           </ol>
         )}
@@ -10675,7 +11729,7 @@ function CompliancePassportPage(props: {
             {passport.mandatoryItems.map((item) => (
               <li key={item.key}>
                 <span>
-                  {item.label} · {item.status}
+                  {item.label} · {labelFromKey(item.status)}
                 </span>
                 <small>{item.evidenceCount} evidence items</small>
               </li>
@@ -10694,7 +11748,7 @@ function CompliancePassportPage(props: {
                 key={`${certificate.name}-${certificate.expiresAt ?? "none"}`}
               >
                 <span>
-                  {certificate.name} · {certificate.status}
+                  {certificate.name} · {labelFromKey(certificate.status)}
                 </span>
                 <small>{certificate.expiresAt ?? "No expiry"}</small>
               </li>
@@ -10711,7 +11765,7 @@ function CompliancePassportPage(props: {
             {passport.examResults.map((exam) => (
               <li key={`${exam.examName}-${exam.dietDate ?? "none"}`}>
                 <span>
-                  {exam.examName} · {exam.resultStatus}
+                  {exam.examName} · {labelFromKey(exam.resultStatus)}
                 </span>
                 <small>{exam.dietDate ?? "No diet date"}</small>
               </li>
@@ -10728,7 +11782,7 @@ function CompliancePassportPage(props: {
             {passport.trainingTime.map((record) => (
               <li key={`${record.recordType}-${record.startsOn ?? "none"}`}>
                 <span>
-                  {record.recordType} · {record.status}
+                  {labelFromKey(record.recordType)} · {labelFromKey(record.status)}
                 </span>
                 <small>
                   {record.startsOn ?? "No start"} to {record.endsOn ?? "open"} ·{" "}
@@ -10777,7 +11831,7 @@ function TrainingTimePage(props: {
             {records.map((record) => (
               <li key={record.id}>
                 <span>
-                  {record.recordType} · {record.status}
+                  {labelFromKey(record.recordType)} · {labelFromKey(record.status)}
                 </span>
                 <small>
                   {record.startsOn} to {record.endsOn ?? "open"} ·{" "}
@@ -10814,7 +11868,7 @@ function ArcpReadinessPage(props: {
         <h2>Readiness status</h2>
         {readiness ? (
           <div data-testid="arcp-readiness-summary">
-            <strong>{readiness.status}</strong>
+            <strong>{labelFromKey(readiness.status)}</strong>
             <small>Generated {readiness.generatedAt.slice(0, 19)}</small>
           </div>
         ) : (
@@ -10928,11 +11982,12 @@ function ArcpOutcomeFormPage(props: {
         {form ? (
           <div data-testid="arcp-form-summary">
             <strong>
-              {form.formStatus} · {form.validationStatus}
+              {labelFromKey(form.formStatus)} ·{" "}
+              {labelFromKey(form.validationStatus)}
             </strong>
             <small>
               Review {form.reviewDate.slice(0, 10)} · submission{" "}
-              {form.formSubmissionId ?? "pending"}
+              {form.formSubmissionId ?? labelFromKey("pending")}
             </small>
           </div>
         ) : (
@@ -10946,7 +12001,7 @@ function ArcpOutcomeFormPage(props: {
             <strong>
               {form.outcomeCode} · {form.outcomeLabel}
             </strong>
-            <small>{form.outcomeStatus}</small>
+            <small>{labelFromKey(form.outcomeStatus)}</small>
           </div>
         ) : (
           <p className="muted">No ARCP outcome recorded.</p>
@@ -10958,11 +12013,11 @@ function ArcpOutcomeFormPage(props: {
           <ol data-testid="arcp-form-signoff">
             <li>
               <span>Signed</span>
-              <small>{form.signed ? "yes" : "no"}</small>
+              <small>{form.signed ? "Signed" : "Not signed"}</small>
             </li>
             <li>
               <span>Released</span>
-              <small>{form.released ? "yes" : "no"}</small>
+              <small>{form.released ? "Released" : "Not released"}</small>
             </li>
           </ol>
         ) : (
@@ -10999,7 +12054,7 @@ function ArcpEvidencePackagePage(props: {
         <h2>Package status</h2>
         {evidencePackage ? (
           <div data-testid="arcp-package-summary">
-            <strong>{evidencePackage.packageStatus}</strong>
+            <strong>{labelFromKey(evidencePackage.packageStatus)}</strong>
             <small>
               Review {evidencePackage.reviewDate.slice(0, 10)} · generated{" "}
               {evidencePackage.generatedAt.slice(0, 19)}
@@ -11021,9 +12076,9 @@ function ArcpEvidencePackagePage(props: {
             {evidencePackage.includedActivities.map((activity) => (
               <li key={activity.id}>
                 <span>
-                  {activity.title} · {activity.activityType}
+                  {activity.title} · {activityTypeLabel(activity.activityType)}
                 </span>
-                <small>{activity.submissionStatus}</small>
+                <small>{labelFromKey(activity.submissionStatus)}</small>
               </li>
             ))}
           </ol>
@@ -11038,7 +12093,7 @@ function ArcpEvidencePackagePage(props: {
             {evidencePackage.pdpSummary.items.map((item) => (
               <li key={item.id}>
                 <span>
-                  {item.title} · {item.status}
+                  {item.title} · {labelFromKey(item.status)}
                 </span>
                 <small>
                   Frozen in package · {item.evidenceCount} evidence ·{" "}
@@ -11098,8 +12153,10 @@ function ActivityRevisionHistoryPage(props: {
           <div data-testid="activity-revision-subject">
             <strong>{activity.title}</strong>
             <small>
-              {activity.activityType} · {activity.submissionStatus} · redaction{" "}
-              {activity.redactionStatus} · revisions {revisions.length}
+              {activityTypeLabel(activity.activityType)} ·{" "}
+              {labelFromKey(activity.submissionStatus)} · Redaction{" "}
+              {labelFromKey(activity.redactionStatus)} · Revisions{" "}
+              {revisions.length}
             </small>
           </div>
         )}
@@ -11113,15 +12170,15 @@ function ActivityRevisionHistoryPage(props: {
             {revisions.map((revision) => (
               <li key={revision.id}>
                 <span>
-                  {revision.changeType} #{revision.revisionNumber}
+                  {labelFromKey(revision.changeType)} #{revision.revisionNumber}
                 </span>
                 <small>
-                  {revision.changeReason ?? "No reason"} · changed by{" "}
-                  {revision.changedByUserId} ·{" "}
+                  {revision.changeReason ?? "No reason"} · Changed by{" "}
+                  {labelFromKey(revision.changedByUserId)} ·{" "}
                   {revision.createdAt.slice(0, 19)}
                 </small>
                 <small>
-                  before {revisionSnapshotSummary(revision.before)} · after{" "}
+                  Before {revisionSnapshotSummary(revision.before)} · After{" "}
                   {revisionSnapshotSummary(revision.after)}
                 </small>
               </li>
@@ -11139,7 +12196,7 @@ function revisionSnapshotSummary(snapshot: Record<string, unknown>) {
     typeof snapshot.summary === "string" ? snapshot.summary : "no summary";
   const redactionStatus =
     typeof snapshot.redactionStatus === "string"
-      ? ` · redaction ${snapshot.redactionStatus}`
+      ? ` · Redaction ${labelFromKey(snapshot.redactionStatus)}`
       : "";
 
   return `${title} · ${summary}${redactionStatus}`;
@@ -11187,8 +12244,8 @@ function ActivityCurriculumMappingsPage(props: {
           <div data-testid="activity-mapping-row-subject">
             <strong>{activity.title}</strong>
             <small>
-              {activity.activityType} · curriculum{" "}
-              {activity.curriculumNodeIds.join(", ") || "none"} · mapping rows{" "}
+              {activityTypeLabel(activity.activityType)} · Curriculum{" "}
+              {activity.curriculumNodeIds.map(labelFromKey).join(", ") || "None"} · Mapping rows{" "}
               {mappings.length}
             </small>
           </div>
@@ -11203,17 +12260,18 @@ function ActivityCurriculumMappingsPage(props: {
             {mappings.map((mapping) => (
               <li key={mapping.id}>
                 <span>
-                  {mapping.curriculumNodeId} · {mapping.status}
+                  {labelFromKey(mapping.curriculumNodeId)} ·{" "}
+                  {labelFromKey(mapping.status)}
                 </span>
                 <small>
-                  {mapping.mappingSource} · confidence{" "}
-                  {mapping.confidence ?? "unknown"} ·{" "}
+                  Source {labelFromKey(mapping.mappingSource)} · Confidence{" "}
+                  {mapping.confidence ?? "unknown"} · Curriculum version{" "}
                   {mapping.curriculumVersionId}
                 </small>
                 <small>
-                  mapped by {mapping.mappedByUserId ?? "unknown"}
+                  Mapped by {labelOptionalKey(mapping.mappedByUserId, "Unknown")}
                   {mapping.verifiedByUserId
-                    ? ` · verified by ${mapping.verifiedByUserId}`
+                    ? ` · Verified by ${labelFromKey(mapping.verifiedByUserId)}`
                     : ""}
                   {mapping.notes ? ` · ${mapping.notes}` : ""}
                 </small>
@@ -11281,11 +12339,14 @@ function ActivityAiCheckPage(props: {
           <div data-testid="activity-ai-check-subject">
             <strong>{activity.title}</strong>
             <small>
-              {activity.activityType} · redaction {activity.redactionStatus} ·{" "}
-              curriculum mappings {activity.curriculumNodeIds.length}
+              {activityTypeLabel(activity.activityType)} · Redaction{" "}
+              {labelFromKey(activity.redactionStatus)} · Curriculum mappings{" "}
+              {activity.curriculumNodeIds.length}
             </small>
             {activity.curriculumNodeIds.length > 0 ? (
-              <small>{activity.curriculumNodeIds.join(", ")}</small>
+              <small>
+                {activity.curriculumNodeIds.map(labelFromKey).join(", ")}
+              </small>
             ) : null}
           </div>
         )}
@@ -11299,16 +12360,19 @@ function ActivityAiCheckPage(props: {
             {props.redactionFindings.map((finding) => (
               <li key={finding.id}>
                 <span>
-                  {finding.findingType} · {finding.severity} · {finding.status}
+                  Finding type {labelFromKey(finding.findingType)} · Severity{" "}
+                  {labelFromKey(finding.severity)} · Status{" "}
+                  {labelFromKey(finding.status)}
                 </span>
                 <small>
-                  {finding.suggestedReplacement} · {finding.activityId}
+                  Suggested replacement {finding.suggestedReplacement} · Activity
+                  ID {finding.activityId}
                 </small>
                 {finding.reviewedByUserId ? (
                   <small>
-                    {finding.reviewedByUserId}
+                    Reviewer {labelFromKey(finding.reviewedByUserId)}
                     {finding.reviewedAt
-                      ? ` · ${finding.reviewedAt.slice(0, 19)}`
+                      ? ` · Reviewed at ${finding.reviewedAt.slice(0, 19)}`
                       : ""}
                   </small>
                 ) : null}
@@ -11370,10 +12434,10 @@ function ActivitySuggestedMappingsPage(props: {
           <div data-testid="activity-mapping-subject">
             <strong>{activity.title}</strong>
             <small>
-              {activity.activityType} · curriculum mappings{" "}
+              {activityTypeLabel(activity.activityType)} · Curriculum mappings{" "}
               {activity.curriculumNodeIds.length}
               {activity.curriculumNodeIds.length > 0
-                ? ` · curriculum ${activity.curriculumNodeIds.join(", ")}`
+                ? ` · Curriculum ${activity.curriculumNodeIds.map(labelFromKey).join(", ")}`
                 : ""}
             </small>
           </div>
@@ -11388,15 +12452,17 @@ function ActivitySuggestedMappingsPage(props: {
             {mappingSuggestions.map((suggestion) => (
               <li key={suggestion.id}>
                 <span>
-                  {suggestion.suggestionType} · {suggestion.status}
+                  Suggestion type {labelFromKey(suggestion.suggestionType)} ·
+                  Status {labelFromKey(suggestion.status)}
                 </span>
                 <small>
-                  {suggestion.label} · confidence {suggestion.confidence}
+                  Suggestion label {suggestion.label} · Confidence{" "}
+                  {suggestion.confidence}
                 </small>
                 {suggestion.reviewedByUserId ? (
                   <small>
-                    review {suggestion.reviewedByUserId} ·{" "}
-                    {suggestion.reviewedAt ?? "no timestamp"}
+                    Reviewer {labelFromKey(suggestion.reviewedByUserId)} ·{" "}
+                    Reviewed at {suggestion.reviewedAt ?? "No timestamp"}
                   </small>
                 ) : null}
               </li>
@@ -11450,8 +12516,8 @@ function PdpCurriculumMappingsPage(props: {
           <div data-testid="pdp-mapping-subject">
             <strong>{item.title}</strong>
             <small>
-              {item.status} · priority {item.priority} · curriculum{" "}
-              {item.curriculumNodeIds.join(", ") || "none"} · mappings{" "}
+              {labelFromKey(item.status)} · Priority {labelFromKey(item.priority)} · Curriculum{" "}
+              {item.curriculumNodeIds.map(labelFromKey).join(", ") || "None"} · Mappings{" "}
               {mappings.length}
             </small>
             {item.objective ? <small>{item.objective}</small> : null}
@@ -11467,11 +12533,12 @@ function PdpCurriculumMappingsPage(props: {
             {mappings.map((mapping) => (
               <li key={mapping.id}>
                 <span>
-                  {mapping.curriculumNodeId} · {mapping.status}
+                  {labelFromKey(mapping.curriculumNodeId)} ·{" "}
+                  {labelFromKey(mapping.status)}
                 </span>
                 <small>
-                  mapped by {mapping.mappedByUserId ?? "unknown"} · source{" "}
-                  {String(mapping.metadata?.source ?? "unknown")}
+                  Mapped by {labelOptionalKey(mapping.mappedByUserId, "Unknown")} · Mapping source{" "}
+                  {labelFromKey(String(mapping.metadata?.source ?? "unknown"))}
                 </small>
               </li>
             ))}
@@ -11493,7 +12560,7 @@ function PdpReviewSummaryPanel(props: { summary: PdpReviewSummary | null }) {
           {props.summary.items.map((item) => (
             <li key={item.id}>
               <span>
-                {item.title} · {item.status}
+                {item.title} · {labelFromKey(item.status)}
               </span>
               <small>
                 {item.evidenceCount} evidence · {item.openActionCount} open
@@ -11535,10 +12602,12 @@ function ArcpReviewerNotesPage(props: {
             {props.notes.map((note) => (
               <li key={note.id}>
                 <span>
-                  {note.noteText} · {note.visibility}
+                  {labelEmbeddedKeys(note.noteText)} ·{" "}
+                  {labelFromKey(note.visibility)}
                 </span>
                 <small>
-                  {note.reviewerUserId} · {note.createdAt.slice(0, 19)}
+                  {labelFromKey(note.reviewerUserId)} ·{" "}
+                  {note.createdAt.slice(0, 19)}
                 </small>
               </li>
             ))}
@@ -11594,10 +12663,10 @@ function ArcpActionItemsPage(props: {
             {props.actionItems.map((item) => (
               <li key={item.id}>
                 <span>
-                  {item.title} · {item.status}
+                  {item.title} · {labelFromKey(item.status)}
                 </span>
                 <small>
-                  {item.assignedToUserId}
+                  {labelFromKey(item.assignedToUserId)}
                   {item.dueDate ? ` · ${item.dueDate}` : ""}
                 </small>
               </li>
@@ -11651,10 +12720,10 @@ function ArcpProfilePromptsPage(props: {
             {props.prompts.map((prompt) => (
               <li key={prompt.id}>
                 <span>
-                  {prompt.title} · {prompt.status}
+                  {prompt.title} · {labelFromKey(prompt.status)}
                 </span>
                 <small>
-                  {prompt.assignedToUserId}
+                  {labelFromKey(prompt.assignedToUserId)}
                   {prompt.dueDate ? ` · ${prompt.dueDate}` : ""}
                 </small>
               </li>
@@ -11731,16 +12800,18 @@ function NotificationsPage(props: {
             {props.notifications.map((notification) => (
               <li key={notification.id}>
                 <span>
-                  {notification.title} · {notification.status}
+                  {notification.title} · {labelFromKey(notification.status)}
                 </span>
                 <small>
-                  {notification.channel} ·{" "}
-                  {notification.templateKey ?? notification.notificationType} ·{" "}
+                  {labelFromKey(notification.channel)} ·{" "}
+                  {labelFromKey(
+                    notification.templateKey ?? notification.notificationType,
+                  )} ·{" "}
                   {notification.subject ?? notification.title} ·{" "}
                   {notification.recipientEmail ??
                     notification.recipientPhone ??
                     "user"}{" "}
-                  · {notification.sentAt ? "sent" : "not sent"}
+                  · {notification.sentAt ? labelFromKey("sent") : "Not sent"}
                 </small>
               </li>
             ))}
@@ -11756,10 +12827,10 @@ function NotificationsPage(props: {
             {props.templates.map((template) => (
               <li key={template.id}>
                 <span>
-                  {template.key} · {template.channel}
+                  {labelFromKey(template.key)} · {labelFromKey(template.channel)}
                 </span>
                 <small>
-                  {template.subjectTemplate} · {template.status}
+                  {template.subjectTemplate} · {labelFromKey(template.status)}
                 </small>
               </li>
             ))}
@@ -11839,11 +12910,13 @@ function AdminNotificationsPage(props: {
             {props.notifications.map((notification) => (
               <li key={notification.id}>
                 <span>
-                  {notification.title} · {notification.status}
+                  {notification.title} · {labelFromKey(notification.status)}
                 </span>
                 <small>
-                  {notification.channel} ·{" "}
-                  {notification.templateKey ?? notification.notificationType} ·{" "}
+                  {labelFromKey(notification.channel)} ·{" "}
+                  {labelFromKey(
+                    notification.templateKey ?? notification.notificationType,
+                  )} ·{" "}
                   {notification.body ??
                     notification.subject ??
                     notification.title}
@@ -11865,10 +12938,10 @@ function AdminNotificationsPage(props: {
             {deliveryEvents.map((event) => (
               <li key={event.id}>
                 <span>
-                  {event.eventType} · {event.workflowKey}
+                  {labelFromKey(event.eventType)} · {labelFromKey(event.workflowKey)}
                 </span>
                 <small>
-                  {event.resourceType} · {event.resourceId}
+                  {labelFromKey(event.resourceType)} · {event.resourceId}
                 </small>
               </li>
             ))}
@@ -11943,7 +13016,7 @@ function AdminNotificationTemplatesPage(props: {
               >
                 {props.templates.map((template) => (
                   <option key={template.id} value={template.id}>
-                    {template.key} · {template.channel}
+                    {labelFromKey(template.key)} · {labelFromKey(template.channel)}
                   </option>
                 ))}
               </select>
@@ -11970,8 +13043,8 @@ function AdminNotificationTemplatesPage(props: {
                 value={status}
                 onChange={(event) => setStatus(event.currentTarget.value)}
               >
-                <option value="active">active</option>
-                <option value="inactive">inactive</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
               </select>
             </label>
             <div data-testid="notification-template-preview">
@@ -12000,11 +13073,11 @@ function AdminNotificationTemplatesPage(props: {
             {props.templates.map((template) => (
               <li key={template.id}>
                 <span>
-                  {template.key} · {template.channel}
+                  {labelFromKey(template.key)} · {labelFromKey(template.channel)}
                 </span>
                 <small>
                   {template.subjectTemplate} · {template.bodyTemplate} ·{" "}
-                  {template.status}
+                  {labelFromKey(template.status)}
                 </small>
               </li>
             ))}
@@ -12091,13 +13164,14 @@ function NotificationPreferencesPage(props: {
             {props.preferences.map((preference) => (
               <li key={preference.id}>
                 <span>
-                  {preference.notificationType} ·{" "}
+                  {labelFromKey(preference.notificationType)} ·{" "}
                   {preference.inAppEnabled ? "in-app on" : "in-app off"}
                 </span>
                 <small>
-                  {preference.emailEnabled ? "email on" : "email off"} ·{" "}
-                  {preference.smsEnabled ? "sms on" : "sms off"} ·{" "}
-                  {preference.digestFrequency} digest · {preference.status}
+                  Email {preference.emailEnabled ? "on" : "off"} · SMS{" "}
+                  {preference.smsEnabled ? "on" : "off"} ·{" "}
+                  {labelFromKey(preference.digestFrequency)} digest ·{" "}
+                  {labelFromKey(preference.status)}
                 </small>
               </li>
             ))}
@@ -12152,13 +13226,14 @@ function AdminNotificationPreferencesPage(props: {
             {props.preferences.map((preference) => (
               <li key={preference.id}>
                 <span>
-                  {preference.notificationType} ·{" "}
+                  {labelFromKey(preference.notificationType)} ·{" "}
                   {preference.inAppEnabled ? "in-app on" : "in-app off"}
                 </span>
                 <small>
-                  {preference.emailEnabled ? "email on" : "email off"} ·{" "}
-                  {preference.smsEnabled ? "sms on" : "sms off"} ·{" "}
-                  {preference.digestFrequency} digest · {preference.status}
+                  Email {preference.emailEnabled ? "on" : "off"} · SMS{" "}
+                  {preference.smsEnabled ? "on" : "off"} ·{" "}
+                  {labelFromKey(preference.digestFrequency)} digest ·{" "}
+                  {labelFromKey(preference.status)}
                 </small>
               </li>
             ))}
@@ -12220,7 +13295,8 @@ function ReminderGenerationPage(props: {
             {reminders.map((notification) => (
               <li key={notification.id}>
                 <span>
-                  {notification.notificationType} · {notification.status}
+                  {labelFromKey(notification.notificationType)} ·{" "}
+                  {labelFromKey(notification.status)}
                 </span>
                 <small>{notification.title}</small>
               </li>
@@ -12275,10 +13351,11 @@ function TaskCentrePage(props: {
             {props.tasks.map((task) => (
               <li key={task.id}>
                 <span>
-                  {task.title} · {task.status}
+                  {task.title} · {labelFromKey(task.status)}
                 </span>
                 <small>
-                  {task.taskType} · {task.priority} · {task.assignedToUserId}
+                  {labelFromKey(task.taskType)} · {labelFromKey(task.priority)} ·{" "}
+                  {labelFromKey(task.assignedToUserId)}
                 </small>
               </li>
             ))}
@@ -12294,9 +13371,9 @@ function TaskCentrePage(props: {
             {props.rules.map((rule) => (
               <li key={rule.id}>
                 <span>
-                  {rule.ruleKey} · {rule.status}
+                  {labelFromKey(rule.ruleKey)} · {labelFromKey(rule.status)}
                 </span>
-                <small>{rule.triggerEventType}</small>
+                <small>{labelFromKey(rule.triggerEventType)}</small>
               </li>
             ))}
           </ol>
@@ -12311,10 +13388,10 @@ function TaskCentrePage(props: {
             {props.events.map((event) => (
               <li key={event.id}>
                 <span>
-                  {event.eventType} · {event.workflowKey}
+                  {labelFromKey(event.eventType)} · {labelFromKey(event.workflowKey)}
                 </span>
                 <small>
-                  {event.resourceType} · {event.resourceId}
+                  {labelFromKey(event.resourceType)} · {event.resourceId}
                 </small>
               </li>
             ))}
@@ -12438,7 +13515,7 @@ function ImportAdminPage(props: {
       <section className="panel" aria-label="Migration state">
         <h2>Migration state</h2>
         <div data-testid="migration-state">
-          <strong>{state?.portfolioStatus ?? "unknown"}</strong>
+          <strong>{labelFromKey(state?.portfolioStatus ?? "unknown")}</strong>
           <small>Portfolio migration mode</small>
         </div>
       </section>
@@ -12451,9 +13528,9 @@ function ImportAdminPage(props: {
             {state.templates.map((template) => (
               <li key={template.id}>
                 <span>
-                  {template.name} · {template.status}
+                  {template.name} · {labelFromKey(template.status)}
                 </span>
-                <small>{template.importType}</small>
+                <small>{labelFromKey(template.importType)}</small>
               </li>
             ))}
           </ol>
@@ -12468,9 +13545,9 @@ function ImportAdminPage(props: {
             {state.batches.map((batch) => (
               <li key={batch.id}>
                 <span>
-                  {batch.importType} · {batch.status}
+                  {labelFromKey(batch.importType)} · {labelFromKey(batch.status)}
                 </span>
-                <small>{batch.sourceSystem}</small>
+                <small>{labelFromKey(batch.sourceSystem)}</small>
               </li>
             ))}
           </ol>
@@ -12485,10 +13562,11 @@ function ImportAdminPage(props: {
             {state.rows.map((row) => (
               <li key={row.id}>
                 <span>
-                  {row.sourceIdentifier} · {row.importStatus}
+                  {row.sourceIdentifier} · {labelFromKey(row.importStatus)}
                 </span>
                 <small>
-                  {row.validationStatus} · {row.targetResourceType ?? "none"}
+                  {labelFromKey(row.validationStatus)} ·{" "}
+                  {labelFromKey(row.targetResourceType ?? "none")}
                 </small>
               </li>
             ))}
@@ -12504,11 +13582,11 @@ function ImportAdminPage(props: {
             {state.errorRows.map((row) => (
               <li key={row.id}>
                 <span>
-                  {row.sourceIdentifier} · {row.importStatus}
+                  {row.sourceIdentifier} · {labelFromKey(row.importStatus)}
                 </span>
-                <strong>{row.validationStatus}</strong>
+                <strong>{labelFromKey(row.validationStatus)}</strong>
                 <small>
-                  row {row.rowNumber ?? "unknown"} ·{" "}
+                  Row number {row.rowNumber ?? "Unknown"} ·{" "}
                   {row.errorMessage ?? "Import row failed validation."}
                 </small>
               </li>
@@ -12525,12 +13603,13 @@ function ImportAdminPage(props: {
             {state.retentionPolicies.map((policy) => (
               <li key={policy.id}>
                 <span>
-                  {policy.resourceType} · {policy.status}
+                  {labelFromKey(policy.resourceType)} · {labelFromKey(policy.status)}
                 </span>
                 <small>
-                  retain {policy.retentionPeriodMonths} months · archive{" "}
-                  {policy.archiveAfterMonths ?? "none"} · delete{" "}
-                  {policy.deleteAfterMonths ?? "none"} · {policy.legalBasis}
+                  Retain for {policy.retentionPeriodMonths} months · Archive after{" "}
+                  {policy.archiveAfterMonths ?? "None"} months · Delete after{" "}
+                  {policy.deleteAfterMonths ?? "None"} months ·{" "}
+                  {labelFromKey(policy.legalBasis)}
                 </small>
               </li>
             ))}
@@ -12567,7 +13646,7 @@ function MigrationPage(props: {
       <section className="panel" aria-label="Migration mode">
         <h2>Migration mode</h2>
         <div data-testid="dedicated-migration-state">
-          <strong>{props.state?.portfolioStatus ?? "unknown"}</strong>
+          <strong>{labelFromKey(props.state?.portfolioStatus ?? "unknown")}</strong>
           <small>Portfolio migration mode</small>
         </div>
       </section>
@@ -12580,9 +13659,9 @@ function MigrationPage(props: {
             {batches.map((batch) => (
               <li key={batch.id}>
                 <span>
-                  {batch.importType} · {batch.status}
+                  {labelFromKey(batch.importType)} · {labelFromKey(batch.status)}
                 </span>
-                <small>{batch.sourceSystem}</small>
+                <small>{labelFromKey(batch.sourceSystem)}</small>
               </li>
             ))}
           </ol>
@@ -12597,10 +13676,11 @@ function MigrationPage(props: {
             {rows.map((row) => (
               <li key={row.id}>
                 <span>
-                  {row.sourceIdentifier} · {row.importStatus}
+                  {row.sourceIdentifier} · {labelFromKey(row.importStatus)}
                 </span>
                 <small>
-                  {row.validationStatus} · {row.targetResourceType ?? "none"}
+                  {labelFromKey(row.validationStatus)} ·{" "}
+                  {labelFromKey(row.targetResourceType ?? "none")}
                 </small>
               </li>
             ))}
@@ -12632,7 +13712,7 @@ function RetentionPage(props: {
       <section className="panel" aria-label="Retention migration state">
         <h2>Migration state</h2>
         <div data-testid="retention-migration-state">
-          <strong>{props.state?.portfolioStatus ?? "unknown"}</strong>
+          <strong>{labelFromKey(props.state?.portfolioStatus ?? "unknown")}</strong>
           <small>Portfolio migration mode</small>
         </div>
       </section>
@@ -12645,12 +13725,13 @@ function RetentionPage(props: {
             {policies.map((policy) => (
               <li key={policy.id}>
                 <span>
-                  {policy.resourceType} · {policy.status}
+                  {labelFromKey(policy.resourceType)} · {labelFromKey(policy.status)}
                 </span>
                 <small>
-                  retain {policy.retentionPeriodMonths} months · archive{" "}
-                  {policy.archiveAfterMonths ?? "none"} · delete{" "}
-                  {policy.deleteAfterMonths ?? "none"} · {policy.legalBasis}
+                  Retain for {policy.retentionPeriodMonths} months · Archive after{" "}
+                  {policy.archiveAfterMonths ?? "None"} months · Delete after{" "}
+                  {policy.deleteAfterMonths ?? "None"} months ·{" "}
+                  {labelFromKey(policy.legalBasis)}
                 </small>
               </li>
             ))}
@@ -12724,7 +13805,7 @@ function ArchiveJobsPage(props: {
             {props.jobs.map((job) => (
               <li key={job.id}>
                 <span>
-                  {job.resourceType} · {job.status}
+                  {labelFromKey(job.resourceType)} · {labelFromKey(job.status)}
                 </span>
                 <small>
                   {job.resourceId} · policy {job.policyId ?? "none"}
@@ -12773,7 +13854,7 @@ function ExamAdminPage(props: {
             {state.examTypes.map((examType) => (
               <li key={examType.id}>
                 <span>
-                  {examType.code} · {examType.status}
+                  {examType.code} · {labelFromKey(examType.status)}
                 </span>
                 <small>{examType.name}</small>
               </li>
@@ -12790,7 +13871,7 @@ function ExamAdminPage(props: {
             {state.examDiets.map((diet) => (
               <li key={diet.id}>
                 <span>
-                  {diet.dietLabel} · {diet.status}
+                  {diet.dietLabel} · {labelFromKey(diet.status)}
                 </span>
                 <small>{diet.examDate ?? "No date"}</small>
               </li>
@@ -12807,10 +13888,11 @@ function ExamAdminPage(props: {
             {state.examResults.map((result) => (
               <li key={result.id}>
                 <span>
-                  {result.examName} · {result.resultStatus}
+                  {result.examName} · {labelFromKey(result.resultStatus)}
                 </span>
                 <small>
-                  {result.score ?? "No score"} · {result.sourceReference}
+                  Score {result.score ?? "No score"} · Source reference{" "}
+                  {result.sourceReference}
                 </small>
               </li>
             ))}
@@ -12860,7 +13942,7 @@ function MandatoryEvidenceAdminPage(props: {
             {state.mandatoryEvidenceItems.map((item) => (
               <li key={item.id}>
                 <span>
-                  {item.name} · {item.status}
+                  {item.name} · {labelFromKey(item.status)}
                 </span>
                 <small>
                   {item.renewalIntervalMonths ?? "No"} month renewal
@@ -12880,10 +13962,10 @@ function MandatoryEvidenceAdminPage(props: {
               <li key={certificate.id}>
                 <span>
                   {certificate.certificateName} ·{" "}
-                  {certificate.verificationStatus}
+                  {labelFromKey(certificate.verificationStatus)}
                 </span>
                 <small>
-                  {certificate.provider ?? "No provider"} ·{" "}
+                  Provider {certificate.provider ?? "No provider"} · Expires on{" "}
                   {certificate.expiresOn ?? "No expiry"}
                 </small>
               </li>
@@ -12922,17 +14004,21 @@ function ImportedCaseReviewPage(props: {
               return (
                 <li key={item.activity.id}>
                   <span>
-                    {item.activity.title} · {item.activity.submissionStatus}
+                    {item.activity.title} ·{" "}
+                    {labelFromKey(item.activity.submissionStatus)}
                   </span>
                   <small>
-                    {item.activity.summary ?? "No summary"} ·{" "}
-                    {item.provenance.sourceSystem} · hash{" "}
+                    Summary {item.activity.summary ?? "No summary"} · Source system{" "}
+                    {labelFromKey(item.provenance.sourceSystem)} · Source reference hash{" "}
                     {item.provenance.sourceReferenceHash.slice(0, 12)}
                   </small>
                   <small>
                     Data sharing{" "}
-                    {item.activity.body?.dataSharingAgreementStatus ?? "active"}{" "}
-                    · Trainee review {reviewed ? "reviewed" : "pending"}
+                    {labelFromKey(
+                      item.activity.body?.dataSharingAgreementStatus ?? "active",
+                    )}{" "}
+                    · Trainee review{" "}
+                    {labelFromKey(reviewed ? "reviewed" : "pending")}
                     {reviewed
                       ? ` · ${item.activity.body?.traineeReviewedAt?.slice(0, 10) ?? ""}`
                       : ""}
@@ -13032,10 +14118,11 @@ function HospitalTransferPage(props: {
             {props.syncRuns.map((run) => (
               <li key={run.id}>
                 <span>
-                  {run.syncType} · {run.status}
+                  {labelFromKey(run.syncType)} · {labelFromKey(run.status)}
                 </span>
                 <small>
-                  Processed {run.recordsProcessed} · Failed {run.recordsFailed}
+                  Processed records {run.recordsProcessed} · Failed records{" "}
+                  {run.recordsFailed}
                 </small>
               </li>
             ))}
@@ -13051,10 +14138,12 @@ function HospitalTransferPage(props: {
             {props.importedCases.map((item) => (
               <li key={item.activity.id}>
                 <span>
-                  {item.activity.title} · {item.activity.submissionStatus}
+                  {item.activity.title} ·{" "}
+                  {labelFromKey(item.activity.submissionStatus)}
                 </span>
                 <small>
-                  {item.provenance.sourceSystem} ·{" "}
+                  Source system {labelFromKey(item.provenance.sourceSystem)} ·{" "}
+                  Source reference hash{" "}
                   {item.provenance.sourceReferenceHash.slice(0, 12)}
                   {item.activity.body?.dataSharingAgreementStatus === "disabled"
                     ? ` · Revoked ${item.activity.body.revokedAt?.slice(0, 10) ?? ""}`
@@ -13074,7 +14163,8 @@ function HospitalTransferPage(props: {
             {props.mcpInvocations.map((invocation) => (
               <li key={invocation.id}>
                 <span>
-                  {invocation.toolId} · {invocation.status}
+                  {labelFromKey(invocation.toolId)} ·{" "}
+                  {labelFromKey(invocation.status)}
                 </span>
                 <small>
                   {invocation.humanApprovalRequired
@@ -13333,12 +14423,13 @@ function HospitalIntegrationPage(props: {
             {props.integrationConnections.map((connection) => (
               <li key={connection.id}>
                 <span>
-                  {connection.vendorName} · {connection.connectionType} ·{" "}
-                  {connection.status}
+                  {connection.vendorName} ·{" "}
+                  {labelFromKey(connection.connectionType)} ·{" "}
+                  {labelFromKey(connection.status)}
                 </span>
                 <small>
-                  {connection.protocol}
-                  {connection.baseUrl ? ` · ${connection.baseUrl}` : ""}
+                  Protocol {labelFromKey(connection.protocol)}
+                  {connection.baseUrl ? ` · Base URL ${connection.baseUrl}` : ""}
                 </small>
               </li>
             ))}
@@ -13358,10 +14449,12 @@ function HospitalIntegrationPage(props: {
               return (
                 <li key={session.id}>
                   <span>
-                    {connection?.vendorName ?? "SMART EHR"} · {session.status}
+                    {connection?.vendorName ?? "SMART EHR"} ·{" "}
+                    {labelFromKey(session.status)}
                   </span>
                   <small>
-                    {session.launchContext} · {session.scope.join(", ")}
+                    Launch context {session.launchContext} · Scope{" "}
+                    {session.scope.map(labelFromKey).join(", ")}
                   </small>
                 </li>
               );
@@ -13378,11 +14471,13 @@ function HospitalIntegrationPage(props: {
             {props.sourceResourceReferences.map((reference) => (
               <li key={reference.id}>
                 <span>
-                  {reference.resourceType} ·{" "}
+                  Resource type {labelFromKey(reference.resourceType)} ·
+                  External resource hash{" "}
                   {reference.externalResourceIdHash.slice(0, 12)}
                 </span>
                 <small>
-                  {reference.resourceVersion ?? "unversioned"} ·{" "}
+                  Resource version {reference.resourceVersion ?? "unversioned"}{" "}
+                  · Provenance resource{" "}
                   {typeof reference.metadata?.provenanceResource === "string"
                     ? reference.metadata.provenanceResource
                     : "FHIR provenance"}
@@ -13506,14 +14601,20 @@ function HospitalIntegrationPage(props: {
             {props.dataSharingAgreements.map((agreement) => (
               <li key={agreement.id}>
                 <span>
-                  {agreement.agreementType} · {agreement.status}
+                  {labelFromKey(agreement.agreementType)} ·{" "}
+                  {labelFromKey(agreement.status)}
                 </span>
                 <small>
-                  Allows {agreement.allowedDataCategories.join(", ")} ·
-                  Prohibits{" "}
-                  {agreement.prohibitedDataCategories.join(", ") || "none"} ·
-                  from {agreement.effectiveFrom}
-                  {agreement.effectiveTo ? ` to ${agreement.effectiveTo}` : ""}
+                  Allows{" "}
+                  {agreement.allowedDataCategories.map(labelFromKey).join(", ")}{" "}
+                  · Prohibits{" "}
+                  {agreement.prohibitedDataCategories.map(labelFromKey).join(
+                    ", ",
+                  ) || "none"}{" "}
+                  · Effective from {agreement.effectiveFrom}
+                  {agreement.effectiveTo
+                    ? ` · Effective to ${agreement.effectiveTo}`
+                    : ""}
                 </small>
                 <small>
                   {typeof agreement.metadata?.renewedFromAgreementId ===
@@ -13521,7 +14622,9 @@ function HospitalIntegrationPage(props: {
                     ? `Renewed from ${agreement.metadata.renewedFromAgreementId.slice(0, 8)} · `
                     : ""}
                   {typeof agreement.metadata?.reviewedByUserId === "string"
-                    ? `Reviewed by ${agreement.metadata.reviewedByUserId}`
+                    ? `Reviewed by ${labelFromKey(
+                        agreement.metadata.reviewedByUserId,
+                      )}`
                     : "Lifecycle review pending"}
                 </small>
               </li>
@@ -13538,11 +14641,13 @@ function HospitalIntegrationPage(props: {
             {props.lmsAttendanceImports.map((item) => (
               <li key={item.activity.id}>
                 <span>
-                  {item.session.title} · {item.attendance.attendanceStatus}
+                  {item.session.title} ·{" "}
+                  {labelFromKey(item.attendance.attendanceStatus)}
                 </span>
                 <small>
-                  {item.session.sourceSystem} ·{" "}
-                  {item.session.scheduledStartAt.slice(0, 10)} ·{" "}
+                  Source system {labelFromKey(item.session.sourceSystem)} ·
+                  Session date {item.session.scheduledStartAt.slice(0, 10)} ·
+                  Source reference hash{" "}
                   {item.provenance.sourceReferenceHash.slice(0, 12)}
                 </small>
               </li>
@@ -13559,13 +14664,15 @@ function HospitalIntegrationPage(props: {
             {props.hrPlacementImports.map((item) => (
               <li key={item.placement.id}>
                 <span>
-                  {item.placement.placementTitle} · {item.placement.status}
+                  {item.placement.placementTitle} ·{" "}
+                  {labelFromKey(item.placement.status)}
                 </span>
                 <small>
-                  {item.provenance.sourceSystem} · {item.placement.startsOn}
+                  Source system {labelFromKey(item.provenance.sourceSystem)} ·
+                  Placement dates {item.placement.startsOn}
                   {item.placement.endsOn ? ` to ${item.placement.endsOn}` : ""}
-                  {" · "}
-                  {item.placement.ltftPercent}% LTFT
+                  {" · LTFT "}
+                  {item.placement.ltftPercent}%
                 </small>
               </li>
             ))}
@@ -13581,10 +14688,11 @@ function HospitalIntegrationPage(props: {
             {props.serviceAccounts.map((account) => (
               <li key={account.id}>
                 <span>
-                  {account.name} · {account.status}
+                  {account.name} · {labelFromKey(account.status)}
                 </span>
                 <small>
-                  {account.tokenStatus} · {account.scopes.join(", ")}
+                  {labelFromKey(account.tokenStatus)} ·{" "}
+                  {account.scopes.map(labelFromKey).join(", ")}
                   {account.lastRotatedAt
                     ? ` · Last rotated ${account.lastRotatedAt.slice(0, 10)}`
                     : ""}
@@ -13628,10 +14736,13 @@ function HospitalIntegrationPage(props: {
             {props.externalIdentityLinks.map((link) => (
               <li key={link.id}>
                 <span>
-                  {link.userId} · {link.status}
+                  {labelFromKey(link.userId)} · {labelFromKey(link.status)}
                 </span>
                 <small>
-                  {link.externalIdentifierType ?? "external_user_id"} ·{" "}
+                  {labelFromKey(
+                    link.externalIdentifierType ?? "external_user_id",
+                  )}{" "}
+                  ·{" "}
                   {link.externalIdentifierValue ?? link.externalUserId}
                   {link.verifiedAt
                     ? ` · Verified ${link.verifiedAt.slice(0, 10)}`
@@ -13719,11 +14830,13 @@ function McpManagementPage(props: {
             {props.clients.map((client) => (
               <li key={client.id}>
                 <span>
-                  {client.name} · {client.clientType} · {client.status}
+                  {client.name} · {labelFromKey(client.clientType)} ·{" "}
+                  {labelFromKey(client.status)}
                 </span>
                 <small>
-                  Owner {client.ownerUserId ?? "unassigned"} · scopes{" "}
-                  {client.allowedScopes.join(", ")}
+                  Owner {labelOptionalKey(client.ownerUserId, "Unassigned")} ·
+                  Scopes{" "}
+                  {client.allowedScopes.map(labelFromKey).join(", ")}
                 </small>
                 <button
                   type="button"
@@ -13746,7 +14859,8 @@ function McpManagementPage(props: {
             {props.tools.map((tool) => (
               <li key={tool.id}>
                 <span>
-                  {tool.toolName} · {tool.riskLevel} · {tool.status}
+                  {labelFromKey(tool.toolName)} ·{" "}
+                  {labelFromKey(tool.riskLevel)} · {labelFromKey(tool.status)}
                 </span>
                 <small>
                   {tool.requiresHumanApproval
@@ -13783,11 +14897,12 @@ function McpManagementPage(props: {
                 <li key={permission.id}>
                   <span>
                     {client?.name ?? "MCP client"} ·{" "}
-                    {tool?.toolName ?? "MCP tool"}
+                    {tool ? labelFromKey(tool.toolName) : "MCP tool"}
                   </span>
                   <small>
-                    {permission.permissionKey} · {permission.scopeType} ·{" "}
-                    {permission.status}
+                    {labelFromKey(permission.permissionKey)} ·{" "}
+                    {labelFromKey(permission.scopeType)} ·{" "}
+                    {labelFromKey(permission.status)}
                   </small>
                 </li>
               );
@@ -13982,8 +15097,8 @@ function OrganisationGovernancePage(props: {
           {governance.organisations.map((organisation) => (
             <li key={organisation.id}>
               <span>
-                {organisation.name} · {organisation.organisationType} ·{" "}
-                {organisation.status}
+                {organisation.name} · {labelFromKey(organisation.organisationType)} ·{" "}
+                {labelFromKey(organisation.status)}
               </span>
               <small>
                 {organisation.slug} · {organisation.countryCode}
@@ -14010,7 +15125,8 @@ function OrganisationGovernancePage(props: {
                   {child?.name ?? edge.childOrganisationId}
                 </span>
                 <small>
-                  {edge.relationshipType} · {edge.status}
+                  {labelFromKey(edge.relationshipType)} ·{" "}
+                  {labelFromKey(edge.status)}
                 </small>
               </li>
             );
@@ -14027,8 +15143,9 @@ function OrganisationGovernancePage(props: {
             return (
               <li key={membership.id}>
                 <span>
-                  {membership.userId} · {membership.membershipType} ·{" "}
-                  {membership.status}
+                  {labelFromKey(membership.userId)} ·{" "}
+                  {labelFromKey(membership.membershipType)} ·{" "}
+                  {labelFromKey(membership.status)}
                 </span>
                 <small>
                   {organisation?.name ?? membership.organisationId}
@@ -14052,11 +15169,14 @@ function OrganisationGovernancePage(props: {
             return (
               <li key={site.id}>
                 <span>
-                  {site.name} · {site.siteType} · {site.status}
+                  {site.name} · {labelFromKey(site.siteType)} ·{" "}
+                  {labelFromKey(site.status)}
                 </span>
                 <small>
                   {organisation?.name ?? site.organisationId}
-                  {site.contactUserId ? ` · ${site.contactUserId}` : ""}
+                  {site.contactUserId
+                    ? ` · ${labelFromKey(site.contactUserId)}`
+                    : ""}
                 </small>
               </li>
             );
@@ -14077,7 +15197,7 @@ function OrganisationGovernancePage(props: {
               <li key={department.id}>
                 <span>
                   {department.name} · {department.code ?? "uncoded"} ·{" "}
-                  {department.status}
+                  {labelFromKey(department.status)}
                 </span>
                 <small>
                   {organisation?.name ?? department.organisationId}
@@ -14105,8 +15225,8 @@ function OrganisationGovernancePage(props: {
             return (
               <li key={placement.id}>
                 <span>
-                  {placement.placementTitle} · {placement.placementType} ·{" "}
-                  {placement.status}
+                  {placement.placementTitle} · {labelFromKey(placement.placementType)} ·{" "}
+                  {labelFromKey(placement.status)}
                 </span>
                 <small>
                   {placement.ltftPercent}% LTFT
@@ -14129,7 +15249,8 @@ function OrganisationGovernancePage(props: {
             return (
               <li key={opportunity.id}>
                 <span>
-                  {opportunity.opportunityType} · {opportunity.status}
+                  {labelFromKey(opportunity.opportunityType)} ·{" "}
+                  {labelFromKey(opportunity.status)}
                 </span>
                 <small>
                   {placement?.placementTitle ?? opportunity.placementId}
@@ -14205,8 +15326,8 @@ function PortfolioTypeAdminPage(props: {
           {props.portfolioTypes.map((portfolioType) => (
             <li key={portfolioType.id}>
               <span>
-                {portfolioType.name} · {portfolioType.ownerRoleKey} ·{" "}
-                {portfolioType.status}
+                {portfolioType.name} · {labelFromKey(portfolioType.ownerRoleKey)} ·{" "}
+                {labelFromKey(portfolioType.status)}
               </span>
               <small>{portfolioType.description ?? "No description"}</small>
             </li>
@@ -14223,7 +15344,7 @@ function PortfolioTypeAdminPage(props: {
             return (
               <li key={version.id}>
                 <span>
-                  {version.versionLabel} · {version.publicationStatus}
+                  {version.versionLabel} · {labelFromKey(version.publicationStatus)}
                 </span>
                 <small>
                   {portfolioType?.name ?? version.portfolioTypeId} ·{" "}
@@ -14295,7 +15416,8 @@ function ActivityTemplateAdminPage(props: {
           {props.activityTemplates.map((template) => (
             <li key={template.id}>
               <span>
-                {template.name} · {template.activityType} · {template.status}
+                {template.name} · {activityTypeLabel(template.activityType)} ·{" "}
+                {labelFromKey(template.status)}
               </span>
               <small>{template.description ?? "No description"}</small>
             </li>
@@ -14315,7 +15437,7 @@ function ActivityTemplateAdminPage(props: {
             return (
               <li key={version.id}>
                 <span>
-                  {version.versionLabel} · {version.publicationStatus}
+                  {version.versionLabel} · {labelFromKey(version.publicationStatus)}
                 </span>
                 <small>
                   {template?.name ?? version.activityTemplateId} · {fieldCount} fields
@@ -14335,8 +15457,9 @@ function ActivityTemplateAdminPage(props: {
             return (
               <li key={rule.id}>
                 <span>
-                  {rule.roleKey} · {rule.canCreate ? "create" : "read"} ·{" "}
-                  {rule.status}
+                  {labelFromKey(rule.roleKey)} ·{" "}
+                  {labelFromKey(rule.canCreate ? "create" : "read")} ·{" "}
+                  {labelFromKey(rule.status)}
                 </span>
                 <small>
                   {version?.versionLabel ?? rule.activityTemplateVersionId}
@@ -14414,34 +15537,38 @@ function PortfolioSettingsPage(props: {
           <ol data-testid="portfolio-settings-list">
             <li>
               <span>
-                supervisor_comments ·{" "}
-                {settings.allowSupervisorComments ? "enabled" : "disabled"}
+                Supervisor comments ·{" "}
+                {labelFromKey(settings.allowSupervisorComments ? "enabled" : "disabled")}
               </span>
             </li>
             <li>
               <span>
-                trainee_private_reflections ·{" "}
-                {settings.allowTraineePrivateReflections ? "enabled" : "disabled"}
+                Private trainee reflections ·{" "}
+                {labelFromKey(
+                  settings.allowTraineePrivateReflections ? "enabled" : "disabled",
+                )}
               </span>
             </li>
             <li>
               <span>
-                external_assessors ·{" "}
-                {settings.allowExternalAssessors ? "enabled" : "disabled"}
+                External assessors ·{" "}
+                {labelFromKey(settings.allowExternalAssessors ? "enabled" : "disabled")}
               </span>
             </li>
             <li>
               <span>
-                ai_redaction_before_submit ·{" "}
-                {settings.requireAiRedactionBeforeSubmit ? "required" : "optional"}
+                AI redaction before submit ·{" "}
+                {labelFromKey(
+                  settings.requireAiRedactionBeforeSubmit ? "required" : "optional",
+                )}
               </span>
             </li>
             <li>
               <span>
-                case_import_attestation ·{" "}
+                Case import attestation ·{" "}
                 {settings.requireSupervisorAttestationForCaseImport
-                  ? "required"
-                  : "optional"}
+                  ? labelFromKey("required")
+                  : labelFromKey("optional")}
               </span>
             </li>
           </ol>
@@ -14514,7 +15641,7 @@ function FolderReviewSetupPage(props: {
           {props.trainingStages.map((stage) => (
             <li key={stage.id}>
               <span>
-                {stage.code} · {stage.title} · {stage.status}
+                {stage.code} · {stage.title} · {labelFromKey(stage.status)}
               </span>
               <small>
                 {stage.startsOn ?? "open start"} to {stage.endsOn ?? "open end"} ·{" "}
@@ -14534,7 +15661,8 @@ function FolderReviewSetupPage(props: {
             return (
               <li key={folder.id}>
                 <span>
-                  {folder.name} · {folder.folderType} · {folder.status}
+                  {folder.name} · {labelFromKey(folder.folderType)} ·{" "}
+                  {labelFromKey(folder.status)}
                 </span>
                 <small>
                   {stage?.code ?? "no stage"} · sort {folder.sortOrder}
@@ -14557,7 +15685,8 @@ function FolderReviewSetupPage(props: {
             return (
               <li key={period.id}>
                 <span>
-                  {period.name} · {period.reviewType} · {period.lockStatus}
+                  {period.name} · {labelFromKey(period.reviewType)} ·{" "}
+                  {labelFromKey(period.lockStatus)}
                 </span>
                 <small>
                   {folder?.name ?? "no folder"} · {period.startsOn ?? "open start"}{" "}
@@ -14629,12 +15758,15 @@ function CareerHistoryPage(props: {
           {props.careerEntries.map((entry) => (
             <li key={entry.id}>
               <span>
-                {entry.title} · {entry.entryType} · {entry.status}
+                {entry.title} · {labelFromKey(entry.entryType)} ·{" "}
+                {labelFromKey(entry.status)}
               </span>
               <small>
                 {entry.startsOn ?? "open start"} to {entry.endsOn ?? "open end"} ·{" "}
                 {entry.ltftPercent}% LTFT
-                {entry.verifiedByUserId ? ` · verified by ${entry.verifiedByUserId}` : ""}
+                {entry.verifiedByUserId
+                  ? ` · verified by ${labelFromKey(entry.verifiedByUserId)}`
+                  : ""}
               </small>
             </li>
           ))}
@@ -14862,11 +15994,11 @@ function IdentityGovernancePage(props: {
           {governance.userProfiles.map((profile) => (
             <li key={profile.userId}>
               <span>
-                {profile.displayName} · {profile.status}
+                {profile.displayName} · {labelFromKey(profile.status)}
               </span>
               <small>
                 {profile.userId} · {profile.primaryEmail} ·{" "}
-                {profile.onboardingStatus}
+                {labelFromKey(profile.onboardingStatus)}
               </small>
             </li>
           ))}
@@ -14878,10 +16010,11 @@ function IdentityGovernancePage(props: {
           {governance.roleBindings.map((binding) => (
             <li key={binding.id}>
               <span>
-                {binding.userId} · {binding.roleKey ?? binding.roleDefinitionId}
+                {labelFromKey(binding.userId)} ·{" "}
+                {labelFromKey(binding.roleKey ?? binding.roleDefinitionId)}
               </span>
               <small>
-                {binding.scopeType} · {binding.status}
+                {labelFromKey(binding.scopeType)} · {labelFromKey(binding.status)}
                 {binding.assignmentReason
                   ? ` · ${binding.assignmentReason}`
                   : ""}
@@ -14903,13 +16036,16 @@ function IdentityGovernancePage(props: {
             return (
               <li key={permissionDefault.id}>
                 <span>
-                  {role?.key ?? permissionDefault.roleDefinitionId} ·{" "}
-                  {permission?.key ?? permissionDefault.permissionDefinitionId}
+                  {labelFromKey(role?.key ?? permissionDefault.roleDefinitionId)}{" "}
+                  ·{" "}
+                  {labelFromKey(
+                    permission?.key ?? permissionDefault.permissionDefinitionId,
+                  )}
                 </span>
                 <small>
-                  {permission?.riskLevel ?? "low"} ·{" "}
-                  {permissionDefault.allowed ? "allowed" : "denied"} ·{" "}
-                  {permissionDefault.status}
+                  {labelFromKey(permission?.riskLevel ?? "low")} ·{" "}
+                  {permissionDefault.allowed ? "Allowed" : "Denied"} ·{" "}
+                  {labelFromKey(permissionDefault.status)}
                 </small>
               </li>
             );
@@ -14922,8 +16058,9 @@ function IdentityGovernancePage(props: {
           {governance.professionalRegistrations.map((registration) => (
             <li key={registration.id}>
               <span>
-                {registration.userId} · {registration.regulator} ·{" "}
-                {registration.registrationStatus}
+                {labelFromKey(registration.userId)} ·{" "}
+                {registration.regulator} ·{" "}
+                {labelFromKey(registration.registrationStatus)}
               </span>
               <small>
                 {registration.profession} · {registration.registrationNumber}
@@ -14934,12 +16071,13 @@ function IdentityGovernancePage(props: {
           {governance.userIdentifiers.map((identifier) => (
             <li key={identifier.id}>
               <span>
-                {identifier.userId} · {identifier.identifierType}
+                {labelFromKey(identifier.userId)} ·{" "}
+                {labelFromKey(identifier.identifierType)}
               </span>
               <small>
                 {identifier.issuingBody ?? "issuer"} ·{" "}
-                {identifier.verifiedAt ? "verified" : "unverified"} ·{" "}
-                {identifier.status}
+                {identifier.verifiedAt ? "Verified" : "Unverified"} ·{" "}
+                {labelFromKey(identifier.status)}
               </small>
             </li>
           ))}
@@ -14951,10 +16089,10 @@ function IdentityGovernancePage(props: {
           {governance.programmes.map((programme) => (
             <li key={programme.id}>
               <span>
-                {programme.name} · {programme.status}
+                {programme.name} · {labelFromKey(programme.status)}
               </span>
               <small>
-                {programme.programmeType}
+                {labelFromKey(programme.programmeType)}
                 {programme.specialty ? ` · ${programme.specialty}` : ""}
               </small>
             </li>
@@ -14966,7 +16104,7 @@ function IdentityGovernancePage(props: {
             return (
               <li key={cohort.id}>
                 <span>
-                  {cohort.name} · {cohort.status}
+                  {cohort.name} · {labelFromKey(cohort.status)}
                 </span>
                 <small>{programme?.name ?? cohort.programmeId}</small>
               </li>
@@ -14979,8 +16117,9 @@ function IdentityGovernancePage(props: {
             return (
               <li key={membership.id}>
                 <span>
-                  {membership.userId} · {cohort?.name ?? membership.cohortId} ·{" "}
-                  {membership.status}
+                  {labelFromKey(membership.userId)} ·{" "}
+                  {cohort?.name ?? membership.cohortId} ·{" "}
+                  {labelFromKey(membership.status)}
                 </span>
                 <small>
                   {membership.portfolioId ?? "no portfolio"}
@@ -15017,14 +16156,19 @@ function IdentityGovernancePage(props: {
               {permissionAudit.entries.slice(0, 16).map((entry) => (
                 <li key={entry.id}>
                   <span>
-                    {entry.displayName ?? entry.userId} · {entry.permissionKey} ·{" "}
-                    {entry.decision}
+                    {entry.displayName ?? labelFromKey(entry.userId)} ·{" "}
+                    {labelFromKey(entry.permissionKey)} ·{" "}
+                    {labelFromKey(entry.decision)}
                   </span>
                   <small>
-                    {entry.sourceType} · {entry.sourceStatus} · {entry.scopeType} ·{" "}
-                    {entry.riskLevel} · {entry.reason}
+                    {labelFromKey(entry.sourceType)} ·{" "}
+                    {labelFromKey(entry.sourceStatus)} ·{" "}
+                    {labelFromKey(entry.scopeType)} ·{" "}
+                    {labelFromKey(entry.riskLevel)} · {entry.reason}
                   </small>
-                  <small>{entry.evidence.join(" · ")}</small>
+                  <small>
+                    {entry.evidence.map(labelEvidenceToken).join(" · ")}
+                  </small>
                 </li>
               ))}
             </ol>
@@ -15037,21 +16181,25 @@ function IdentityGovernancePage(props: {
           {governance.accessGrants.map((grant) => (
             <li key={grant.id}>
               <span>
-                {grant.granteeUserId} · {grant.permissionKey} · {grant.status}
+                {labelFromKey(grant.granteeUserId)} ·{" "}
+                {labelFromKey(grant.permissionKey)} · {labelFromKey(grant.status)}
               </span>
               <small>
-                {grant.grantType} · {grant.resourceType} · {grant.resourceId}
+                {labelFromKey(grant.grantType)} ·{" "}
+                {labelFromKey(grant.resourceType)} · {grant.resourceId}
               </small>
             </li>
           ))}
           {governance.delegations.map((delegation) => (
             <li key={delegation.id}>
               <span>
-                {delegation.fromUserId} to {delegation.toUserId} ·{" "}
-                {delegation.status}
+                {labelFromKey(delegation.fromUserId)} to{" "}
+                {labelFromKey(delegation.toUserId)} ·{" "}
+                {labelFromKey(delegation.status)}
               </span>
               <small>
-                {delegation.permissionKey} · {delegation.scopeType}
+                {labelFromKey(delegation.permissionKey)} ·{" "}
+                {labelFromKey(delegation.scopeType)}
               </small>
             </li>
           ))}
@@ -15063,12 +16211,12 @@ function IdentityGovernancePage(props: {
           {governance.supportAccessSessions.map((session) => (
             <li key={session.id}>
               <span>
-                {session.supportUserId} to {session.targetUserId} ·{" "}
-                {session.status}
+                {labelFromKey(session.supportUserId)} to{" "}
+                {labelFromKey(session.targetUserId)} · {labelFromKey(session.status)}
               </span>
               <small>
                 {session.ticketReference ?? "ticket"} ·{" "}
-                {session.readOnly ? "read only" : "write access"} ·{" "}
+                {session.readOnly ? "Read only" : "Write access"} ·{" "}
                 {session.reason}
               </small>
             </li>
@@ -15154,10 +16302,10 @@ function IntegrationGovernanceAuditPage(props: {
           {audit.findings.map((finding) => (
             <li key={finding.key}>
               <span>
-                {finding.key} · {finding.severity}
+                {labelFromKey(finding.key)} · {labelFromKey(finding.severity)}
               </span>
               <small>
-                {finding.resourceType} · {finding.message}
+                {labelFromKey(finding.resourceType)} · {finding.message}
               </small>
             </li>
           ))}
@@ -15169,7 +16317,8 @@ function IntegrationGovernanceAuditPage(props: {
           {audit.mcp.tools.map((tool) => (
             <li key={tool.id}>
               <span>
-                {tool.toolName} · {tool.riskLevel} · {tool.status}
+                {labelFromKey(tool.toolName)} · {labelFromKey(tool.riskLevel)}{" "}
+                · {labelFromKey(tool.status)}
               </span>
               <small>
                 {tool.requiresHumanApproval
@@ -15181,16 +16330,18 @@ function IntegrationGovernanceAuditPage(props: {
           {audit.mcp.permissions.map((permission) => (
             <li key={permission.id}>
               <span>
-                {permission.permissionKey} · {permission.scopeType} ·{" "}
-                {permission.status}
+                {labelFromKey(permission.permissionKey)} ·{" "}
+                {labelFromKey(permission.scopeType)} ·{" "}
+                {labelFromKey(permission.status)}
               </span>
-              <small>{permission.scopeId}</small>
+              <small>Scope ID {permission.scopeId}</small>
             </li>
           ))}
           {audit.mcp.invocations.map((invocation) => (
             <li key={invocation.id}>
               <span>
-                {invocation.toolId} · {invocation.status}
+                {labelFromKey(invocation.toolId)} ·{" "}
+                {labelFromKey(invocation.status)}
               </span>
               <small>
                 {invocation.humanApprovalRequired
@@ -15207,19 +16358,21 @@ function IntegrationGovernanceAuditPage(props: {
           {recentSyncRuns.map((run) => (
             <li key={run.id}>
               <span>
-                {run.syncType} · {run.status}
+                {labelFromKey(run.syncType)} · {labelFromKey(run.status)}
               </span>
               <small>
-                processed {run.recordsProcessed} · failed {run.recordsFailed}
+                Processed records {run.recordsProcessed} · Failed records{" "}
+                {run.recordsFailed}
               </small>
             </li>
           ))}
           {recentWebhookEvents.map((event) => (
             <li key={event.id}>
               <span>
-                {event.eventType} · {event.processingStatus}
+                {labelFromKey(event.eventType)} ·{" "}
+                {labelFromKey(event.processingStatus)}
               </span>
-              <small>{event.externalEventId}</small>
+              <small>External event ID {event.externalEventId}</small>
             </li>
           ))}
         </ol>
@@ -15230,10 +16383,12 @@ function IntegrationGovernanceAuditPage(props: {
           {recentProvenanceRecords.map((record) => (
             <li key={record.id}>
               <span>
-                {record.sourceSystem} · {record.activityType}
+                {labelFromKey(record.sourceSystem)} ·{" "}
+                {labelFromKey(record.activityType)}
               </span>
               <small>
-                {record.targetResourceType} · {record.targetResourceId}
+                {labelFromKey(record.targetResourceType)} ·{" "}
+                Target resource ID {record.targetResourceId}
               </small>
             </li>
           ))}
@@ -15245,11 +16400,11 @@ function IntegrationGovernanceAuditPage(props: {
           {recentSecurityEvents.map((event) => (
             <li key={event.id}>
               <span>
-                {event.eventType} · {event.severity}
+                {labelFromKey(event.eventType)} · {labelFromKey(event.severity)}
               </span>
               <small>
-                {event.userId ?? "system"} ·{" "}
-                {String(event.metadata.source ?? "security")}
+                Actor {event.userId ? labelFromKey(event.userId) : "System"} ·{" "}
+                Source {labelFromKey(String(event.metadata.source ?? "security"))}
               </small>
             </li>
           ))}
@@ -15277,17 +16432,22 @@ function AiPolicyGovernancePage(props: {
           <ol data-testid="ai-policy-list">
             <li>
               <span>
-                {governance.policy.policyKey} · {governance.policy.status}
+                {governance.policy.policyKey} ·{" "}
+                {labelFromKey(governance.policy.status)}
               </span>
               <small>
-                allowed purposes {governance.policy.allowedPurposes.length} ·
-                human review{" "}
-                {governance.policy.requireHumanReview ? "required" : "optional"}
+                Allowed purposes {governance.policy.allowedPurposes.length} ·
+                Human review{" "}
+                {labelFromKey(
+                  governance.policy.requireHumanReview ? "required" : "optional",
+                )}
               </small>
               <small>
-                external model{" "}
-                {governance.policy.allowExternalModel ? "allowed" : "blocked"} ·
-                retention {governance.policy.dataRetentionDays} days
+                External model{" "}
+                {labelFromKey(
+                  governance.policy.allowExternalModel ? "allowed" : "blocked",
+                )}{" "}
+                · Retention {governance.policy.dataRetentionDays} days
               </small>
             </li>
           </ol>
@@ -15301,7 +16461,7 @@ function AiPolicyGovernancePage(props: {
           <ol data-testid="ai-policy-purpose-list">
             {governance.policy.allowedPurposes.map((purpose) => (
               <li key={purpose}>
-                <span>{purpose}</span>
+                <span>{labelFromKey(purpose)}</span>
               </li>
             ))}
           </ol>
@@ -15315,13 +16475,16 @@ function AiPolicyGovernancePage(props: {
           <ol data-testid="ai-model-profile-list">
             <li>
               <span>
-                {governance.modelProfile.provider} ·{" "}
-                {governance.modelProfile.modelName}
+                {labelFromKey(governance.modelProfile.provider)} ·{" "}
+                {labelFromKey(governance.modelProfile.modelName)}
               </span>
               <small>
                 {governance.modelProfile.modelVersion ?? "unversioned"} ·{" "}
-                {governance.modelProfile.dataRegion ?? "no region"} ·{" "}
-                {governance.modelProfile.status}
+                {governance.modelProfile.dataRegion
+                  ? labelFromKey(governance.modelProfile.dataRegion)
+                  : "No region"}{" "}
+                ·{" "}
+                {labelFromKey(governance.modelProfile.status)}
               </small>
               <small>
                 PHI{" "}
@@ -15343,12 +16506,12 @@ function AiPolicyGovernancePage(props: {
           <ol data-testid="ai-prompt-template-list">
             <li>
               <span>
-                {governance.promptTemplate.key} ·{" "}
+                {labelFromKey(governance.promptTemplate.key)} ·{" "}
                 {governance.promptTemplate.versionLabel}
               </span>
               <small>
-                {governance.promptTemplate.purpose} ·{" "}
-                {governance.promptTemplate.status}
+                {labelFromKey(governance.promptTemplate.purpose)} ·{" "}
+                {labelFromKey(governance.promptTemplate.status)}
               </small>
             </li>
           </ol>
@@ -15390,12 +16553,13 @@ function AiUsagePage(props: {
             {props.usageLedger.map((usage, index) => (
               <li key={`${usage.suggestionId ?? "usage"}-${index}`}>
                 <span>
-                  {usage.purpose} · {usage.tokenCount} tokens
+                  Purpose {labelFromKey(usage.purpose)} · Tokens{" "}
+                  {usage.tokenCount}
                 </span>
                 <small>
-                  {usage.estimatedCost} ·{" "}
-                  {usage.billable ? "billable" : "not billable"} ·{" "}
-                  {usage.userId}
+                  Estimated cost {usage.estimatedCost} ·{" "}
+                  Billing {usage.billable ? "Billable" : "Not billable"} · User{" "}
+                  {labelFromKey(usage.userId)}
                 </small>
               </li>
             ))}
@@ -15411,12 +16575,13 @@ function AiUsagePage(props: {
             {props.modelRuns.map((run, index) => (
               <li key={`${run.suggestionId ?? "run"}-${index}`}>
                 <span>
-                  {run.modelProvider} · {run.modelName}
+                  Model provider {labelFromKey(run.modelProvider)} · Model{" "}
+                  {labelFromKey(run.modelName)}
                 </span>
                 <small>
-                  {run.promptVersion} · tokens {run.tokenInputCount}/
-                  {run.tokenOutputCount} · {run.estimatedCost} · latency{" "}
-                  {run.latencyMs}ms
+                  Prompt version {run.promptVersion} · Input tokens{" "}
+                  {run.tokenInputCount} · Output tokens {run.tokenOutputCount} ·
+                  Estimated cost {run.estimatedCost} · Latency {run.latencyMs}ms
                 </small>
               </li>
             ))}
@@ -15432,10 +16597,12 @@ function AiUsagePage(props: {
             {props.jobs.map((job) => (
               <li key={job.id}>
                 <span>
-                  {job.purpose} · {job.status}
+                  Purpose {labelFromKey(job.purpose)} · Status{" "}
+                  {labelFromKey(job.status)}
                 </span>
                 <small>
-                  {job.inputResourceType} · {job.requestedByUserId}
+                  Resource {labelFromKey(job.inputResourceType)} · Requested by{" "}
+                  {labelFromKey(job.requestedByUserId)}
                 </small>
               </li>
             ))}
@@ -15468,12 +16635,12 @@ function PromptVersionsPage(props: {
           <ol data-testid="dedicated-prompt-template-list">
             <li>
               <span>
-                {governance.promptTemplate.key} ·{" "}
+                {labelFromKey(governance.promptTemplate.key)} ·{" "}
                 {governance.promptTemplate.versionLabel}
               </span>
               <small>
-                {governance.promptTemplate.purpose} ·{" "}
-                {governance.promptTemplate.status}
+                {labelFromKey(governance.promptTemplate.purpose)} ·{" "}
+                {labelFromKey(governance.promptTemplate.status)}
               </small>
             </li>
           </ol>
@@ -15487,13 +16654,16 @@ function PromptVersionsPage(props: {
           <ol data-testid="dedicated-prompt-model-profile-list">
             <li>
               <span>
-                {governance.modelProfile.provider} ·{" "}
-                {governance.modelProfile.modelName}
+                {labelFromKey(governance.modelProfile.provider)} ·{" "}
+                {labelFromKey(governance.modelProfile.modelName)}
               </span>
               <small>
                 {governance.modelProfile.modelVersion ?? "unversioned"} ·{" "}
-                {governance.modelProfile.dataRegion ?? "no region"} ·{" "}
-                {governance.modelProfile.status}
+                {governance.modelProfile.dataRegion
+                  ? labelFromKey(governance.modelProfile.dataRegion)
+                  : "No region"}{" "}
+                ·{" "}
+                {labelFromKey(governance.modelProfile.status)}
               </small>
             </li>
           </ol>
@@ -15507,7 +16677,7 @@ function PromptVersionsPage(props: {
           <ol data-testid="dedicated-prompt-purpose-list">
             {governance.policy.allowedPurposes.map((purpose) => (
               <li key={purpose}>
-                <span>{purpose}</span>
+                <span>{labelFromKey(purpose)}</span>
               </li>
             ))}
           </ol>
@@ -15782,95 +16952,105 @@ function AiGovernancePage(props: {
             {props.suggestions.map((suggestion) => (
               <li key={suggestion.id}>
                 <span>
-                  {suggestion.suggestionType} · {suggestion.status}
+                  Suggestion type {labelFromKey(suggestion.suggestionType)} ·
+                  Status {labelFromKey(suggestion.status)}
                 </span>
                 <small>
-                  {suggestion.label} · {suggestion.confidence}
+                  Suggestion label {suggestion.label} · Confidence{" "}
+                  {suggestion.confidence}
                 </small>
                 {suggestion.reviewedByUserId ? (
                   <small>
-                    review {suggestion.reviewedByUserId} ·{" "}
-                    {suggestion.reviewedAt ?? "no timestamp"}
+                    Reviewer {labelFromKey(suggestion.reviewedByUserId)} ·{" "}
+                    Reviewed at {suggestion.reviewedAt ?? "No timestamp"}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.summaryText ? (
                   <small>
-                    {suggestion.suggestion.summaryText} · citations{" "}
-                    {suggestion.suggestion.citedActivityIds?.length ?? 0} ·{" "}
-                    {suggestion.suggestion.source}
+                    {suggestion.suggestion.summaryText} · Citation count{" "}
+                    {suggestion.suggestion.citedActivityIds?.length ?? 0} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.feedbackText ? (
                   <small>
-                    {suggestion.suggestion.feedbackText} ·{" "}
-                    {suggestion.suggestion.source}
+                    {suggestion.suggestion.feedbackText} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.gapSummaryText ? (
                   <small>
                     {suggestion.suggestion.gapSummaryText} ·{" "}
-                    {suggestion.suggestion.readinessStatus} · blockers{" "}
-                    {suggestion.suggestion.blockers?.length ?? 0} · warnings{" "}
+                    {labelOptionalKey(suggestion.suggestion.readinessStatus)} ·
+                    Readiness blockers{" "}
+                    {suggestion.suggestion.blockers?.length ?? 0} · Readiness
+                    warnings{" "}
                     {suggestion.suggestion.warnings?.length ?? 0}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.pdpTitle ? (
                   <small>
-                    {suggestion.suggestion.pdpTitle} ·{" "}
+                    {suggestion.suggestion.pdpTitle} · Objective{" "}
                     {suggestion.suggestion.objective}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.certificateName ? (
                   <small>
-                    {suggestion.suggestion.certificateName} ·{" "}
-                    {suggestion.suggestion.provider} ·{" "}
+                    {suggestion.suggestion.certificateName} · Provider{" "}
+                    {suggestion.suggestion.provider} · Expires on{" "}
                     {suggestion.suggestion.expiresOn}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.targetFormType ? (
                   <small>
-                    {suggestion.suggestion.targetFormType} · fields{" "}
-                    {suggestion.suggestion.suggestedAnswers?.length ?? 0} ·{" "}
-                    {suggestion.suggestion.source}
+                    {labelFromKey(suggestion.suggestion.targetFormType)} ·
+                    Suggested fields{" "}
+                    {suggestion.suggestion.suggestedAnswers?.length ?? 0} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.crosswalkName ? (
                   <small>
-                    {suggestion.suggestion.crosswalkName} · mappings{" "}
-                    {suggestion.suggestion.crosswalkItems?.length ?? 0} ·{" "}
+                    {suggestion.suggestion.crosswalkName} · Mapping count{" "}
+                    {suggestion.suggestion.crosswalkItems?.length ?? 0} · New
+                    curriculum version ID{" "}
                     {suggestion.suggestion.newCurriculumVersionId}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.reportTitle ? (
                   <small>
-                    {suggestion.suggestion.reportTitle} · plan steps{" "}
-                    {suggestion.suggestion.queryPlan?.length ?? 0} ·{" "}
-                    {suggestion.suggestion.source}
+                    {suggestion.suggestion.reportTitle} · Query plan steps{" "}
+                    {suggestion.suggestion.queryPlan?.length ?? 0} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.deidentifiedTitle ? (
                   <small>
-                    {suggestion.suggestion.deidentifiedTitle} · redactions{" "}
-                    {suggestion.suggestion.redactionActions?.length ?? 0} ·{" "}
-                    {suggestion.suggestion.source}
+                    {suggestion.suggestion.deidentifiedTitle} · Redaction
+                    actions{" "}
+                    {suggestion.suggestion.redactionActions?.length ?? 0} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.supervisorSummaryTitle ? (
                   <small>
                     {suggestion.suggestion.supervisorSummaryTitle} · PDP items{" "}
-                    {suggestion.suggestion.pdpItemCount ?? 0} ·{" "}
-                    {suggestion.suggestion.source}
+                    {suggestion.suggestion.pdpItemCount ?? 0} · Source{" "}
+                    {labelOptionalKey(suggestion.suggestion.source)}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.review?.rationale ? (
                   <small>
-                    {suggestion.suggestion.review.decision} ·{" "}
+                    Review decision{" "}
+                    {labelOptionalKey(suggestion.suggestion.review.decision)} ·
+                    Review rationale{" "}
                     {suggestion.suggestion.review.rationale}
                   </small>
                 ) : null}
                 {suggestion.suggestion?.edit?.rationale ? (
                   <small>
-                    edited · {suggestion.suggestion.edit.rationale} ·{" "}
+                    Edit state {labelFromKey("edited")} · Edit rationale{" "}
+                    {suggestion.suggestion.edit.rationale} · Original summary{" "}
                     {suggestion.suggestion.edit.originalSummaryText}
                   </small>
                 ) : null}
@@ -15888,10 +17068,12 @@ function AiGovernancePage(props: {
             {props.jobs.map((job) => (
               <li key={job.id}>
                 <span>
-                  {job.purpose} · {job.status}
+                  Purpose {labelFromKey(job.purpose)} · Status{" "}
+                  {labelFromKey(job.status)}
                 </span>
                 <small>
-                  {job.inputResourceType} · {job.requestedByUserId}
+                  Resource {labelFromKey(job.inputResourceType)} · Requested by{" "}
+                  {labelFromKey(job.requestedByUserId)}
                 </small>
               </li>
             ))}
@@ -15907,16 +17089,17 @@ function AiGovernancePage(props: {
             {props.modelRuns.map((run, index) => (
               <li key={`${run.suggestionId ?? "run"}-${index}`}>
                 <span>
-                  {run.modelProvider} · {run.modelName}
+                  Model provider {labelFromKey(run.modelProvider)} · Model{" "}
+                  {labelFromKey(run.modelName)}
                 </span>
                 <small>
-                  {run.promptVersion} · tokens {run.tokenInputCount}/
-                  {run.tokenOutputCount} · {run.estimatedCost} · latency{" "}
-                  {run.latencyMs}ms
+                  Prompt version {run.promptVersion} · Input tokens{" "}
+                  {run.tokenInputCount} · Output tokens {run.tokenOutputCount} ·
+                  Estimated cost {run.estimatedCost} · Latency {run.latencyMs}ms
                 </small>
                 <small>
-                  input {run.inputHash.slice(0, 12)} · output{" "}
-                  {run.outputHash.slice(0, 12)} · {run.createdAt}
+                  Input hash {run.inputHash.slice(0, 12)} · Output hash{" "}
+                  {run.outputHash.slice(0, 12)} · Created at {run.createdAt}
                 </small>
               </li>
             ))}
@@ -15932,12 +17115,13 @@ function AiGovernancePage(props: {
             {props.usageLedger.map((usage, index) => (
               <li key={`${usage.suggestionId ?? "usage"}-${index}`}>
                 <span>
-                  {usage.purpose} · {usage.tokenCount} tokens
+                  Purpose {labelFromKey(usage.purpose)} · Tokens{" "}
+                  {usage.tokenCount}
                 </span>
                 <small>
-                  {usage.estimatedCost} ·{" "}
-                  {usage.billable ? "billable" : "not billable"} ·{" "}
-                  {usage.userId}
+                  Estimated cost {usage.estimatedCost} ·{" "}
+                  Billing {usage.billable ? "Billable" : "Not billable"} · User{" "}
+                  {labelFromKey(usage.userId)}
                 </small>
               </li>
             ))}
@@ -15953,17 +17137,23 @@ function AiGovernancePage(props: {
             {props.evidenceSummaries.map((summary) => (
               <li key={summary.id}>
                 <span>
-                  {summary.summaryType} · {summary.status}
+                  Summary type {labelFromKey(summary.summaryType)} · Status{" "}
+                  {labelFromKey(summary.status)}
                 </span>
                 <small>
-                  citations {summary.citedActivityIds.length} ·{" "}
+                  Citation count {summary.citedActivityIds.length} · Source
+                  suggestion ID{" "}
                   {summary.sourceSuggestionId}
                 </small>
                 {(summary.reviewedByUserId || summary.reviewRationale) && (
                   <small>
-                    review {summary.reviewedByUserId ?? "unknown reviewer"} ·{" "}
-                    {summary.reviewRationale ?? "no rationale"} ·{" "}
-                    {summary.reviewedAt ?? "no timestamp"}
+                    Reviewer{" "}
+                    {summary.reviewedByUserId
+                      ? labelFromKey(summary.reviewedByUserId)
+                      : "Unknown reviewer"}{" "}
+                    · Review rationale{" "}
+                    {summary.reviewRationale ?? "No rationale"} · Reviewed at{" "}
+                    {summary.reviewedAt ?? "No timestamp"}
                   </small>
                 )}
                 <small>{summary.summaryText}</small>
@@ -15981,16 +17171,19 @@ function AiGovernancePage(props: {
             {props.redactionFindings.map((finding) => (
               <li key={finding.id}>
                 <span>
-                  {finding.findingType} · {finding.severity} · {finding.status}
+                  Finding type {labelFromKey(finding.findingType)} · Severity{" "}
+                  {labelFromKey(finding.severity)} · Status{" "}
+                  {labelFromKey(finding.status)}
                 </span>
                 <small>
-                  {finding.suggestedReplacement} · {finding.activityId}
+                  Suggested replacement {finding.suggestedReplacement} · Activity
+                  ID {finding.activityId}
                 </small>
                 {finding.reviewedByUserId ? (
                   <small>
-                    {finding.reviewedByUserId}
+                    Reviewer {labelFromKey(finding.reviewedByUserId)}
                     {finding.reviewedAt
-                      ? ` · ${finding.reviewedAt.slice(0, 19)}`
+                      ? ` · Reviewed at ${finding.reviewedAt.slice(0, 19)}`
                       : ""}
                   </small>
                 ) : null}
@@ -16008,21 +17201,28 @@ function AiGovernancePage(props: {
             {props.auditEvents.map((event, index) => (
               <li key={`${event.actorUserId}-${event.action}-${index}`}>
                 <span>
-                  {event.action} · {event.resourceType}
+                  Action {labelFromKey(event.action)} · Resource type{" "}
+                  {labelFromKey(event.resourceType)}
                 </span>
                 <small>
-                  {event.actorUserId} · {event.occurredAt ?? "no timestamp"}
+                  Actor {labelFromKey(event.actorUserId)} · Occurred at{" "}
+                  {event.occurredAt ?? "No timestamp"}
                 </small>
-                <small>role {event.actorRoleKey ?? "unknown"}</small>
-                <small>resource {event.resourceId}</small>
-                <small>portfolio {event.portfolioId ?? "unknown"}</small>
-                <small>organisation {event.organisationId ?? "unknown"}</small>
-                <small>request {event.requestId ?? "unknown"}</small>
-                <small>client {event.ipAddress ?? "unknown"}</small>
-                <small>agent {event.userAgent ?? "unknown"}</small>
                 <small>
-                  payload before {event.beforeJsonb ? "yes" : "none"} · after{" "}
-                  {event.afterJsonb ? "yes" : "none"}
+                  Role{" "}
+                  {event.actorRoleKey
+                    ? labelFromKey(event.actorRoleKey)
+                    : "Unknown"}
+                </small>
+                <small>Resource ID {event.resourceId}</small>
+                <small>Portfolio ID {event.portfolioId ?? "unknown"}</small>
+                <small>Organisation ID {event.organisationId ?? "unknown"}</small>
+                <small>Request ID {event.requestId ?? "unknown"}</small>
+                <small>Client IP {event.ipAddress ?? "unknown"}</small>
+                <small>User agent {event.userAgent ?? "unknown"}</small>
+                <small>
+                  Before payload {event.beforeJsonb ? "Yes" : "None"} · After payload{" "}
+                  {event.afterJsonb ? "Yes" : "None"}
                 </small>
               </li>
             ))}
@@ -16038,14 +17238,16 @@ function AiGovernancePage(props: {
             {props.auditReadEvents.map((event) => (
               <li key={event.id}>
                 <span>
-                  {event.resourceType} · {event.reason ?? "no reason"}
+                  Resource type {labelFromKey(event.resourceType)} · Reason{" "}
+                  {event.reason ? labelFromKey(event.reason) : "No reason"}
                 </span>
                 <small>
-                  {event.actorUserId} · {event.occurredAt ?? "no timestamp"}
+                  Actor {labelFromKey(event.actorUserId)} · Occurred at{" "}
+                  {event.occurredAt ?? "No timestamp"}
                 </small>
-                <small>resource {event.resourceId}</small>
-                <small>portfolio {event.portfolioId ?? "unknown"}</small>
-                <small>client {event.ipAddress ?? "unknown"}</small>
+                <small>Resource ID {event.resourceId}</small>
+                <small>Portfolio ID {event.portfolioId ?? "unknown"}</small>
+                <small>Client IP {event.ipAddress ?? "unknown"}</small>
               </li>
             ))}
           </ol>
@@ -16297,6 +17499,10 @@ async function refreshMsfReports(
     reports?: MsfReportView[];
   };
   setMsfReports(body.reports ?? []);
+}
+
+async function fetchMsfDetail() {
+  return (await getJson("/api/v1/portfolios/demo/msf/detail")) as MsfDetailView;
 }
 
 async function refreshPatientFeedbackReports(
@@ -16672,8 +17878,55 @@ async function refreshAdminNotificationPreferences(
   setAdminNotificationPreferences(body.preferences ?? []);
 }
 
+async function fetchSupervisionDetails(
+  reviewRequests: ReviewRequestView[],
+  meetings: SupervisionMeetingView[],
+) {
+  const requestEventEntries = await Promise.all(
+    reviewRequests.map(async (request) => {
+      const body = (await getJson(
+        `/api/v1/review-requests/${request.id}/events`,
+      )) as { events?: ReviewRequestEventView[] };
+      return [request.id, body.events ?? []] as const;
+    }),
+  );
+  const meetingDetailEntries = await Promise.all(
+    meetings.map(async (meeting) => {
+      const [attendeesBody, actionsBody] = (await Promise.all([
+        getJson(`/api/v1/supervision-meetings/${meeting.id}/attendees`),
+        getJson(`/api/v1/supervision-meetings/${meeting.id}/actions`),
+      ])) as [
+        { attendees?: SupervisionMeetingAttendeeView[] },
+        { actions?: SupervisionActionView[] },
+      ];
+      return [
+        meeting.id,
+        attendeesBody.attendees ?? [],
+        actionsBody.actions ?? [],
+      ] as const;
+    }),
+  );
+
+  return {
+    reviewRequestEvents: Object.fromEntries(requestEventEntries),
+    meetingAttendees: Object.fromEntries(
+      meetingDetailEntries.map(([meetingId, attendees]) => [
+        meetingId,
+        attendees,
+      ]),
+    ),
+    meetingActions: Object.fromEntries(
+      meetingDetailEntries.map(([meetingId, , actions]) => [
+        meetingId,
+        actions,
+      ]),
+    ),
+  };
+}
+
 async function refreshSupervision(
   setReviewRequests: (requests: ReviewRequestView[]) => void,
+  setSupervisionMeetings: (meetings: SupervisionMeetingView[]) => void,
   setSupervisorReports: (reports: SupervisorReportView[]) => void,
   setSupervisorRelationships: (
     relationships: SupervisorRelationshipView[],
@@ -16684,11 +17937,13 @@ async function refreshSupervision(
 ) {
   const body = (await getJson("/api/v1/portfolios/demo/supervision")) as {
     reviewRequests?: ReviewRequestView[];
+    supervisionMeetings?: SupervisionMeetingView[];
     reports?: SupervisorReportView[];
     supervisorRelationships?: SupervisorRelationshipView[];
     supervisorRelationshipEvents?: SupervisorRelationshipEventView[];
   };
   setReviewRequests(body.reviewRequests ?? []);
+  setSupervisionMeetings(body.supervisionMeetings ?? []);
   setSupervisorReports(body.reports ?? []);
   setSupervisorRelationships(body.supervisorRelationships ?? []);
   setSupervisorRelationshipEvents(body.supervisorRelationshipEvents ?? []);
@@ -16969,6 +18224,14 @@ function activityTimelineDate(activity: Activity) {
   }
 
   return undefined;
+}
+
+function dateLabel(value: string) {
+  return value.slice(0, 10);
+}
+
+function dateTimeLabel(value: string) {
+  return value.slice(0, 19);
 }
 
 function bodyText(body: Record<string, unknown>, key: string) {

@@ -198,7 +198,7 @@ export function createPortfolioTimelineView(input: {
           : undefined,
       };
     }),
-    coverageLabel: `${input.coverage.mappedSubmittedActivities} mapped submitted activities`
+    coverageLabel: `Mapped submitted activities ${input.coverage.mappedSubmittedActivities}`
   };
 }
 
@@ -212,7 +212,20 @@ function caseLogSafetyChecks(
 ) {
   return safetyChecks
     .filter((check) => check.caseLogActivityId === activityId)
-    .sort((left, right) => right.checkedAt.localeCompare(left.checkedAt));
+    .sort(compareSafetyChecks);
+}
+
+function compareSafetyChecks(left: CaseLogSafetyCheck, right: CaseLogSafetyCheck) {
+  const byDate = right.checkedAt.localeCompare(left.checkedAt);
+  if (byDate !== 0) return byDate;
+
+  return safetyCheckPriority(right) - safetyCheckPriority(left);
+}
+
+function safetyCheckPriority(check: CaseLogSafetyCheck) {
+  if (check.checkType === "human_review") return 3;
+  if (check.checkType === "supervisor_attestation") return 2;
+  return 1;
 }
 
 function attachmentStorageSummary(attachment: ActivityAttachment) {

@@ -2,15 +2,16 @@
 
 status: in-progress
 current_slice: none
-last_completed_slice: 423-review-feedback-triage
-last_validation: passed - pnpm validate - 2026-07-01 15:11 BST
-next_command: execute doc/think/001-website-structure-plan.md first, then continue through doc/think/002-005 before adding more runtime parity slices
+last_completed_slice: 623-data-sharing-effective-date-label-polish
+last_validation: passed - pnpm validate - 2026-07-02 15:19 BST
+next_command: pick the next runtime parity slice from doc/plan/REVIEW_FEEDBACK.md
 
 ## Completed
 
 - 000-phase-0-baseline: workspace, app/package boundaries, validation command, feature skeleton.
 - Full platform blueprint captured in `doc/plan/full-platform-blueprint.md`.
 - Full platform delivery slices created in `doc/plan/slices/001-*.md` through `010-*.md`.
+- doc/think/002-database-simplification-plan: table inventory added; `audit_read_events` merged into `audit_events` with migration `0019_clammy_lady_bullseye.sql`; Drizzle table count reduced from 173 to 172.
 - 001-identity-organisations-permissions-audit: Phase 1 Drizzle schema, DB config/client, scoped permission helper, and tests.
 - 002-curriculum-schedule-forms-requirements: Phase 2 Drizzle schema, generated 55-table initial migration, curriculum repo entry point, version immutability checks, publish helper, requirement rule evaluator, and tests.
 - 003-portfolio-placements-pdp-activities: Phase 3 Drizzle schema, generated migration, portfolio/activity/PDP/coverage service flow, and trainee timeline route model.
@@ -77,6 +78,51 @@ next_command: execute doc/think/001-website-structure-plan.md first, then contin
 - 064-notification-delivery-audit-events: delivered notification rows now create `notification.delivered` workflow events through the shared delivery route, the browser refreshes workflow state after delivery, and service/API smoke coverage proves the delivery trail.
 - 065-notification-template-admin-page: admin users can open a notification templates page, update the ARCP prompt in-app template through the existing template repo, and API/browser smoke prove the customized template is stored and applied to generated notifications.
 - 066-notification-template-editor-fields: admin template management now uses selector, subject, body, and status fields for arbitrary templates while reusing the existing template save API, with browser smoke proving field-based edits.
+- 579-ai-admin-report-metadata-label-polish: AI admin reporting suggestion rows now label query plan steps and source metadata explicitly, with browser smoke coverage.
+- 580-ai-case-log-redaction-metadata-label-polish: AI case log de-identification suggestion rows now label redaction actions and source metadata explicitly, with browser smoke coverage.
+- 581-ai-supervisor-summary-metadata-label-polish: AI supervisor summary suggestion rows now label source metadata explicitly beside PDP item count, with browser smoke coverage.
+- 582-ai-review-rationale-label-polish: AI suggestion review rows now label decision and rationale metadata explicitly, with browser smoke coverage.
+- 583-ai-edit-rationale-label-polish: AI suggestion edit rows now label edit state, rationale, and original summary metadata explicitly, with browser smoke coverage.
+- 584-ai-job-status-label-polish: AI job rows now label purpose and status metadata explicitly, with browser smoke coverage.
+- 585-ai-model-run-provider-label-polish: AI model-run rows now label provider, model, and prompt version metadata explicitly, with browser smoke coverage.
+- 586-ai-model-run-created-label-polish: AI model-run rows now label created timestamp metadata explicitly, with browser smoke coverage.
+- 587-ai-usage-ledger-purpose-label-polish: AI usage ledger rows now label purpose, token count, billing state, and user metadata explicitly, with browser smoke coverage.
+- 588-ai-evidence-summary-status-label-polish: AI evidence summary rows now label summary type and status metadata explicitly, with browser smoke coverage.
+- 589-ai-evidence-summary-review-label-polish: AI evidence summary rows now label reviewer, review rationale, and reviewed timestamp metadata explicitly, with browser smoke coverage.
+- 590-ai-redaction-review-label-polish: AI redaction finding rows now label reviewer and reviewed timestamp metadata explicitly, with browser smoke coverage.
+- 591-ai-redaction-status-label-polish: AI redaction finding rows now label finding type, severity, and status metadata explicitly, with browser smoke coverage.
+- 592-ai-audit-action-label-polish: AI audit rows now label action and resource type metadata explicitly, with browser smoke coverage.
+- 593-ai-audit-actor-label-polish: AI audit rows now label actor and occurred timestamp metadata explicitly, with browser smoke coverage.
+- 594-ai-audit-read-resource-label-polish: AI audit read rows now label resource type and reason metadata explicitly, with browser smoke coverage.
+- 595-ai-audit-read-actor-label-polish: AI audit read rows now label actor and occurred timestamp metadata explicitly, with browser smoke coverage.
+- 596-ai-suggestion-status-label-polish: AI suggestion rows now label suggestion type and status metadata explicitly, with browser smoke coverage.
+- 597-ai-suggestion-confidence-label-polish: AI suggestion rows now label suggestion label and confidence metadata explicitly, with browser smoke coverage.
+- 598-ai-suggestion-review-label-polish: AI suggestion rows now label reviewer and reviewed timestamp metadata explicitly, with browser smoke coverage.
+- 599-activity-mapping-suggestion-label-polish: Activity suggested-mapping rows now label suggestion and review metadata explicitly, with browser smoke coverage.
+- 600-activity-mapping-version-label-polish: Activity curriculum mapping rows now label curriculum version metadata explicitly, with browser smoke coverage.
+- 601-pdp-mapping-source-label-polish: PDP curriculum mapping rows now label mapping source metadata explicitly, with browser smoke coverage.
+- 602-form-mapping-source-label-polish: Assessment form curriculum mapping rows now label mapping source metadata explicitly, with browser smoke coverage.
+- 603-retention-policy-schedule-label-polish: Retention policy rows now label retain, archive, and delete schedule metadata explicitly, with browser smoke coverage.
+- 604-import-error-row-number-label-polish: Import error rows now label row number metadata explicitly, with browser smoke coverage.
+- 605-integration-sync-count-label-polish: Integration governance sync rows now label processed and failed record counts explicitly, with browser smoke coverage.
+- 606-integration-mcp-scope-label-polish: Integration governance MCP permission rows now label scope identifiers explicitly, with browser smoke coverage.
+- 607-integration-webhook-event-id-label-polish: Integration governance webhook rows now label external event identifiers explicitly, with browser smoke coverage.
+- 608-integration-provenance-target-label-polish: Integration governance provenance rows now label target resource identifiers explicitly, with browser smoke coverage.
+- 609-integration-security-source-label-polish: Integration governance security rows now label actor and source metadata explicitly, with browser smoke coverage.
+- 610-data-access-security-source-label-polish: Data access audit security rows now label occurred timestamp, client IP, and source metadata explicitly, with browser smoke coverage.
+- 611-exam-result-score-source-label-polish: Admin exam result rows now label score and source reference metadata explicitly, with browser smoke coverage.
+- 612-certificate-provider-expiry-label-polish: Admin certificate rows now label provider and expiry metadata explicitly, with browser smoke coverage.
+- 613-hospital-sync-count-label-polish: Hospital integration sync rows now label processed and failed record counts explicitly, with browser smoke coverage.
+- 614-imported-case-provenance-label-polish: Hospital imported case rows now label source system and source reference hash metadata explicitly, with browser smoke coverage.
+- 615-imported-case-review-provenance-label-polish: Trainee imported case review rows now label summary, source system, and source reference hash metadata explicitly, with browser smoke coverage.
+- 616-evidence-provenance-hash-date-label-polish: Evidence provenance rows now label source reference hash and recorded date metadata explicitly, with browser smoke coverage.
+- 617-activity-provenance-inline-label-polish: Activity rows now label inline provenance source system, activity type, and source reference hash metadata explicitly, with browser smoke coverage.
+- 618-lms-attendance-provenance-label-polish: LMS attendance import rows now label source system, session date, and source reference hash metadata explicitly, with browser smoke coverage.
+- 619-fhir-source-reference-label-polish: FHIR source reference rows now label resource type, external resource hash, resource version, and provenance resource metadata explicitly, with browser smoke coverage.
+- 620-hr-placement-provenance-label-polish: HR placement import rows now label source system, placement dates, and LTFT metadata explicitly, with browser smoke coverage.
+- 621-smart-launch-session-label-polish: SMART launch session rows now label launch context and scope metadata explicitly, with browser smoke coverage.
+- 622-integration-connection-protocol-label-polish: Integration connection rows now label protocol and base URL metadata explicitly, with browser smoke coverage.
+- 623-data-sharing-effective-date-label-polish: Data sharing agreement rows now label effective from and effective to metadata explicitly, with browser smoke coverage.
 - 067-notification-template-preview: admin template editor now renders subject/body previews from `{{title}}` and `{{body}}` sample values, with browser smoke proving preview output before save.
 - 068-notification-delivery-failure-status: notification status now supports `failed`, failed rows are excluded from due delivery, a failure API records `notification.delivery_failed` workflow events, and service/API smoke coverage proves the failed path.
 - 069-notification-delivery-retry-action: failed notifications can now be requeued to `pending` through a retry API, retry events are recorded as `notification.delivery_requeued`, OpenAPI lists fail/retry actions, and service/API smoke prove requeued rows deliver through the existing delivery path.
@@ -434,13 +480,171 @@ next_command: execute doc/think/001-website-structure-plan.md first, then contin
 - 421-demo-review-guide-page: Demo Guide now has a first-stop browser route with smoke-tested links through portfolio, PDP, assessments, patient feedback, ARCP, admin imports, and form builder review paths.
 - 422-demo-navigation-polish: Sidebar navigation now has visible review, reporting, operations, workflow, role, administration, governance, and dashboard sections, with Demo Guide promoted as the primary start point and browser smoke coverage for the section labels.
 - 423-review-feedback-triage: Review feedback now has a structured intake file at `doc/plan/REVIEW_FEEDBACK.md` for product, UX, codebase, bug, next-slice, and resume-prompt notes after reviewing the running site.
+- 003-codebase-file-structure-plan: Compliance service behavior moved from `service/index.ts` to `service/service.compliance.ts`, the old service index is now a barrel, future feature `index.ts` drift is blocked by `pnpm structure` inside `pnpm validate`, and the example feature slice now shows feature-named files.
+- doc/think/004-knowledge-base-plan: knowledge now has a starting index, general domain page, expanded model glossary, feature pages for each top-level feature, a demo review workflow page, and links from `AGENTS.md` and `doc/architecture.md`.
+- doc/think/005-seed-data-plan: seed data now includes a deterministic linked demo story across curriculum, placements, evidence, PDP, WPBA, supervision, MSF, patient feedback, ARCP, compliance, import/export, AI, integration, MCP, notifications, tasks, workflow, provenance, and reporting snapshots, with seed coverage test assertions.
+- doc/think/001-website-structure-plan: sidebar navigation now renders from `app/web/src/navigation.ts` with seven primary hub links; `/app/demo-guide` shows role/workflow hub cards; Reporting and Integrations have lightweight hub routes; deep routes stay available outside primary navigation; browser smoke asserts the short primary nav and hidden-route review path.
+- 425-shared-ui-system-polish: the web shell now uses installed `lucide-react` icons for primary navigation and shared CSS tokens/polish for the sidebar, panels, forms, buttons, lists, queue summaries, focus states, and mobile nav.
+- 426-supervision-detail-browser-surface: supervision now has a detail browser route for review request events, meeting attendees/actions, and supervisor report linkage, plus a one-shot recorded meeting action using the existing API.
+- 427-msf-detail-browser-surface: MSF now has a portfolio detail API and browser route for cycles, rater nominations, anonymised responses, reports, and release events.
+- 428-arcp-detail-browser-surface: ARCP now has a consolidated detail browser route for review events, assignments, access windows, preparation checks, frozen evidence packages, outcome forms, outcomes, notes, appeals, and action items.
+- 429-demo-state-reset-control: Demo Guide now has a safe in-memory reset control backed by `POST /api/v1/demo/reset` for polluted browser review sessions.
+- 430-action-status-polish: existing inline action/API statuses now render through a shared compact callout style using the local web CSS system.
+- 431-demo-guide-build-status-freshness: Demo Guide build status now points to source-of-truth plan files instead of a stale hardcoded completed-slice id.
+- 432-demo-review-state-populate-control: Demo Guide now has a populate control that runs existing high-level workflow actions to create representative review state on demand.
+- 433-empty-state-ui-polish: existing bare panel empty-state paragraphs now render as consistent dashed placeholders through shared CSS.
+- 434-list-row-ui-polish: existing ordered-list rows now share a compact operational row treatment with clearer hierarchy and hover affordance.
+- 435-panel-link-ui-polish: drilldown and review links inside panels now use a shared accent underline treatment so actionable links are easier to spot.
+- 436-nested-grid-ui-polish: reused dashboard summary grids now flatten into the parent page grid so dashboard panels align with sibling operational panels.
+- 437-web-route-manifest-parity: the web route manifest now includes the product routes rendered or linked by the app, with a validation smoke that fails on future manifest drift.
+- 438-primary-nav-active-state: the primary sidebar now highlights the current product hub instead of always marking Demo Guide active, with browser smoke coverage.
+- 439-contextual-app-header: the app shell header now follows the active product hub instead of showing learner workspace copy on every page.
+- 440-contextual-app-header-status: the app shell status now follows the active product hub while trainee pages keep portfolio coverage.
+- 441-portfolio-setup-hub-links: Admin operations now links to existing portfolio type, activity template, and form builder setup pages without expanding the primary sidebar.
+- 442-trainee-portfolio-setup-links: the trainee portfolio workspace now links to existing career history, folder review setup, and portfolio settings pages.
+- 443-arcp-overview-drilldown-links: the ARCP overview now links to existing detail, reviewer-note, preparation, schedule, assignment, and access-window pages.
+- 444-supervisor-dashboard-drilldown-links: the Supervisor dashboard now links to existing queue, supervision, supervision detail, and workload pages.
+- 445-supervisor-workload-active-hub: Supervisor workload now highlights the Supervisor workspace hub instead of Reporting.
+- 446-supervisor-secondary-routes-active-hub: registered `/app/supervisor/*` secondary routes now highlight the Supervisor workspace hub.
+- 447-admin-integrations-hub-route: registered `/app/admin/integrations` now renders and highlights the Integrations hub.
+- 448-governance-dashboards-reporting-hub: college governance, deanery training, auditor, and revalidation dashboards now highlight Reporting.
+- 449-operations-dashboards-reporting-hub: dashboard snapshots, organisation snapshots, notification operations, workflow operations, and AI oversight now highlight Reporting.
+- 450-trainee-workflow-hub-links: tasks, notifications, notification preferences, and reminders now link from and highlight the Trainee portfolio hub.
+- 451-trainee-dashboard-hub-link: trainee dashboard now links from and highlights the Trainee portfolio hub.
+- 452-reporting-hub-drilldown-links: Reporting hub now links to existing programme, assessment, curriculum, compliance, quality, snapshot, and audit reports.
+- 453-admin-operations-drilldown-links: Admin operations now links to existing compliance, migration, retention, archive, exam, mandatory evidence, AI, notification, and setup routes.
+- 454-supervisor-dashboard-drilldown-completion: Supervisor dashboard drilldowns now come from the supervisor hub model and include Supervisor MSF and Supervisor reports.
+- 455-arcp-overview-drilldown-completion: ARCP overview drilldowns now come from the ARCP hub model and include detail, reviewer, preparation, profile prompt, scheduling, assignment, access-window, action, and appeal routes.
+- 456-trainee-portfolio-drilldown-completion: Trainee portfolio drilldowns now come from the trainee hub model and include setup, PDP mapping, assessment mapping, MSF, ARCP, compliance, training-time, imported-case, activity mapping/revision/AI, and workflow routes.
+- 457-portfolio-curriculum-review-routes: Registered portfolio curriculum, curriculum coverage, and review routes now render dedicated portfolio dashboards and link from the trainee hub instead of falling through to the generic evidence form.
+- 458-reporting-governance-drilldown-completion: Reporting hub now links to existing assessor, governance, operations, AI oversight, auditor, revalidation, and missing-supervision dashboards.
+- 459-admin-template-framework-routes: Registered admin template and framework routes now render dedicated setup pages and link from Admin operations instead of falling through to the generic admin role page.
+- 460-web-navigation-discoverability-smoke: Validation now fails when registered app routes are not represented in navigation hubs or the documented route-alias/detail allowlist.
+- 461-shared-dashboard-metric-polish: Shared governance dashboards now render KPI rows as responsive metric tiles using the local UI token system.
+- 462-navigation-hub-link-grid-polish: Shared navigation hub pages now render drilldown links as compact action tiles instead of bare ordered-list bullets.
+- 463-shared-form-action-polish: Repeated action panels now use shared form spacing and stable button widths through the local UI token system.
+- 464-sticky-sidebar-shell-polish: The desktop app sidebar now stays available on long pages and scrolls independently while mobile keeps the horizontal nav.
+- 465-app-shell-skip-link: The app shell now exposes a keyboard skip link to the workspace before the primary sidebar.
+- 466-app-shell-skip-target-focus: The workspace skip-link target is now programmatically focusable and guarded by browser smoke.
+- 467-global-typography-rhythm: Dense operational pages now inherit a shared body line-height, including form controls and buttons.
+- 468-workspace-focus-landing-style: The app-shell workspace target now shows a shared focus outline when users skip past navigation.
+- 469-shared-dashboard-list-metric-polish: Dashboard summary lists now reuse the shared metric tile treatment instead of rendering as plain list rows.
+- 470-shared-list-row-wrapping: Operational list rows now wrap long IDs, emails, and route-like values instead of overflowing narrow panels.
+- 471-shared-button-label-wrapping: Long operational button labels now wrap and center consistently in narrow panels and mobile layouts.
+- 472-shared-disabled-control-styling: Disabled and read-only form fields now use shared muted styling across workflow pages.
+- 473-shared-control-min-width: Form controls and buttons now shrink inside responsive grids instead of forcing panel overflow.
+- 474-portfolio-settings-label-polish: Portfolio settings now show human-readable labels instead of internal snake_case keys.
+- 475-setup-admin-label-polish: Portfolio type and activity template setup rows now show human-readable role and activity labels instead of internal keys.
+- 476-trainee-setup-label-polish: Career history and folder review setup rows now show human-readable type labels instead of internal keys.
+- 477-organisation-governance-label-polish: Organisation governance rows now show human-readable type labels instead of internal keys.
+- 478-admin-export-label-polish: Admin export job and audit rows now show human-readable export and resource labels instead of internal keys.
+- 479-admin-import-label-polish: Admin Imports, Migration, and Retention rows now show human-readable import, status, resource, and legal-basis labels instead of internal keys.
+- 480-training-time-label-polish: Training-time rows now show human-readable record and status labels instead of internal keys.
+- 481-compliance-passport-label-polish: Compliance passport evidence, certificate, and exam rows now show human-readable status labels instead of lower-case keys.
+- 482-mandatory-evidence-label-polish: Admin mandatory evidence definitions and certificates now show human-readable status labels instead of lower-case keys.
+- 483-exam-admin-label-polish: Admin exam type, diet, and imported result rows now show human-readable status labels instead of lower-case keys.
+- 484-archive-job-label-polish: Admin archive job rows now show human-readable resource and status labels instead of lower-case keys.
+- 485-data-sharing-label-polish: Integration data-sharing agreement rows now show human-readable agreement and status labels instead of lower-case keys.
+- 486-integration-identity-label-polish: Integration service account and external identity rows now show human-readable status labels instead of lower-case keys.
+- 487-integration-connection-label-polish: Integration connection and SMART launch rows now show human-readable type, protocol, and status labels instead of lower-case keys.
+- 488-fhir-source-reference-label-polish: FHIR source reference rows now show human-readable resource type labels instead of raw keys.
+- 489-integration-import-label-polish: LMS attendance and HR placement import rows now show human-readable status labels instead of lower-case keys.
+- 490-imported-case-label-polish: Imported case rows now show human-readable submission and review status labels instead of lower-case keys.
+- 491-mcp-label-polish: MCP management, approval, and governance rows now show human-readable tool, permission, risk, scope, and status labels instead of internal keys.
+- 492-integration-governance-label-polish: Integration governance audit rows now show human-readable finding, sync, provenance, and status labels instead of internal keys.
+- 493-hospital-provenance-label-polish: Hospital transfer, agreement category, imported case, activity, and provenance rows now show human-readable source and resource labels instead of internal keys.
+- 494-reporting-snapshot-label-polish: Dashboard, programme, and organisation snapshot rows now show human-readable metric labels instead of camelCase keys.
+- 495-ai-governance-label-polish: AI policy, suggestion, redaction, usage, job, prompt, and audit rows now show human-readable labels instead of internal AI keys.
+- 496-platform-notification-label-polish: Notification preferences, templates, notification, reminder, task, workflow, and delivery-history rows now show human-readable channel, notification type, workflow, and status labels instead of internal keys.
+- 497-supervision-label-polish: Supervision relationship, meeting, report, PDP summary, task assignee, and supervisor worklist rows now show human-readable role, status, event, and report labels instead of internal keys.
+- 498-curriculum-mapping-label-polish: Assessment, activity, PDP, and worklist curriculum mapping rows now show human-readable HLO, status, source, user, resource, and context labels instead of internal keys.
+- 499-feedback-label-polish: MSF and patient feedback cycle, nomination, response, release event, actor, and report rows now show human-readable feedback labels instead of internal release/status/anonymity keys.
+- 500-arcp-label-polish: ARCP event, assignment, access-window, preparation-check, package, outcome, note, appeal, action-item, profile-prompt, and detail rows now show human-readable labels instead of internal reviewer/status/package/check/visibility keys.
+- 501-export-status-label-polish: Export job statuses, completion status messages, and audit actors now show human-readable labels instead of raw lifecycle and actor keys.
+- 502-supervision-review-type-label-polish: Supervision review request rows now show ESR/PSR clinical acronyms instead of raw lower-case review-type keys.
+- 503-readiness-status-label-polish: Compliance and ARCP readiness summaries now show readable readiness and redaction statuses instead of lower-case keys.
+- 504-setup-status-label-polish: Portfolio type, activity template, visibility rule, and portfolio settings rows now show readable lifecycle and mode labels instead of lower-case keys.
+- 505-trainee-folder-status-label-polish: Training-stage, portfolio-folder, review-period, career-entry, and verifier rows now show readable statuses and users instead of lower-case keys or raw IDs.
+- 506-activity-timeline-label-polish: Trainee activity timeline rows now show readable activity, visibility, redaction, attachment redaction, and attachment scan labels instead of raw keys.
+- 507-patient-feedback-invite-label-polish: Patient feedback invitation rows now show readable invite status, resend delivery, and delivery-history labels instead of raw status and notification keys.
+- 508-identity-governance-label-polish: Identity governance rows now show readable user, permission, scope, source, and status labels instead of raw internal keys.
+- 509-organisation-integration-source-label-polish: Organisation admin and hospital integration rows now show readable user, status, external identifier, and source-system labels instead of raw internal keys.
+- 510-ai-metadata-label-polish: AI governance, usage, prompt, and audit rows now show readable provider, hash, actor, billing, and citation labels instead of raw metadata keys.
+- 511-pdp-lifecycle-label-polish: PDP review and action rows now show readable lifecycle, reviewer, and assignee labels instead of raw status/user keys.
+- 512-arcp-signoff-boolean-label-polish: ARCP outcome detail and reviewer signoff rows now show explicit signed/released states instead of raw yes/no text.
+- 513-data-access-security-label-polish: Data-access audit and integration security rows now show readable event, severity, actor, and source labels instead of raw audit keys.
+- 514-admin-actor-label-polish: Activity revision history and data-sharing agreement review rows now show readable admin actor labels instead of raw user keys.
+- 515-snapshot-rule-label-polish: Coverage snapshots, requirement progress, form builder rules, and supervisor report metadata now show readable labels instead of raw source/rule keys.
+- 516-activity-tag-flag-label-polish: Activity timeline tags and latest flag metadata now show readable labels instead of underscore keys.
+- 517-activity-revision-link-label-polish: Activity timeline revision/link summaries and revision history change types now show readable labels instead of underscore keys.
+- 518-status-wording-label-polish: Activity redaction and export inclusion metadata now use polished title-case wording instead of lower-case phrases.
+- 519-activity-attachment-label-polish: Activity timeline attachment summaries, scan/redaction states, and storage metadata now show readable labels instead of lower-case keys.
+- 520-activity-free-text-tag-label-polish: Activity timeline free-text tags now show readable token labels instead of lower-case phrases.
+- 521-activity-timeline-prefix-label-polish: Activity timeline summary prefixes now use title-case product wording instead of lower-case metadata labels.
+- 522-pdp-prefix-label-polish: PDP goal, mapping, and action rows now use title-case product wording instead of lower-case metadata labels.
+- 523-mapping-prefix-label-polish: Activity and assessment form curriculum mapping rows now use title-case product wording instead of lower-case metadata labels.
+- 524-arcp-detail-prefix-label-polish: ARCP event and assignment detail rows now use title-case product wording instead of lower-case metadata labels.
+- 525-form-builder-prefix-label-polish: Form builder and assessment catalogue rows now use title-case product wording instead of lower-case metadata labels.
+- 526-notification-preference-channel-label-polish: Trainee and admin notification preference rows now use title-case channel labels instead of lower-case metadata flags.
+- 527-activity-provenance-prefix-label-polish: Activity-list provenance rows now use title-case product wording instead of lower-case metadata labels.
+- 528-coverage-summary-prefix-label-polish: App-shell and coverage snapshot summary rows now use title-case product wording instead of lower-case metric labels.
+- 529-msf-cycle-prefix-label-polish: MSF cycle detail rows now use title-case product wording instead of lower-case metadata labels.
+- 530-activity-revision-prefix-label-polish: Activity revision history snapshot rows now use title-case before/after wording instead of lower-case metadata labels.
+- 531-ai-audit-payload-prefix-label-polish: AI audit event payload snapshot rows now use title-case before/after wording instead of lower-case metadata labels.
+- 532-curriculum-snapshot-prefix-label-polish: Coverage snapshot and requirement progress rows now use title-case product wording instead of lower-case metadata labels.
+- 533-activity-subject-metadata-label-polish: Activity revision, AI-check, and suggested-mapping subject summaries now show readable activity, submission, redaction, revision, and mapping labels instead of raw keys.
+- 534-activity-context-metadata-label-polish: Activity timeline context summaries now show readable embedded context labels instead of raw keys.
+- 535-ai-policy-metadata-label-polish: AI policy governance rows now show title-case allowed-purpose, human-review, external-model, and retention labels instead of lower-case metadata labels.
+- 536-msf-response-metadata-label-polish: MSF response detail rows now show title-case submitted, form, and self-assessment labels instead of lower-case metadata labels.
+- 537-arcp-outcome-metadata-label-polish: ARCP outcome form detail rows now show title-case form, validation, and outcome labels instead of lower-case metadata labels.
+- 538-supervision-detail-metadata-label-polish: Supervision detail rows now show title-case reviewer, supervisor, placement, period, due, activity, form-submission, and submitted labels instead of lower-case metadata labels.
+- 539-msf-nomination-metadata-label-polish: MSF nomination detail rows now show title-case group, invited, responded, and anonymous-rater labels instead of lower-case metadata labels.
+- 540-requirement-subject-metadata-label-polish: Requirement progress subject rows now show a title-case latest snapshot label instead of a lower-case metadata label.
+- 541-arcp-action-metadata-label-polish: ARCP action item detail rows now show a title-case due-date label instead of a lower-case metadata label.
+- 542-assessment-catalogue-boolean-label-polish: Assessment catalogue rows now show readable case-log, external-assessor, and trainee-initiated states instead of raw boolean text.
+- 543-activity-control-option-label-polish: Activity link-type and attachment storage provider controls now show readable option labels instead of raw internal keys.
+- 544-activity-flag-control-label-polish: Activity flag controls now show a readable flag label instead of asking users to type a raw internal key.
+- 545-timeline-filter-label-polish: Timeline type, visibility, status, and curriculum filters now show readable labels instead of raw internal keys.
+- 546-notification-template-status-label-polish: Notification template status controls now show readable labels instead of raw lower-case status values.
+- 547-activity-ai-subject-curriculum-label-polish: Activity AI-check and suggested-mapping subject summaries now show readable curriculum labels instead of raw curriculum node IDs.
+- 548-form-builder-template-role-label-polish: Form-builder template rows now show readable form type, status, and editable-role labels instead of raw keys.
+- 549-integration-scope-label-polish: SMART launch and service-account rows now show readable scope labels instead of raw OAuth scope strings.
+- 550-mcp-client-owner-scope-label-polish: MCP client rows now show readable owner fallback and scope label text instead of lower-case product copy.
+- 551-identity-permission-evidence-label-polish: Identity permission audit evidence rows now show readable key-value and camelCase labels instead of raw internal tokens.
+- 552-admin-template-framework-label-polish: Admin template and framework rows now show readable form type, acronym, and status labels instead of raw stored keys.
+- 553-import-template-status-label-polish: Admin import mapping template rows now show readable status labels instead of raw stored keys.
+- 554-assessment-catalogue-status-label-polish: Assessment catalogue rows now explicitly render readable assessment-type status labels instead of raw stored keys.
+- 555-requirement-gap-severity-label-polish: Requirement progress gap rows now show readable severity labels instead of raw stored keys.
+- 556-ai-prompt-purpose-label-polish: AI prompt template rows now show readable purpose labels instead of raw stored keys.
+- 557-workflow-result-status-label-polish: Workflow result ledger rows now show readable status labels instead of raw stored keys.
+- 558-ai-model-profile-label-polish: AI governance, usage, and prompt model-profile rows now show readable provider, model, and region labels instead of seeded internal keys.
+- 559-ai-prompt-key-label-polish: AI policy and prompt-version rows now show a readable prompt label instead of the seeded evidence-mapping key.
+- 560-ai-suggestion-edit-label-polish: Edited AI suggestion detail rows now show title-case lifecycle wording instead of a lower-case literal.
+- 561-ai-audit-resource-label-polish: AI audit and read-audit rows now identify resource IDs explicitly instead of using a vague resource prefix.
+- 562-ai-audit-timestamp-fallback-polish: AI audit and read-audit rows now use polished timestamp fallback wording instead of lower-case placeholder copy.
+- 563-ai-audit-reason-fallback-polish: AI read-audit rows now use polished reason fallback wording instead of lower-case placeholder copy.
+- 564-ai-audit-payload-label-polish: AI audit rows now show explicit before/after payload labels instead of field-name-style payload copy.
+- 565-ai-audit-related-id-label-polish: AI audit rows now label portfolio, organisation, and request identifiers explicitly instead of using vague entity prefixes.
+- 566-ai-audit-client-agent-label-polish: AI audit rows now label client IP and user agent explicitly instead of using vague client/agent prefixes.
+- 567-ai-redaction-finding-label-polish: AI redaction finding rows now label suggested replacement and activity ID explicitly instead of joining raw values.
+- 568-ai-model-run-telemetry-label-polish: AI model-run rows now label input tokens, output tokens, estimated cost, and latency explicitly instead of using compact raw telemetry.
+- 569-ai-usage-cost-label-polish: AI usage ledger rows now label estimated cost explicitly instead of starting with bare decimal values.
+- 570-ai-job-metadata-label-polish: AI job rows now label resource type and requester explicitly instead of joining bare values.
+- 571-ai-evidence-summary-metadata-label-polish: AI evidence summary rows now label citation count and source suggestion ID explicitly instead of joining raw metadata.
+- 572-ai-suggestion-summary-metadata-label-polish: AI suggestion summary rows now label citation count and source explicitly instead of joining raw metadata.
+- 573-ai-gap-summary-metadata-label-polish: AI portfolio gap summary rows now label readiness blocker and warning counts explicitly instead of using lower-case field labels.
+- 574-ai-feedback-source-label-polish: AI evidence feedback rows now label source explicitly instead of joining bare source metadata.
+- 575-ai-pdp-objective-label-polish: AI PDP suggestion rows now label the objective explicitly instead of joining it after the PDP title.
+- 576-ai-certificate-metadata-label-polish: AI certificate extraction rows now label provider and expiry metadata explicitly instead of joining bare values.
+- 577-ai-form-prefill-metadata-label-polish: AI form pre-fill rows now label suggested field count and source explicitly instead of using lower-case field labels.
+- 578-ai-crosswalk-metadata-label-polish: AI curriculum crosswalk rows now label mapping count and new curriculum version ID explicitly instead of joining bare values.
 
 ## Open Product Feedback
 
-- Review cleanup pause: user review on 2026-07-01 found that the website still feels unstructured, the database likely has too many tables, feature files are too index-heavy and oversized, the knowledge base is too thin, and seed data is too sparse. Plans were created in `doc/think/001-website-structure-plan.md`, `doc/think/002-database-simplification-plan.md`, `doc/think/003-codebase-file-structure-plan.md`, `doc/think/004-knowledge-base-plan.md`, and `doc/think/005-seed-data-plan.md`. Execute these before continuing lower-level runtime parity slices.
+- Review cleanup pause: user review on 2026-07-01 found that the website still feels unstructured, the database likely has too many tables, feature files are too index-heavy and oversized, the knowledge base is too thin, and seed data is too sparse. Plans were created in `doc/think/001-website-structure-plan.md`, `doc/think/002-database-simplification-plan.md`, `doc/think/003-codebase-file-structure-plan.md`, `doc/think/004-knowledge-base-plan.md`, and `doc/think/005-seed-data-plan.md`; all five cleanup plans are complete. Continue lower-level runtime parity slices from review feedback.
 - Review the running site and codebase, record findings in `doc/plan/REVIEW_FEEDBACK.md`, then pick the next runtime slice and add it under `doc/plan/slices/`.
 - After each slice, record what is confusing, missing, risky, or weak from a user/product perspective.
-- Current product gap: Organisation governance and portfolio administration now cover hierarchy, memberships, training sites, departments, placement capacity, placement opportunities, verified training posts, placement folders, review periods, portfolio settings, portfolio type/version setup, activity template administration, activity record linkage fields, dedicated Activity Revision History page, dedicated Activity Curriculum Mappings page, dedicated Activity AI Check and Suggested Mappings pages, dedicated PDP Curriculum Mappings page, dedicated Form Curriculum Mappings page, dedicated Coverage Snapshots page, dedicated Requirement Progress page, dedicated Form Builder Catalogue page, dedicated Demo Guide page, polished sidebar grouping, detailed assessment request metadata, assessment request lifecycle events, assessment reminder records, clinical assessment case-log link records, detailed assessment form submission answer fields, form submission revision records, form signature records, detailed review request fields, review request lifecycle events, supervision meeting records with activity linkage, supervision meeting attendee records, supervision action records, detailed supervisor report fields, detailed MSF cycle fields, detailed MSF rater nomination fields, detailed MSF response fields, detailed MSF report fields, MSF release event history, detailed ARCP event fields, ARCP panel/member records, ARCP access-window permission records, detailed ARCP evidence-package records, detailed ARCP outcome records, ARCP signoff/release event records, detailed ARCP acknowledgement records, exam type description fields, exam diet schedule fields, mandatory evidence linkage fields, import batch linkage fields, import mapping template management, Admin Imports browser actions for staged import lifecycle, dedicated Admin Retention policy page, dedicated Admin Migration page, dedicated Admin AI Usage and Prompt Versions pages, export job lifecycle fields, audit-log export requests, portfolio ZIP export requests/artifacts, CSV report export requests/artifacts, ARCP pack export requests/artifacts, export job completion transitions, generated export file artifact metadata, Admin Exports browser actions for the full export set, export job failure transitions, export job retry transitions, import batch rollback transitions, and import validation lifecycle transitions, but remaining lower-level portfolio administration flows still need runtime management surfaces.
+- Current product gap: Organisation governance and portfolio administration now cover hierarchy, memberships, training sites, departments, placement capacity, placement opportunities, verified training posts, placement folders, review periods, portfolio settings, portfolio settings label polish, setup admin label polish, setup status label polish, trainee setup label polish, trainee folder status label polish, activity timeline label polish, activity timeline prefix label polish, activity provenance prefix label polish, activity context metadata label polish, activity control option label polish, coverage summary prefix label polish, curriculum snapshot prefix label polish, requirement subject metadata label polish, activity tag/flag label polish, activity free-text tag label polish, activity revision/link label polish, activity revision prefix label polish, activity subject metadata label polish, status wording label polish, activity attachment label polish, PDP lifecycle label polish, PDP prefix label polish, mapping prefix label polish, ARCP detail prefix label polish, ARCP outcome metadata label polish, ARCP action metadata label polish, form builder prefix label polish, assessment catalogue boolean label polish, notification preference channel label polish, MSF cycle prefix label polish, MSF nomination metadata label polish, MSF response metadata label polish, AI audit payload prefix label polish, AI policy metadata label polish, ARCP signoff boolean label polish, data access security label polish, admin actor label polish, snapshot/rule label polish, patient feedback invite label polish, identity governance label polish, organisation/integration source label polish, AI metadata label polish, organisation governance label polish, admin export label polish, admin import label polish, training time label polish, compliance passport label polish, readiness status label polish, mandatory evidence label polish, exam admin label polish, archive job label polish, data sharing label polish, integration identity label polish, integration connection label polish, FHIR source reference label polish, integration import label polish, imported case label polish, MCP label polish, integration governance label polish, hospital provenance label polish, reporting snapshot label polish, AI governance label polish, platform notification label polish, supervision label polish, supervision detail metadata label polish, supervision review type label polish, curriculum mapping label polish, feedback label polish, ARCP label polish, export status label polish, portfolio type/version setup, activity template administration, activity record linkage fields, Admin operations drilldowns, admin template/framework routes, route navigation discoverability guard, shared dashboard metric polish, shared dashboard list metric polish, shared form action polish, sticky sidebar shell polish, app shell skip link, app shell skip target focus, workspace focus landing style, global typography rhythm, shared list row wrapping, shared button label wrapping, shared disabled control styling, shared control-min-width guard, trainee dashboard hub link, trainee portfolio setup drilldowns, trainee portfolio hub-model drilldowns, trainee portfolio curriculum/review routes, trainee workflow hub links, ARCP overview drilldowns, ARCP overview hub-model drilldowns, Supervisor dashboard drilldowns, Supervisor dashboard MSF/report drilldowns, Supervisor workload hub state, Supervisor secondary-route hub state, Admin integrations hub route, Reporting hub drilldowns, Reporting governance/operations drilldowns, governance dashboard reporting hub state, operations dashboard reporting hub state, dedicated Activity Revision History page, dedicated Activity Curriculum Mappings page, dedicated Activity AI Check and Suggested Mappings pages, dedicated PDP Curriculum Mappings page, dedicated Form Curriculum Mappings page, dedicated Coverage Snapshots page, dedicated Requirement Progress page, dedicated Form Builder Catalogue page, dedicated Demo Guide page, Demo Guide source-of-truth build status, demo state reset control, Demo Guide review-state populate control, polished sidebar grouping, primary nav active-state behavior, contextual app shell header, contextual app shell status, shared inline status treatment, shared empty-state treatment, shared operational list-row treatment, shared panel link affordance, flattened dashboard grid layout, web route manifest parity, detailed assessment request metadata, assessment request lifecycle events, assessment reminder records, clinical assessment case-log link records, detailed assessment form submission answer fields, form submission revision records, detailed review request fields, review request lifecycle events, supervision meeting records with activity linkage, supervision meeting attendee records, supervision action records, detailed supervisor report fields, detailed MSF cycle fields, detailed MSF rater nomination fields, detailed MSF response fields, detailed MSF report fields, MSF release event history, detailed ARCP event fields, ARCP panel/member records, ARCP access-window permission records, detailed ARCP evidence-package records, detailed ARCP outcome records, ARCP signoff/release event records, detailed ARCP acknowledgement records, consolidated ARCP detail browser review, exam type description fields, exam diet schedule fields, mandatory evidence linkage fields, import batch linkage fields, import mapping template management, Admin Imports browser actions for staged lifecycle, dedicated Admin Retention policy page, dedicated Admin Migration page, dedicated Admin AI Usage and Prompt Versions pages, export job lifecycle fields, audit-log export requests, portfolio ZIP export requests/artifacts, CSV report export requests/artifacts, ARCP pack export requests/artifacts, export job completion transitions, generated export file artifact metadata, Admin Exports browser actions for the full export set, export job failure transitions, import batch rollback transitions, and import validation lifecycle transitions, but remaining lower-level portfolio administration flows still need runtime management surfaces.
 - The ten blueprint slices now have schema/service coverage and broad runtime smoke coverage, but full-platform completion still needs continued runtime UI parity, seed data coverage, and e2e coverage for remaining lower-level administration flows.
 - Runtime gap: the web app is runnable and smoke-tested, but some administrative API flows still have minimal browser UI.
 

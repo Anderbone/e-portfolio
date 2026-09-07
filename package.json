@@ -12,10 +12,11 @@
     "format": "prettier --check .",
     "plan:resume": "node scripts/plan-resume.mjs",
     "plan:status": "node scripts/plan-status.mjs",
-    "smoke": "node scripts/db-smoke.mjs && node scripts/plan-status-smoke.mjs && pnpm exec tsx scripts/api-smoke.ts && node scripts/web-smoke.mjs && node scripts/worker-smoke.mjs && node scripts/dev-proxy-smoke.mjs",
+    "smoke": "node scripts/db-smoke.mjs && node scripts/plan-status-smoke.mjs && pnpm exec tsx scripts/api-smoke.ts && node scripts/web-routes-smoke.mjs && node scripts/web-navigation-smoke.mjs && node scripts/web-smoke.mjs && node scripts/worker-smoke.mjs && node scripts/dev-proxy-smoke.mjs",
+    "structure": "node scripts/feature-structure-check.mjs",
     "test": "vitest run",
     "typecheck": "tsc -b --pretty false",
-    "validate": "pnpm typecheck && pnpm test && pnpm build && pnpm depcruise && pnpm smoke"
+    "validate": "pnpm typecheck && pnpm structure && pnpm test && pnpm build && pnpm depcruise && pnpm smoke"
   },
   "devDependencies": {
     "@types/node": "latest",

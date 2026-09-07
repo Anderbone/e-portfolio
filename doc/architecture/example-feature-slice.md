@@ -5,9 +5,17 @@ Use the `evidence` feature as the current scaffold example.
 ```txt
 package/feature/src/evidence/
   types/
+    type.evidence.ts
+    index.ts
   repo/
+    repo.evidence.ts
+    index.ts
   service/
+    service.evidence.ts
+    index.ts
   ui/
+    ui.evidence.tsx
+    index.ts
   tests/
 ```
 
@@ -23,5 +31,7 @@ package/feature/src/evidence/
 8. Add one focused test in `tests`.
 
 ## Rule
+
+`index.ts` files are barrels only. Put behavior in feature-named files such as `type.evidence.ts`, `repo.evidence.ts`, `service.evidence.ts`, and `ui.evidence.tsx`.
 
 Do not create a generic feature framework. Copy the boring folder shape and wire only what the feature needs.
